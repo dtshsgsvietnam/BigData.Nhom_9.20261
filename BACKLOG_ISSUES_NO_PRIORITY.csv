@@ -1,80 +1,60 @@
-﻿ID,Epic,Title,OwnerRole,Week
-PB-001,Setup,Khởi tạo repository và cấu trúc thư mục,A,W1
-PB-002,Setup,Hoàn thiện README mô tả project,C,W1
-PB-003,Setup,Thiết lập GitHub Project board và workflow,A,W1
-PB-004,Setup,"Chốt phạm vi dữ liệu: enwiki, viwiki và khoảng thời gian",B+C,W1
-PB-005,Setup,Thiết kế architecture v1,A+C,W2
-PB-006,Setup,Lập kế hoạch benchmark và fault-tolerance experiment,A+B+C,W2
-PB-101,Ingestion,Tải thử Wikimedia hourly pageview sample và khảo sát format,B,W1
-PB-102,Ingestion,Viết script download dữ liệu theo ngày/giờ,B,W1-W2
-PB-103,Ingestion,Viết parser cho Wikimedia pageview records,B,W2
-PB-104,Ingestion,Xác định rule lọc Wikipedia tiếng Anh và tiếng Việt,B,W2
-PB-105,Ingestion,Thiết kế cấu trúc lưu raw data,A+B,W2-W4
-PB-106,Ingestion,Bổ sung log và metadata cho ingestion,B,W4
-PB-107,Ingestion,Kiểm tra malformed/invalid records,B,W4-W5
-PB-108,Ingestion,"Ước lượng dung lượng, số record và dataset size cuối",B+C,W2
-PB-201,Infrastructure,Chuẩn bị Kubernetes hoặc cloud environment,A,W3
-PB-202,Infrastructure,Thiết lập distributed/object storage,A,W3
-PB-203,Infrastructure,Triển khai Spark cluster nhiều worker,A,W3
-PB-204,Infrastructure,Kiểm tra Spark job chạy phân tán trên nhiều worker,A+B,W3
-PB-205,Storage,Thiết kế raw / curated / aggregate layers,A+B,W3
-PB-206,Storage,Tạo curated storage bằng Parquet,B,W5
-PB-207,Storage,Thiết kế partition layout A,B,W5
-PB-208,Storage,Thiết kế partition layout B để benchmark,B,W5
-PB-209,Storage,Viết data quality report,B+C,W5
-PB-301,Batch,Tính top pages theo giờ,B,W6
-PB-302,Batch,Tính top pages theo ngày,B,W6
-PB-303,Batch,Tính hourly/daily/weekly traffic patterns,B,W6
-PB-304,Batch,Phân tích long-tail distribution,C,W6
-PB-305,Batch,So sánh selected language editions,C,W6
-PB-306,Batch,Tạo aggregate tables cho serving/dashboard,B+C,W6
-PB-401,Attention,Xây historical baseline cho pageviews,C,W7
-PB-402,Attention,Xây attention/burst score,C,W7
-PB-403,Attention,Phát hiện rapid-growth pages,C,W7
-PB-404,Attention,Tính burst duration,C,W7
-PB-405,Attention,Phân loại short-lived / sustained / recurring attention,C,W7
-PB-406,Attention,Chọn ít nhất một historical attention burst để minh họa,C,W7
-PB-407,Attention,Viết attention-metric specification,C,W7
-PB-501,Streaming,Triển khai Kafka trên environment được chọn,A,W8
-PB-502,Streaming,Viết historical replay producer,B,W8
-PB-503,Streaming,Thiết kế Kafka topic/schema,A+B,W8
-PB-504,Streaming,Xây Spark Structured Streaming consumer,B,W8
-PB-505,Streaming,Thiết lập checkpointing,A+B,W8
-PB-506,Streaming,Tính streaming window aggregates,B,W8
-PB-507,Streaming,Kiểm tra batch-stream consistency trên sample,B+C,W8
-PB-601,Serving,Triển khai ClickHouse hoặc OLAP serving layer tương đương,A+C,W9
-PB-602,Serving,Thiết kế analytical tables,C,W9
-PB-603,Serving,Nạp batch aggregates vào serving layer,B+C,W9
-PB-604,Serving,Nạp streaming aggregates vào serving layer,B+C,W9
-PB-605,Dashboard,Xây dashboard Overview,C,W9
-PB-606,Dashboard,Xây dashboard Trending / Attention,C,W9
-PB-607,Dashboard,Xây dashboard Historical Trends,C,W9
-PB-608,Dashboard,Xây dashboard Language Comparison,C,W9
-PB-701,Experiment,Benchmark raw query vs pre-aggregated query,B+C,W10
-PB-702,Experiment,Benchmark partition layout A vs B,B,W10
-PB-703,Experiment,Benchmark batch với 1 worker,A+B,W10
-PB-704,Experiment,Benchmark batch với 2 workers,A+B,W10
-PB-705,Experiment,Benchmark batch với 4 workers,A+B,W10
-PB-706,Experiment,Tính speedup và phân tích scaling behavior,A+C,W10
-PB-707,Experiment,Replay stream ở nhiều tốc độ khác nhau,A+B,W10
-PB-708,Experiment,"Đo throughput, processing rate, lag và latency",A+B,W10
-PB-709,Experiment,Xác định điểm hệ thống bắt đầu falling behind,A+C,W10
-PB-801,Fault Tolerance,Chuẩn bị fault-injection scenario,A,W11
-PB-802,Fault Tolerance,Terminate một worker/executor khi job đang chạy,A,W11
-PB-803,Fault Tolerance,Đo recovery time,A,W11
-PB-804,Fault Tolerance,Kiểm tra missing windows và duplicate records,B,W11
-PB-805,Fault Tolerance,Phân tích checkpoint/recovery behavior,A+B,W11
-PB-806,Fault Tolerance,Viết fault-tolerance experiment report,A+C,W11
-PB-901,Documentation,Hoàn thiện architecture diagram,A,W12
-PB-902,Documentation,Hoàn thiện setup/reproducibility guide,A+B,W12
-PB-903,Documentation,Tổng hợp experiment logs và bảng kết quả,C,W12
-PB-904,Documentation,Viết final technical report,A+B+C,W12
-PB-905,Demo,Chuẩn bị end-to-end demo,A+B+C,W12
-PB-906,Presentation,Chuẩn bị slide 15–20 phút,C+A+B,W12
-PB-907,Presentation,Rehearsal và test demo từ đầu,A+B+C,W12
-PB-S01,Stretch,Tích hợp Wikimedia Recent Changes,B,Sau MVP
-PB-S02,Stretch,Multilingual attention correlation,C,Sau MVP
-PB-S03,Stretch,Watermark / late-data experiment,B,Sau MVP
-PB-S04,Stretch,So sánh ClickHouse và Druid,A+C,Sau MVP
-PB-S05,Stretch,Monitoring bằng Prometheus/Grafana,A,Sau MVP
-PB-S06,Stretch,Automated burst alerts,C,Sau MVP
+ID,Epic,Title,OwnerRole,Week,IssueNumber,IssueState,Assignee,Dependencies
+PB-001,Setup và hợp đồng chung,Repository và cấu trúc module,PLATFORM,W1,82,CLOSED,dtshsgsvietnam,
+PB-004,Setup và hợp đồng chung,Chốt phạm vi dữ liệu và câu hỏi phân tích,DATA,W1,83,OPEN,,
+PB-101,Dữ liệu và ingestion,Khảo sát dump và tạo fixture có kết quả tay,DATA,W1,84,OPEN,,83
+PB-007,Setup và hợp đồng chung,"Schema, event identity và output contract dùng chung",DATA,W1-W2,85,OPEN,,83;84
+PB-005,Setup và hợp đồng chung,Architecture và ranh giới các nhánh,PLATFORM,W2,86,CLOSED,dtshsgsvietnam,85
+PB-002,Setup và hợp đồng chung,Cập nhật README theo quyết định đã kiểm chứng,PLATFORM,W1-W12,87,OPEN,,86
+PB-003,Setup và hợp đồng chung,"Board, workflow và owner cụ thể",PLATFORM,W1,88,OPEN,,82
+PB-006,Setup và hợp đồng chung,Protocol benchmark và evidence format,PLATFORM,W2,89,OPEN,,86
+PB-105,Dữ liệu và ingestion,Raw/curated/aggregate/checkpoint layout,PLATFORM,W2,90,OPEN,,85
+PB-102,Dữ liệu và ingestion,Downloader theo giờ với resume/retry,DATA,W2-W3,91,OPEN,,84;90
+PB-103,Dữ liệu và ingestion,Parser và normalization dùng chung,DATA,W2-W3,92,OPEN,,84;85
+PB-201,Hạ tầng và storage,Môi trường Kubernetes/cloud và tài nguyên,PLATFORM,W2-W3,93,OPEN,,86
+PB-202,Hạ tầng và storage,MinIO/S3 storage dùng chung,PLATFORM,W3,94,OPEN,,90;93
+PB-106,Dữ liệu và ingestion,Ingestion manifest và lưu raw lên MinIO,DATA,W3-W4,95,OPEN,,91;94
+PB-108,Dữ liệu và ingestion,Capacity estimate và chọn dữ liệu tăng dần,DATA,W2-W3,96,OPEN,,84
+PB-203,Hạ tầng và storage,Spark runtime và job phân tán mẫu,PLATFORM,W3-W4,97,OPEN,,93;94
+PB-503,Replay và streaming,Topic/key/envelope và đồng hồ replay,STREAM,W2-W3,98,OPEN,,85
+PB-501,Hạ tầng và storage,Kafka runtime và truy cập từ producer/Spark,PLATFORM,W3-W4,99,OPEN,,93;98
+PB-206,Hạ tầng và storage,Spark tạo curated Parquet tái lập,DATA,W4-W5,100,OPEN,,92;95;97
+PB-207,Hạ tầng và storage,Hai storage layout và workload so sánh,DATA,W5,101,OPEN,,89;100
+PB-209,Hạ tầng và storage,Data quality và coverage report,DATA,W4-W5,102,OPEN,,100
+PB-109,Hạ tầng và storage,Đóng băng snapshot benchmark cuối,DATA,W9,103,OPEN,,96;100;102
+PB-301,Batch và attention,Batch aggregates và top pages giờ/ngày,DATA,W4-W6,104,OPEN,,100
+PB-304,Batch và attention,"Long-tail, mẫu ngày/tuần và so ngôn ngữ",DATA,W6-W7,105,OPEN,,104
+PB-401,Batch và attention,Historical baseline không rò rỉ tương lai,DATA,W6,106,OPEN,,83;104
+PB-402,Batch và attention,Attention score và rapid-growth query,DATA,W6-W7,107,OPEN,,106
+PB-405,Batch và attention,"Burst duration, phân loại và historical case",DATA,W7-W8,108,OPEN,,107
+PB-502,Replay và streaming,Producer đọc raw snapshot và điều tốc,STREAM,W3-W5,109,OPEN,,92;95;98;99
+PB-504,Replay và streaming,Structured Streaming consumer parse/filter,STREAM,W4-W5,110,OPEN,,97;98;99
+PB-505,Replay và streaming,Checkpoint và restart cùng run,STREAM,W5-W6,111,OPEN,,94;110
+PB-506,Replay và streaming,Window aggregates và finalized output,STREAM,W5-W7,112,OPEN,,104;110
+PB-507,Replay và streaming,So khớp batch-stream trên sample,STREAM,W6-W8,113,OPEN,,104;111;112
+PB-601,Serving và dashboard,Triển khai ClickHouse và Superset,PLATFORM,W3-W4,114,OPEN,,93
+PB-602,Serving và dashboard,Schema serving và loader contract,PLATFORM,W3-W4,115,OPEN,,85;86
+PB-603,Serving và dashboard,Batch loader và kiểm tra nạp lại,PLATFORM,W4-W5,116,OPEN,,104;114;115
+PB-609,Serving và dashboard,MVP chart từ batch xuyên suốt,PLATFORM,W4-W5,117,OPEN,,116
+PB-604,Serving và dashboard,Replay loader có run isolation và retry,PLATFORM,W6-W8,118,OPEN,,111;112;114;115
+PB-605,Serving và dashboard,Dashboard history/replay và attention,PLATFORM,W6-W9,119,OPEN,,105;108;117;118
+PB-701,Thí nghiệm hệ thống,Chi tiết vs pre-aggregated query,PLATFORM,W9-W10,120,OPEN,,89;103;116
+PB-702,Thí nghiệm hệ thống,Benchmark hai storage layouts,DATA,W9-W10,121,OPEN,,89;101;103
+PB-703,Thí nghiệm hệ thống,Ma trận worker counts và speedup,PLATFORM,W9-W10,122,OPEN,,89;97;103;104
+PB-707,Thí nghiệm hệ thống,Replay-rate sweep và điểm backlog,STREAM,W9-W10,123,OPEN,,89;103;109;112;118
+PB-801,Failure và recovery,Kịch bản lỗi có thể chạy lại,STREAM,W7-W8,124,OPEN,,86;111;113;118
+PB-802,Failure và recovery,Chạy fault injection và đo phục hồi,STREAM,W11,125,OPEN,,89;103;124
+PB-804,Failure và recovery,Đối chiếu thiếu/trùng sau lỗi,STREAM,W11,126,OPEN,,113;125
+PB-806,Failure và recovery,Viết phân tích recovery semantics,STREAM,W11,127,OPEN,,125;126
+PB-901,Bàn giao và tài liệu,Architecture/data model đúng triển khai,PLATFORM,W2-W12,128,OPEN,,86;115
+PB-902,Bàn giao và tài liệu,Hướng dẫn setup/reset/rerun thực tế,PLATFORM,W3-W12,129,OPEN,,93;116;118
+PB-903,Bàn giao và tài liệu,Tổng hợp evidence và bảng thí nghiệm,PLATFORM,W9-W12,130,OPEN,,120;121;122;123;127
+PB-904,Bàn giao và tài liệu,Final technical report,DATA,W12,131,OPEN,,108;113;130
+PB-905,Bàn giao và tài liệu,Kịch bản demo xuyên suốt có replay,STREAM,W12,132,OPEN,,113;119;127;129
+PB-906,Bàn giao và tài liệu,Slide và phân công trình bày,PLATFORM,W12,133,OPEN,,130;131
+PB-907,Bàn giao và tài liệu,Rehearsal và kiểm tra tái lập,STREAM,W12,134,OPEN,,132;133
+PB-S01,Phần mở rộng,Recent Changes bổ sung,DATA,Khi core xong,135,OPEN,,
+PB-S02,Phần mở rộng,Multilingual attention correlation,DATA,Khi core xong,136,OPEN,,
+PB-S03,Phần mở rộng,Late-data/watermark experiment mở rộng,STREAM,Khi core xong,137,OPEN,,
+PB-S04,Phần mở rộng,ClickHouse vs Druid,PLATFORM,Khi core xong,138,OPEN,,
+PB-S05,Phần mở rộng,Prometheus/Grafana đầy đủ,PLATFORM,Khi core xong,139,OPEN,,
+PB-S06,Phần mở rộng,Burst alert tự động,STREAM,Khi core xong,140,OPEN,,

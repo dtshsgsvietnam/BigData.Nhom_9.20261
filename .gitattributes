@@ -1,0 +1,2 @@
+# Fixture hashes refer to the committed bytes, including line endings.
+tests/fixtures/pb005/* -text

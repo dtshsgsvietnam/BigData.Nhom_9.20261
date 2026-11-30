@@ -1,0 +1,1429 @@
+{
+  "mode": "preview",
+  "captured_at": "2026-11-30T04:21:23.564346+00:00",
+  "repository": "dtshsgsvietnam/BigData.Nhom_9.20261",
+  "summary": {
+    "issues": 59,
+    "states": {
+      "CLOSED": 2,
+      "OPEN": 57
+    },
+    "roles": {
+      "PLATFORM": 24,
+      "DATA": 20,
+      "STREAM": 15
+    },
+    "without_assignee": 57
+  },
+  "blockers": [
+    "Missing confirmed GitHub owner for DATA",
+    "Missing confirmed GitHub owner for STREAM",
+    "error: your authentication token is missing required scopes [read:project]\nTo request it, run:  gh auth refresh -s read:project"
+  ],
+  "warnings": [],
+  "actions": [
+    {
+      "kind": "assign",
+      "issue": 87,
+      "owner": "dtshsgsvietnam"
+    },
+    {
+      "kind": "assign",
+      "issue": 88,
+      "owner": "dtshsgsvietnam"
+    },
+    {
+      "kind": "assign",
+      "issue": 89,
+      "owner": "dtshsgsvietnam"
+    },
+    {
+      "kind": "assign",
+      "issue": 90,
+      "owner": "dtshsgsvietnam"
+    },
+    {
+      "kind": "assign",
+      "issue": 93,
+      "owner": "dtshsgsvietnam"
+    },
+    {
+      "kind": "assign",
+      "issue": 94,
+      "owner": "dtshsgsvietnam"
+    },
+    {
+      "kind": "assign",
+      "issue": 97,
+      "owner": "dtshsgsvietnam"
+    },
+    {
+      "kind": "assign",
+      "issue": 99,
+      "owner": "dtshsgsvietnam"
+    },
+    {
+      "kind": "assign",
+      "issue": 114,
+      "owner": "dtshsgsvietnam"
+    },
+    {
+      "kind": "assign",
+      "issue": 115,
+      "owner": "dtshsgsvietnam"
+    },
+    {
+      "kind": "assign",
+      "issue": 116,
+      "owner": "dtshsgsvietnam"
+    },
+    {
+      "kind": "assign",
+      "issue": 117,
+      "owner": "dtshsgsvietnam"
+    },
+    {
+      "kind": "assign",
+      "issue": 118,
+      "owner": "dtshsgsvietnam"
+    },
+    {
+      "kind": "assign",
+      "issue": 119,
+      "owner": "dtshsgsvietnam"
+    },
+    {
+      "kind": "assign",
+      "issue": 120,
+      "owner": "dtshsgsvietnam"
+    },
+    {
+      "kind": "assign",
+      "issue": 122,
+      "owner": "dtshsgsvietnam"
+    },
+    {
+      "kind": "assign",
+      "issue": 128,
+      "owner": "dtshsgsvietnam"
+    },
+    {
+      "kind": "assign",
+      "issue": 129,
+      "owner": "dtshsgsvietnam"
+    },
+    {
+      "kind": "assign",
+      "issue": 130,
+      "owner": "dtshsgsvietnam"
+    },
+    {
+      "kind": "assign",
+      "issue": 133,
+      "owner": "dtshsgsvietnam"
+    },
+    {
+      "kind": "assign",
+      "issue": 138,
+      "owner": "dtshsgsvietnam"
+    },
+    {
+      "kind": "assign",
+      "issue": 139,
+      "owner": "dtshsgsvietnam"
+    }
+  ],
+  "native_dependencies": "not audited; dependency links are preserved in issue bodies",
+  "issues": [
+    {
+      "id": "PB-001",
+      "title": "Repository và cấu trúc module",
+      "number": 82,
+      "role": "PLATFORM",
+      "epic": "Setup và hợp đồng chung",
+      "week": "W1",
+      "dependencies": [],
+      "url": "https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/82",
+      "state": "CLOSED",
+      "assignees": [
+        "dtshsgsvietnam"
+      ],
+      "labels": [
+        "wiki-project",
+        "role:PLATFORM",
+        "kind:core"
+      ],
+      "updated_at": "2026-11-10T07:30:25Z",
+      "dependency_section_present": true
+    },
+    {
+      "id": "PB-004",
+      "title": "Chốt phạm vi dữ liệu và câu hỏi phân tích",
+      "number": 83,
+      "role": "DATA",
+      "epic": "Setup và hợp đồng chung",
+      "week": "W1",
+      "dependencies": [],
+      "url": "https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/83",
+      "state": "OPEN",
+      "assignees": [],
+      "labels": [
+        "wiki-project",
+        "role:DATA",
+        "kind:core"
+      ],
+      "updated_at": "2026-11-10T04:08:49Z",
+      "dependency_section_present": true
+    },
+    {
+      "id": "PB-101",
+      "title": "Khảo sát dump và tạo fixture có kết quả tay",
+      "number": 84,
+      "role": "DATA",
+      "epic": "Dữ liệu và ingestion",
+      "week": "W1",
+      "dependencies": [
+        83
+      ],
+      "url": "https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/84",
+      "state": "OPEN",
+      "assignees": [],
+      "labels": [
+        "wiki-project",
+        "role:DATA",
+        "kind:core"
+      ],
+      "updated_at": "2026-11-10T04:08:50Z",
+      "dependency_section_present": true
+    },
+    {
+      "id": "PB-007",
+      "title": "Schema, event identity và output contract dùng chung",
+      "number": 85,
+      "role": "DATA",
+      "epic": "Setup và hợp đồng chung",
+      "week": "W1-W2",
+      "dependencies": [
+        83,
+        84
+      ],
+      "url": "https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/85",
+      "state": "OPEN",
+      "assignees": [],
+      "labels": [
+        "wiki-project",
+        "role:DATA",
+        "kind:core"
+      ],
+      "updated_at": "2026-11-10T04:08:53Z",
+      "dependency_section_present": true
+    },
+    {
+      "id": "PB-005",
+      "title": "Architecture và ranh giới các nhánh",
+      "number": 86,
+      "role": "PLATFORM",
+      "epic": "Setup và hợp đồng chung",
+      "week": "W2",
+      "dependencies": [
+        85
+      ],
+      "url": "https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/86",
+      "state": "CLOSED",
+      "assignees": [
+        "dtshsgsvietnam"
+      ],
+      "labels": [
+        "wiki-project",
+        "role:PLATFORM",
+        "kind:core"
+      ],
+      "updated_at": "2026-11-11T09:14:39Z",
+      "dependency_section_present": true
+    },
+    {
+      "id": "PB-002",
+      "title": "Cập nhật README theo quyết định đã kiểm chứng",
+      "number": 87,
+      "role": "PLATFORM",
+      "epic": "Setup và hợp đồng chung",
+      "week": "W1-W12",
+      "dependencies": [
+        86
+      ],
+      "url": "https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/87",
+      "state": "OPEN",
+      "assignees": [],
+      "labels": [
+        "wiki-project",
+        "role:PLATFORM",
+        "kind:core"
+      ],
+      "updated_at": "2026-11-10T04:08:58Z",
+      "dependency_section_present": true
+    },
+    {
+      "id": "PB-003",
+      "title": "Board, workflow và owner cụ thể",
+      "number": 88,
+      "role": "PLATFORM",
+      "epic": "Setup và hợp đồng chung",
+      "week": "W1",
+      "dependencies": [
+        82
+      ],
+      "url": "https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/88",
+      "state": "OPEN",
+      "assignees": [],
+      "labels": [
+        "wiki-project",
+        "role:PLATFORM",
+        "kind:core"
+      ],
+      "updated_at": "2026-11-10T04:09:00Z",
+      "dependency_section_present": true
+    },
+    {
+      "id": "PB-006",
+      "title": "Protocol benchmark và evidence format",
+      "number": 89,
+      "role": "PLATFORM",
+      "epic": "Setup và hợp đồng chung",
+      "week": "W2",
+      "dependencies": [
+        86
+      ],
+      "url": "https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/89",
+      "state": "OPEN",
+      "assignees": [],
+      "labels": [
+        "wiki-project",
+        "role:PLATFORM",
+        "kind:core"
+      ],
+      "updated_at": "2026-11-10T04:09:03Z",
+      "dependency_section_present": true
+    },
+    {
+      "id": "PB-105",
+      "title": "Raw/curated/aggregate/checkpoint layout",
+      "number": 90,
+      "role": "PLATFORM",
+      "epic": "Dữ liệu và ingestion",
+      "week": "W2",
+      "dependencies": [
+        85
+      ],
+      "url": "https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/90",
+      "state": "OPEN",
+      "assignees": [],
+      "labels": [
+        "wiki-project",
+        "role:PLATFORM",
+        "kind:core"
+      ],
+      "updated_at": "2026-11-10T04:09:06Z",
+      "dependency_section_present": true
+    },
+    {
+      "id": "PB-102",
+      "title": "Downloader theo giờ với resume/retry",
+      "number": 91,
+      "role": "DATA",
+      "epic": "Dữ liệu và ingestion",
+      "week": "W2-W3",
+      "dependencies": [
+        84,
+        90
+      ],
+      "url": "https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/91",
+      "state": "OPEN",
+      "assignees": [],
+      "labels": [
+        "wiki-project",
+        "role:DATA",
+        "kind:core"
+      ],
+      "updated_at": "2026-11-10T04:09:09Z",
+      "dependency_section_present": true
+    },
+    {
+      "id": "PB-103",
+      "title": "Parser và normalization dùng chung",
+      "number": 92,
+      "role": "DATA",
+      "epic": "Dữ liệu và ingestion",
+      "week": "W2-W3",
+      "dependencies": [
+        84,
+        85
+      ],
+      "url": "https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/92",
+      "state": "OPEN",
+      "assignees": [],
+      "labels": [
+        "wiki-project",
+        "role:DATA",
+        "kind:core"
+      ],
+      "updated_at": "2026-11-10T04:09:11Z",
+      "dependency_section_present": true
+    },
+    {
+      "id": "PB-201",
+      "title": "Môi trường Kubernetes/cloud và tài nguyên",
+      "number": 93,
+      "role": "PLATFORM",
+      "epic": "Hạ tầng và storage",
+      "week": "W2-W3",
+      "dependencies": [
+        86
+      ],
+      "url": "https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/93",
+      "state": "OPEN",
+      "assignees": [],
+      "labels": [
+        "wiki-project",
+        "role:PLATFORM",
+        "kind:core"
+      ],
+      "updated_at": "2026-11-10T04:09:14Z",
+      "dependency_section_present": true
+    },
+    {
+      "id": "PB-202",
+      "title": "MinIO/S3 storage dùng chung",
+      "number": 94,
+      "role": "PLATFORM",
+      "epic": "Hạ tầng và storage",
+      "week": "W3",
+      "dependencies": [
+        90,
+        93
+      ],
+      "url": "https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/94",
+      "state": "OPEN",
+      "assignees": [],
+      "labels": [
+        "wiki-project",
+        "role:PLATFORM",
+        "kind:core"
+      ],
+      "updated_at": "2026-11-10T04:09:16Z",
+      "dependency_section_present": true
+    },
+    {
+      "id": "PB-106",
+      "title": "Ingestion manifest và lưu raw lên MinIO",
+      "number": 95,
+      "role": "DATA",
+      "epic": "Dữ liệu và ingestion",
+      "week": "W3-W4",
+      "dependencies": [
+        91,
+        94
+      ],
+      "url": "https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/95",
+      "state": "OPEN",
+      "assignees": [],
+      "labels": [
+        "wiki-project",
+        "role:DATA",
+        "kind:core"
+      ],
+      "updated_at": "2026-11-10T04:09:20Z",
+      "dependency_section_present": true
+    },
+    {
+      "id": "PB-108",
+      "title": "Capacity estimate và chọn dữ liệu tăng dần",
+      "number": 96,
+      "role": "DATA",
+      "epic": "Dữ liệu và ingestion",
+      "week": "W2-W3",
+      "dependencies": [
+        84
+      ],
+      "url": "https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/96",
+      "state": "OPEN",
+      "assignees": [],
+      "labels": [
+        "wiki-project",
+        "role:DATA",
+        "kind:core"
+      ],
+      "updated_at": "2026-11-10T04:09:22Z",
+      "dependency_section_present": true
+    },
+    {
+      "id": "PB-203",
+      "title": "Spark runtime và job phân tán mẫu",
+      "number": 97,
+      "role": "PLATFORM",
+      "epic": "Hạ tầng và storage",
+      "week": "W3-W4",
+      "dependencies": [
+        93,
+        94
+      ],
+      "url": "https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/97",
+      "state": "OPEN",
+      "assignees": [],
+      "labels": [
+        "wiki-project",
+        "role:PLATFORM",
+        "kind:core"
+      ],
+      "updated_at": "2026-11-10T04:09:25Z",
+      "dependency_section_present": true
+    },
+    {
+      "id": "PB-503",
+      "title": "Topic/key/envelope và đồng hồ replay",
+      "number": 98,
+      "role": "STREAM",
+      "epic": "Replay và streaming",
+      "week": "W2-W3",
+      "dependencies": [
+        85
+      ],
+      "url": "https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/98",
+      "state": "OPEN",
+      "assignees": [],
+      "labels": [
+        "wiki-project",
+        "role:STREAM",
+        "kind:core"
+      ],
+      "updated_at": "2026-11-10T04:09:27Z",
+      "dependency_section_present": true
+    },
+    {
+      "id": "PB-501",
+      "title": "Kafka runtime và truy cập từ producer/Spark",
+      "number": 99,
+      "role": "PLATFORM",
+      "epic": "Hạ tầng và storage",
+      "week": "W3-W4",
+      "dependencies": [
+        93,
+        98
+      ],
+      "url": "https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/99",
+      "state": "OPEN",
+      "assignees": [],
+      "labels": [
+        "wiki-project",
+        "role:PLATFORM",
+        "kind:core"
+      ],
+      "updated_at": "2026-11-10T04:09:30Z",
+      "dependency_section_present": true
+    },
+    {
+      "id": "PB-206",
+      "title": "Spark tạo curated Parquet tái lập",
+      "number": 100,
+      "role": "DATA",
+      "epic": "Hạ tầng và storage",
+      "week": "W4-W5",
+      "dependencies": [
+        92,
+        95,
+        97
+      ],
+      "url": "https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/100",
+      "state": "OPEN",
+      "assignees": [],
+      "labels": [
+        "wiki-project",
+        "role:DATA",
+        "kind:core"
+      ],
+      "updated_at": "2026-11-10T04:09:33Z",
+      "dependency_section_present": true
+    },
+    {
+      "id": "PB-207",
+      "title": "Hai storage layout và workload so sánh",
+      "number": 101,
+      "role": "DATA",
+      "epic": "Hạ tầng và storage",
+      "week": "W5",
+      "dependencies": [
+        89,
+        100
+      ],
+      "url": "https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/101",
+      "state": "OPEN",
+      "assignees": [],
+      "labels": [
+        "wiki-project",
+        "role:DATA",
+        "kind:core"
+      ],
+      "updated_at": "2026-11-10T04:09:35Z",
+      "dependency_section_present": true
+    },
+    {
+      "id": "PB-209",
+      "title": "Data quality và coverage report",
+      "number": 102,
+      "role": "DATA",
+      "epic": "Hạ tầng và storage",
+      "week": "W4-W5",
+      "dependencies": [
+        100
+      ],
+      "url": "https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/102",
+      "state": "OPEN",
+      "assignees": [],
+      "labels": [
+        "wiki-project",
+        "role:DATA",
+        "kind:core"
+      ],
+      "updated_at": "2026-11-10T04:09:38Z",
+      "dependency_section_present": true
+    },
+    {
+      "id": "PB-109",
+      "title": "Đóng băng snapshot benchmark cuối",
+      "number": 103,
+      "role": "DATA",
+      "epic": "Hạ tầng và storage",
+      "week": "W9",
+      "dependencies": [
+        96,
+        100,
+        102
+      ],
+      "url": "https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/103",
+      "state": "OPEN",
+      "assignees": [],
+      "labels": [
+        "wiki-project",
+        "role:DATA",
+        "kind:core"
+      ],
+      "updated_at": "2026-11-10T04:09:40Z",
+      "dependency_section_present": true
+    },
+    {
+      "id": "PB-301",
+      "title": "Batch aggregates và top pages giờ/ngày",
+      "number": 104,
+      "role": "DATA",
+      "epic": "Batch và attention",
+      "week": "W4-W6",
+      "dependencies": [
+        100
+      ],
+      "url": "https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/104",
+      "state": "OPEN",
+      "assignees": [],
+      "labels": [
+        "wiki-project",
+        "role:DATA",
+        "kind:core"
+      ],
+      "updated_at": "2026-11-10T04:09:43Z",
+      "dependency_section_present": true
+    },
+    {
+      "id": "PB-304",
+      "title": "Long-tail, mẫu ngày/tuần và so ngôn ngữ",
+      "number": 105,
+      "role": "DATA",
+      "epic": "Batch và attention",
+      "week": "W6-W7",
+      "dependencies": [
+        104
+      ],
+      "url": "https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/105",
+      "state": "OPEN",
+      "assignees": [],
+      "labels": [
+        "wiki-project",
+        "role:DATA",
+        "kind:core"
+      ],
+      "updated_at": "2026-11-10T04:09:45Z",
+      "dependency_section_present": true
+    },
+    {
+      "id": "PB-401",
+      "title": "Historical baseline không rò rỉ tương lai",
+      "number": 106,
+      "role": "DATA",
+      "epic": "Batch và attention",
+      "week": "W6",
+      "dependencies": [
+        83,
+        104
+      ],
+      "url": "https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/106",
+      "state": "OPEN",
+      "assignees": [],
+      "labels": [
+        "wiki-project",
+        "role:DATA",
+        "kind:core"
+      ],
+      "updated_at": "2026-11-10T04:09:48Z",
+      "dependency_section_present": true
+    },
+    {
+      "id": "PB-402",
+      "title": "Attention score và rapid-growth query",
+      "number": 107,
+      "role": "DATA",
+      "epic": "Batch và attention",
+      "week": "W6-W7",
+      "dependencies": [
+        106
+      ],
+      "url": "https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/107",
+      "state": "OPEN",
+      "assignees": [],
+      "labels": [
+        "wiki-project",
+        "role:DATA",
+        "kind:core"
+      ],
+      "updated_at": "2026-11-10T04:09:51Z",
+      "dependency_section_present": true
+    },
+    {
+      "id": "PB-405",
+      "title": "Burst duration, phân loại và historical case",
+      "number": 108,
+      "role": "DATA",
+      "epic": "Batch và attention",
+      "week": "W7-W8",
+      "dependencies": [
+        107
+      ],
+      "url": "https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/108",
+      "state": "OPEN",
+      "assignees": [],
+      "labels": [
+        "wiki-project",
+        "role:DATA",
+        "kind:core"
+      ],
+      "updated_at": "2026-11-10T04:09:53Z",
+      "dependency_section_present": true
+    },
+    {
+      "id": "PB-502",
+      "title": "Producer đọc raw snapshot và điều tốc",
+      "number": 109,
+      "role": "STREAM",
+      "epic": "Replay và streaming",
+      "week": "W3-W5",
+      "dependencies": [
+        92,
+        95,
+        98,
+        99
+      ],
+      "url": "https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/109",
+      "state": "OPEN",
+      "assignees": [],
+      "labels": [
+        "wiki-project",
+        "role:STREAM",
+        "kind:core"
+      ],
+      "updated_at": "2026-11-10T04:09:56Z",
+      "dependency_section_present": true
+    },
+    {
+      "id": "PB-504",
+      "title": "Structured Streaming consumer parse/filter",
+      "number": 110,
+      "role": "STREAM",
+      "epic": "Replay và streaming",
+      "week": "W4-W5",
+      "dependencies": [
+        97,
+        98,
+        99
+      ],
+      "url": "https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/110",
+      "state": "OPEN",
+      "assignees": [],
+      "labels": [
+        "wiki-project",
+        "role:STREAM",
+        "kind:core"
+      ],
+      "updated_at": "2026-11-10T04:09:58Z",
+      "dependency_section_present": true
+    },
+    {
+      "id": "PB-505",
+      "title": "Checkpoint và restart cùng run",
+      "number": 111,
+      "role": "STREAM",
+      "epic": "Replay và streaming",
+      "week": "W5-W6",
+      "dependencies": [
+        94,
+        110
+      ],
+      "url": "https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/111",
+      "state": "OPEN",
+      "assignees": [],
+      "labels": [
+        "wiki-project",
+        "role:STREAM",
+        "kind:core"
+      ],
+      "updated_at": "2026-11-10T04:10:00Z",
+      "dependency_section_present": true
+    },
+    {
+      "id": "PB-506",
+      "title": "Window aggregates và finalized output",
+      "number": 112,
+      "role": "STREAM",
+      "epic": "Replay và streaming",
+      "week": "W5-W7",
+      "dependencies": [
+        104,
+        110
+      ],
+      "url": "https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/112",
+      "state": "OPEN",
+      "assignees": [],
+      "labels": [
+        "wiki-project",
+        "role:STREAM",
+        "kind:core"
+      ],
+      "updated_at": "2026-11-10T04:10:04Z",
+      "dependency_section_present": true
+    },
+    {
+      "id": "PB-507",
+      "title": "So khớp batch-stream trên sample",
+      "number": 113,
+      "role": "STREAM",
+      "epic": "Replay và streaming",
+      "week": "W6-W8",
+      "dependencies": [
+        104,
+        111,
+        112
+      ],
+      "url": "https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/113",
+      "state": "OPEN",
+      "assignees": [],
+      "labels": [
+        "wiki-project",
+        "role:STREAM",
+        "kind:core"
+      ],
+      "updated_at": "2026-11-10T04:10:06Z",
+      "dependency_section_present": true
+    },
+    {
+      "id": "PB-601",
+      "title": "Triển khai ClickHouse và Superset",
+      "number": 114,
+      "role": "PLATFORM",
+      "epic": "Serving và dashboard",
+      "week": "W3-W4",
+      "dependencies": [
+        93
+      ],
+      "url": "https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/114",
+      "state": "OPEN",
+      "assignees": [],
+      "labels": [
+        "wiki-project",
+        "role:PLATFORM",
+        "kind:core"
+      ],
+      "updated_at": "2026-11-10T04:10:09Z",
+      "dependency_section_present": true
+    },
+    {
+      "id": "PB-602",
+      "title": "Schema serving và loader contract",
+      "number": 115,
+      "role": "PLATFORM",
+      "epic": "Serving và dashboard",
+      "week": "W3-W4",
+      "dependencies": [
+        85,
+        86
+      ],
+      "url": "https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/115",
+      "state": "OPEN",
+      "assignees": [],
+      "labels": [
+        "wiki-project",
+        "role:PLATFORM",
+        "kind:core"
+      ],
+      "updated_at": "2026-11-10T04:10:11Z",
+      "dependency_section_present": true
+    },
+    {
+      "id": "PB-603",
+      "title": "Batch loader và kiểm tra nạp lại",
+      "number": 116,
+      "role": "PLATFORM",
+      "epic": "Serving và dashboard",
+      "week": "W4-W5",
+      "dependencies": [
+        104,
+        114,
+        115
+      ],
+      "url": "https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/116",
+      "state": "OPEN",
+      "assignees": [],
+      "labels": [
+        "wiki-project",
+        "role:PLATFORM",
+        "kind:core"
+      ],
+      "updated_at": "2026-11-10T04:10:13Z",
+      "dependency_section_present": true
+    },
+    {
+      "id": "PB-609",
+      "title": "MVP chart từ batch xuyên suốt",
+      "number": 117,
+      "role": "PLATFORM",
+      "epic": "Serving và dashboard",
+      "week": "W4-W5",
+      "dependencies": [
+        116
+      ],
+      "url": "https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/117",
+      "state": "OPEN",
+      "assignees": [],
+      "labels": [
+        "wiki-project",
+        "role:PLATFORM",
+        "kind:core"
+      ],
+      "updated_at": "2026-11-10T04:10:17Z",
+      "dependency_section_present": true
+    },
+    {
+      "id": "PB-604",
+      "title": "Replay loader có run isolation và retry",
+      "number": 118,
+      "role": "PLATFORM",
+      "epic": "Serving và dashboard",
+      "week": "W6-W8",
+      "dependencies": [
+        111,
+        112,
+        114,
+        115
+      ],
+      "url": "https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/118",
+      "state": "OPEN",
+      "assignees": [],
+      "labels": [
+        "wiki-project",
+        "role:PLATFORM",
+        "kind:core"
+      ],
+      "updated_at": "2026-11-10T04:10:19Z",
+      "dependency_section_present": true
+    },
+    {
+      "id": "PB-605",
+      "title": "Dashboard history/replay và attention",
+      "number": 119,
+      "role": "PLATFORM",
+      "epic": "Serving và dashboard",
+      "week": "W6-W9",
+      "dependencies": [
+        105,
+        108,
+        117,
+        118
+      ],
+      "url": "https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/119",
+      "state": "OPEN",
+      "assignees": [],
+      "labels": [
+        "wiki-project",
+        "role:PLATFORM",
+        "kind:core"
+      ],
+      "updated_at": "2026-11-10T04:10:21Z",
+      "dependency_section_present": true
+    },
+    {
+      "id": "PB-701",
+      "title": "Chi tiết vs pre-aggregated query",
+      "number": 120,
+      "role": "PLATFORM",
+      "epic": "Thí nghiệm hệ thống",
+      "week": "W9-W10",
+      "dependencies": [
+        89,
+        103,
+        116
+      ],
+      "url": "https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/120",
+      "state": "OPEN",
+      "assignees": [],
+      "labels": [
+        "wiki-project",
+        "role:PLATFORM",
+        "kind:core"
+      ],
+      "updated_at": "2026-11-10T04:10:23Z",
+      "dependency_section_present": true
+    },
+    {
+      "id": "PB-702",
+      "title": "Benchmark hai storage layouts",
+      "number": 121,
+      "role": "DATA",
+      "epic": "Thí nghiệm hệ thống",
+      "week": "W9-W10",
+      "dependencies": [
+        89,
+        101,
+        103
+      ],
+      "url": "https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/121",
+      "state": "OPEN",
+      "assignees": [],
+      "labels": [
+        "wiki-project",
+        "role:DATA",
+        "kind:core"
+      ],
+      "updated_at": "2026-11-10T04:10:25Z",
+      "dependency_section_present": true
+    },
+    {
+      "id": "PB-703",
+      "title": "Ma trận worker counts và speedup",
+      "number": 122,
+      "role": "PLATFORM",
+      "epic": "Thí nghiệm hệ thống",
+      "week": "W9-W10",
+      "dependencies": [
+        89,
+        97,
+        103,
+        104
+      ],
+      "url": "https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/122",
+      "state": "OPEN",
+      "assignees": [],
+      "labels": [
+        "wiki-project",
+        "role:PLATFORM",
+        "kind:core"
+      ],
+      "updated_at": "2026-11-10T04:10:29Z",
+      "dependency_section_present": true
+    },
+    {
+      "id": "PB-707",
+      "title": "Replay-rate sweep và điểm backlog",
+      "number": 123,
+      "role": "STREAM",
+      "epic": "Thí nghiệm hệ thống",
+      "week": "W9-W10",
+      "dependencies": [
+        89,
+        103,
+        109,
+        112,
+        118
+      ],
+      "url": "https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/123",
+      "state": "OPEN",
+      "assignees": [],
+      "labels": [
+        "wiki-project",
+        "role:STREAM",
+        "kind:core"
+      ],
+      "updated_at": "2026-11-10T04:10:31Z",
+      "dependency_section_present": true
+    },
+    {
+      "id": "PB-801",
+      "title": "Kịch bản lỗi có thể chạy lại",
+      "number": 124,
+      "role": "STREAM",
+      "epic": "Failure và recovery",
+      "week": "W7-W8",
+      "dependencies": [
+        86,
+        111,
+        113,
+        118
+      ],
+      "url": "https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/124",
+      "state": "OPEN",
+      "assignees": [],
+      "labels": [
+        "wiki-project",
+        "role:STREAM",
+        "kind:core"
+      ],
+      "updated_at": "2026-11-10T04:10:34Z",
+      "dependency_section_present": true
+    },
+    {
+      "id": "PB-802",
+      "title": "Chạy fault injection và đo phục hồi",
+      "number": 125,
+      "role": "STREAM",
+      "epic": "Failure và recovery",
+      "week": "W11",
+      "dependencies": [
+        89,
+        103,
+        124
+      ],
+      "url": "https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/125",
+      "state": "OPEN",
+      "assignees": [],
+      "labels": [
+        "wiki-project",
+        "role:STREAM",
+        "kind:core"
+      ],
+      "updated_at": "2026-11-10T04:10:36Z",
+      "dependency_section_present": true
+    },
+    {
+      "id": "PB-804",
+      "title": "Đối chiếu thiếu/trùng sau lỗi",
+      "number": 126,
+      "role": "STREAM",
+      "epic": "Failure và recovery",
+      "week": "W11",
+      "dependencies": [
+        113,
+        125
+      ],
+      "url": "https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/126",
+      "state": "OPEN",
+      "assignees": [],
+      "labels": [
+        "wiki-project",
+        "role:STREAM",
+        "kind:core"
+      ],
+      "updated_at": "2026-11-10T04:10:39Z",
+      "dependency_section_present": true
+    },
+    {
+      "id": "PB-806",
+      "title": "Viết phân tích recovery semantics",
+      "number": 127,
+      "role": "STREAM",
+      "epic": "Failure và recovery",
+      "week": "W11",
+      "dependencies": [
+        125,
+        126
+      ],
+      "url": "https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/127",
+      "state": "OPEN",
+      "assignees": [],
+      "labels": [
+        "wiki-project",
+        "role:STREAM",
+        "kind:core"
+      ],
+      "updated_at": "2026-11-10T04:10:42Z",
+      "dependency_section_present": true
+    },
+    {
+      "id": "PB-901",
+      "title": "Architecture/data model đúng triển khai",
+      "number": 128,
+      "role": "PLATFORM",
+      "epic": "Bàn giao và tài liệu",
+      "week": "W2-W12",
+      "dependencies": [
+        86,
+        115
+      ],
+      "url": "https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/128",
+      "state": "OPEN",
+      "assignees": [],
+      "labels": [
+        "wiki-project",
+        "role:PLATFORM",
+        "kind:core"
+      ],
+      "updated_at": "2026-11-10T04:10:44Z",
+      "dependency_section_present": true
+    },
+    {
+      "id": "PB-902",
+      "title": "Hướng dẫn setup/reset/rerun thực tế",
+      "number": 129,
+      "role": "PLATFORM",
+      "epic": "Bàn giao và tài liệu",
+      "week": "W3-W12",
+      "dependencies": [
+        93,
+        116,
+        118
+      ],
+      "url": "https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/129",
+      "state": "OPEN",
+      "assignees": [],
+      "labels": [
+        "wiki-project",
+        "role:PLATFORM",
+        "kind:core"
+      ],
+      "updated_at": "2026-11-10T04:10:48Z",
+      "dependency_section_present": true
+    },
+    {
+      "id": "PB-903",
+      "title": "Tổng hợp evidence và bảng thí nghiệm",
+      "number": 130,
+      "role": "PLATFORM",
+      "epic": "Bàn giao và tài liệu",
+      "week": "W9-W12",
+      "dependencies": [
+        120,
+        121,
+        122,
+        123,
+        127
+      ],
+      "url": "https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/130",
+      "state": "OPEN",
+      "assignees": [],
+      "labels": [
+        "wiki-project",
+        "role:PLATFORM",
+        "kind:core"
+      ],
+      "updated_at": "2026-11-10T04:10:50Z",
+      "dependency_section_present": true
+    },
+    {
+      "id": "PB-904",
+      "title": "Final technical report",
+      "number": 131,
+      "role": "DATA",
+      "epic": "Bàn giao và tài liệu",
+      "week": "W12",
+      "dependencies": [
+        108,
+        113,
+        130
+      ],
+      "url": "https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/131",
+      "state": "OPEN",
+      "assignees": [],
+      "labels": [
+        "wiki-project",
+        "role:DATA",
+        "kind:core"
+      ],
+      "updated_at": "2026-11-10T04:10:53Z",
+      "dependency_section_present": true
+    },
+    {
+      "id": "PB-905",
+      "title": "Kịch bản demo xuyên suốt có replay",
+      "number": 132,
+      "role": "STREAM",
+      "epic": "Bàn giao và tài liệu",
+      "week": "W12",
+      "dependencies": [
+        113,
+        119,
+        127,
+        129
+      ],
+      "url": "https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/132",
+      "state": "OPEN",
+      "assignees": [],
+      "labels": [
+        "wiki-project",
+        "role:STREAM",
+        "kind:core"
+      ],
+      "updated_at": "2026-11-10T04:10:56Z",
+      "dependency_section_present": true
+    },
+    {
+      "id": "PB-906",
+      "title": "Slide và phân công trình bày",
+      "number": 133,
+      "role": "PLATFORM",
+      "epic": "Bàn giao và tài liệu",
+      "week": "W12",
+      "dependencies": [
+        130,
+        131
+      ],
+      "url": "https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/133",
+      "state": "OPEN",
+      "assignees": [],
+      "labels": [
+        "wiki-project",
+        "role:PLATFORM",
+        "kind:core"
+      ],
+      "updated_at": "2026-11-10T04:10:59Z",
+      "dependency_section_present": true
+    },
+    {
+      "id": "PB-907",
+      "title": "Rehearsal và kiểm tra tái lập",
+      "number": 134,
+      "role": "STREAM",
+      "epic": "Bàn giao và tài liệu",
+      "week": "W12",
+      "dependencies": [
+        132,
+        133
+      ],
+      "url": "https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/134",
+      "state": "OPEN",
+      "assignees": [],
+      "labels": [
+        "wiki-project",
+        "role:STREAM",
+        "kind:core"
+      ],
+      "updated_at": "2026-11-10T04:11:01Z",
+      "dependency_section_present": true
+    },
+    {
+      "id": "PB-S01",
+      "title": "Recent Changes bổ sung",
+      "number": 135,
+      "role": "DATA",
+      "epic": "Phần mở rộng",
+      "week": "Khi core xong",
+      "dependencies": [],
+      "url": "https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/135",
+      "state": "OPEN",
+      "assignees": [],
+      "labels": [
+        "wiki-project",
+        "role:DATA",
+        "kind:stretch"
+      ],
+      "updated_at": "2026-11-10T04:11:03Z",
+      "dependency_section_present": true
+    },
+    {
+      "id": "PB-S02",
+      "title": "Multilingual attention correlation",
+      "number": 136,
+      "role": "DATA",
+      "epic": "Phần mở rộng",
+      "week": "Khi core xong",
+      "dependencies": [],
+      "url": "https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/136",
+      "state": "OPEN",
+      "assignees": [],
+      "labels": [
+        "wiki-project",
+        "role:DATA",
+        "kind:stretch"
+      ],
+      "updated_at": "2026-11-10T04:11:07Z",
+      "dependency_section_present": true
+    },
+    {
+      "id": "PB-S03",
+      "title": "Late-data/watermark experiment mở rộng",
+      "number": 137,
+      "role": "STREAM",
+      "epic": "Phần mở rộng",
+      "week": "Khi core xong",
+      "dependencies": [],
+      "url": "https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/137",
+      "state": "OPEN",
+      "assignees": [],
+      "labels": [
+        "wiki-project",
+        "role:STREAM",
+        "kind:stretch"
+      ],
+      "updated_at": "2026-11-10T04:11:09Z",
+      "dependency_section_present": true
+    },
+    {
+      "id": "PB-S04",
+      "title": "ClickHouse vs Druid",
+      "number": 138,
+      "role": "PLATFORM",
+      "epic": "Phần mở rộng",
+      "week": "Khi core xong",
+      "dependencies": [],
+      "url": "https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/138",
+      "state": "OPEN",
+      "assignees": [],
+      "labels": [
+        "wiki-project",
+        "role:PLATFORM",
+        "kind:stretch"
+      ],
+      "updated_at": "2026-11-10T04:11:12Z",
+      "dependency_section_present": true
+    },
+    {
+      "id": "PB-S05",
+      "title": "Prometheus/Grafana đầy đủ",
+      "number": 139,
+      "role": "PLATFORM",
+      "epic": "Phần mở rộng",
+      "week": "Khi core xong",
+      "dependencies": [],
+      "url": "https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/139",
+      "state": "OPEN",
+      "assignees": [],
+      "labels": [
+        "wiki-project",
+        "role:PLATFORM",
+        "kind:stretch"
+      ],
+      "updated_at": "2026-11-10T04:11:14Z",
+      "dependency_section_present": true
+    },
+    {
+      "id": "PB-S06",
+      "title": "Burst alert tự động",
+      "number": 140,
+      "role": "STREAM",
+      "epic": "Phần mở rộng",
+      "week": "Khi core xong",
+      "dependencies": [],
+      "url": "https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/140",
+      "state": "OPEN",
+      "assignees": [],
+      "labels": [
+        "wiki-project",
+        "role:STREAM",
+        "kind:stretch"
+      ],
+      "updated_at": "2026-11-10T04:11:18Z",
+      "dependency_section_present": true
+    }
+  ]
+}
