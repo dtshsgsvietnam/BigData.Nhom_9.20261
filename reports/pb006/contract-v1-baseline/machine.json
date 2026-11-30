@@ -1,0 +1,19 @@
+{
+  "machine_id": "DESKTOP-9MDF7QU",
+  "os": "Windows-11-10.0.26300-SP0",
+  "architecture": "AMD64",
+  "processor": "Intel64 Family 6 Model 170 Stepping 4, GenuineIntel",
+  "logical_cpu_count": 22,
+  "total_ram_bytes": 33945935872,
+  "python": "3.12.11 (main, Sep  3 2025, 20:15:31)  [GCC 15.2.0 64 bit (AMD64)]",
+  "sqlite": "3.50.4",
+  "engine": "sqlite-in-memory",
+  "workers": 1,
+  "pid": 42528,
+  "clock": {
+    "name": "perf_counter_ns",
+    "monotonic": true,
+    "resolution_seconds": 1e-07,
+    "implementation": "QueryPerformanceCounter()"
+  }
+}

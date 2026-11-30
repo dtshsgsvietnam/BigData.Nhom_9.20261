@@ -1,0 +1,118 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "LocateBucket",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetBucketLocation"
+      ],
+      "Resource": [
+        "arn:aws:s3:::wao"
+      ]
+    },
+    {
+      "Sid": "ListScopedPrefixes",
+      "Effect": "Allow",
+      "Action": [
+        "s3:ListBucket"
+      ],
+      "Resource": [
+        "arn:aws:s3:::wao"
+      ],
+      "Condition": {
+        "StringLike": {
+          "s3:prefix": [
+            "outputs/replay/pageviews-contract-fixture-v1/pb105-contract-v1-001/*",
+            "checkpoints/replay/pageviews-contract-fixture-v1/pb105-contract-v1-001/*",
+            "curated/replay/pageviews-contract-fixture-v1/pb105-contract-v1-001/*"
+          ]
+        }
+      }
+    },
+    {
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::wao/curated/replay/pageviews-contract-fixture-v1/pb105-contract-v1-001/*"
+      ]
+    },
+    {
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::wao/outputs/replay/pageviews-contract-fixture-v1/pb105-contract-v1-001/*"
+      ]
+    },
+    {
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::wao/checkpoints/replay/pageviews-contract-fixture-v1/pb105-contract-v1-001/*"
+      ]
+    },
+    {
+      "Effect": "Allow",
+      "Action": [
+        "s3:PutObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::wao/curated/replay/pageviews-contract-fixture-v1/pb105-contract-v1-001/*"
+      ]
+    },
+    {
+      "Effect": "Allow",
+      "Action": [
+        "s3:PutObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::wao/outputs/replay/pageviews-contract-fixture-v1/pb105-contract-v1-001/*"
+      ]
+    },
+    {
+      "Effect": "Allow",
+      "Action": [
+        "s3:PutObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::wao/checkpoints/replay/pageviews-contract-fixture-v1/pb105-contract-v1-001/*"
+      ]
+    },
+    {
+      "Effect": "Allow",
+      "Action": [
+        "s3:DeleteObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::wao/checkpoints/replay/pageviews-contract-fixture-v1/pb105-contract-v1-001/*"
+      ]
+    },
+    {
+      "Sid": "NeverDeleteRaw",
+      "Effect": "Deny",
+      "Action": [
+        "s3:DeleteObject",
+        "s3:DeleteObjectVersion"
+      ],
+      "Resource": [
+        "arn:aws:s3:::wao/raw/*"
+      ]
+    },
+    {
+      "Sid": "NeverWriteRaw",
+      "Effect": "Deny",
+      "Action": [
+        "s3:PutObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::wao/raw/*"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "snapshot_id": "pageviews-contract-fixture-v1",
+  "synthetic": true,
+  "files": [
+    {
+      "name": "pageviews-20261001-000000",
+      "sha256": "934c5d3c1b8d02659408227bd6883b631ed2cabb0a3da3435ed4bc2113a9d401",
+      "event_time": "2026-09-30T23:00:00Z",
+      "event_end_time": "2026-10-01T00:00:00Z"
+    },
+    {
+      "name": "pageviews-20261001-010000",
+      "sha256": "107398096f242aff55c03ac057ab8501181a75160a842498a330ed3a7e29f922",
+      "event_time": "2026-10-01T00:00:00Z",
+      "event_end_time": "2026-10-01T01:00:00Z"
+    }
+  ]
+}

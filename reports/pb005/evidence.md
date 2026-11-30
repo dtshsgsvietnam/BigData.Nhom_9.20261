@@ -1,5 +1,9 @@
 # PB-005 — Bằng chứng và cách chạy lại
 
+Bằng chứng lịch sử dùng draft cũ. Active proof đã chuyển sang shared contract
+v1 (14 records/73 views, filename là end-of-hour), xem
+[PB-007](../pb007/evidence.md). Các lệnh/kết quả bên dưới mô tả lần chạy cũ.
+
 Ngày kiểm chứng: 11/11/2026. Phạm vi: thiết kế kiến trúc và proof local bằng
 Python/JSON/SQLite. Không phải benchmark hoặc kiểm thử cluster phân tán.
 

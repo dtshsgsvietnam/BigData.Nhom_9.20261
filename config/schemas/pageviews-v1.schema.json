@@ -1,0 +1,362 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:wao:pageviews:v1",
+  "description": "Structural schema; processing/contracts.py additionally checks identity, project/access mapping, and time intervals.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/event"
+    },
+    {
+      "$ref": "#/$defs/envelope"
+    },
+    {
+      "$ref": "#/$defs/record"
+    },
+    {
+      "$ref": "#/$defs/hourly"
+    }
+  ],
+  "$defs": {
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "filename": {
+          "type": "string",
+          "pattern": "^pageviews-\\d{8}-\\d{2}0000(\\.gz)?$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "line_number": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "filename",
+        "sha256",
+        "line_number"
+      ]
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "pageviews-event-v1"
+        },
+        "event_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "event_time": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:00:00Z$"
+        },
+        "event_end_time": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:00:00Z$"
+        },
+        "project": {
+          "enum": [
+            "en",
+            "vi"
+          ]
+        },
+        "raw_project": {
+          "enum": [
+            "en",
+            "en.m",
+            "vi",
+            "vi.m"
+          ]
+        },
+        "access": {
+          "enum": [
+            "desktop",
+            "mobile-web"
+          ]
+        },
+        "page_title": {
+          "type": "string",
+          "minLength": 1,
+          "not": {
+            "const": "-"
+          },
+          "pattern": "^[^\\s\\x00-\\x1f\\x7f]+$"
+        },
+        "views": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        },
+        "content_size": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        }
+      },
+      "required": [
+        "schema_version",
+        "event_id",
+        "event_time",
+        "event_end_time",
+        "project",
+        "raw_project",
+        "access",
+        "page_title",
+        "views",
+        "content_size",
+        "source"
+      ]
+    },
+    "envelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "envelope_version": {
+          "const": "pageviews-envelope-v1"
+        },
+        "snapshot_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "not": {
+            "enum": [
+              ".",
+              ".."
+            ]
+          }
+        },
+        "run_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "not": {
+            "enum": [
+              ".",
+              ".."
+            ]
+          }
+        },
+        "branch": {
+          "enum": [
+            "history",
+            "replay"
+          ]
+        },
+        "producer_sent_at_utc_ns": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9223372036854775807
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "event": {
+          "$ref": "#/$defs/event"
+        }
+      },
+      "required": [
+        "envelope_version",
+        "snapshot_id",
+        "run_id",
+        "branch",
+        "producer_sent_at_utc_ns",
+        "event"
+      ]
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "pageviews-event-v1"
+        },
+        "event_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "event_time": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:00:00Z$"
+        },
+        "event_end_time": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:00:00Z$"
+        },
+        "project": {
+          "enum": [
+            "en",
+            "vi"
+          ]
+        },
+        "raw_project": {
+          "enum": [
+            "en",
+            "en.m",
+            "vi",
+            "vi.m"
+          ]
+        },
+        "access": {
+          "enum": [
+            "desktop",
+            "mobile-web"
+          ]
+        },
+        "page_title": {
+          "type": "string",
+          "minLength": 1,
+          "not": {
+            "const": "-"
+          },
+          "pattern": "^[^\\s\\x00-\\x1f\\x7f]+$"
+        },
+        "views": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        },
+        "content_size": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "snapshot_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "not": {
+            "enum": [
+              ".",
+              ".."
+            ]
+          }
+        },
+        "run_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "not": {
+            "enum": [
+              ".",
+              ".."
+            ]
+          }
+        },
+        "branch": {
+          "enum": [
+            "history",
+            "replay"
+          ]
+        }
+      },
+      "required": [
+        "schema_version",
+        "event_id",
+        "event_time",
+        "event_end_time",
+        "project",
+        "raw_project",
+        "access",
+        "page_title",
+        "views",
+        "content_size",
+        "source",
+        "snapshot_id",
+        "run_id",
+        "branch"
+      ]
+    },
+    "hourly": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "pageviews-hourly-v1"
+        },
+        "metric": {
+          "const": "hourly_project_views"
+        },
+        "snapshot_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "not": {
+            "enum": [
+              ".",
+              ".."
+            ]
+          }
+        },
+        "run_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "not": {
+            "enum": [
+              ".",
+              ".."
+            ]
+          }
+        },
+        "branch": {
+          "enum": [
+            "history",
+            "replay"
+          ]
+        },
+        "event_time": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:00:00Z$"
+        },
+        "event_end_time": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:00:00Z$"
+        },
+        "project": {
+          "enum": [
+            "en",
+            "vi"
+          ]
+        },
+        "access": {
+          "const": "all"
+        },
+        "views": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        },
+        "source_event_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "status": {
+          "const": "finalized"
+        }
+      },
+      "required": [
+        "schema_version",
+        "metric",
+        "snapshot_id",
+        "run_id",
+        "branch",
+        "event_time",
+        "event_end_time",
+        "project",
+        "access",
+        "views",
+        "source_event_count",
+        "status"
+      ]
+    }
+  }
+}

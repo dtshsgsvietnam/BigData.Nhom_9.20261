@@ -1,0 +1,82 @@
+{
+  "status": "PASS",
+  "source_url": "https://dumps.wikimedia.org/other/pageviews/2026/2026-10/pageviews-20261001-000000.gz",
+  "source_filename": "pageviews-20261001-000000.gz",
+  "retrieved_at_utc": "2026-11-30T08:09:16.411342+00:00",
+  "compressed_bytes": 36784758,
+  "source_sha256": "9b1b44b97dc8891e0ad8dde5ff0eb37f470d7a155abfe22eaf3048d564ae063e",
+  "gzip_complete_crc_verified": true,
+  "event_time": "2026-09-30T23:00:00Z",
+  "event_end_time": "2026-10-01T00:00:00Z",
+  "total_lines": 4237408,
+  "field_counts": {
+    "4": 4237408
+  },
+  "malformed_lines": 0,
+  "selected_code_record_counts": {
+    "en": 874747,
+    "en.m": 1058164,
+    "vi": 3767,
+    "vi.m": 9869
+  },
+  "selected_code_sum_views": {
+    "en": 2340452,
+    "en.m": 5461418,
+    "vi": 5077,
+    "vi.m": 17443
+  },
+  "excerpt": [
+    {
+      "source_line_number": 369052,
+      "line": "en !!! 1 0"
+    },
+    {
+      "source_line_number": 369053,
+      "line": "en !_(The_Song_Formerly_Known_As) 1 0"
+    },
+    {
+      "source_line_number": 369054,
+      "line": "en \"\\\"&\\\"\" 2 0"
+    },
+    {
+      "source_line_number": 1279277,
+      "line": "en.m !!Fuck_you!! 1 0"
+    },
+    {
+      "source_line_number": 1279278,
+      "line": "en.m !Action_Pact! 1 0"
+    },
+    {
+      "source_line_number": 1279279,
+      "line": "en.m !Oye_Esteban! 1 0"
+    },
+    {
+      "source_line_number": 4077932,
+      "line": "vi &Burn 1 0"
+    },
+    {
+      "source_line_number": 4077933,
+      "line": "vi (5842)_1986_CV1 1 0"
+    },
+    {
+      "source_line_number": 4077934,
+      "line": "vi (5843)_1986_UG 1 0"
+    },
+    {
+      "source_line_number": 4082140,
+      "line": "vi.m \"\\\"Cậu\\\"_ma_nhà_xí_Hanako\" 1 0"
+    },
+    {
+      "source_line_number": 4082141,
+      "line": "vi.m (11023)_1986_QZ 1 0"
+    },
+    {
+      "source_line_number": 4082143,
+      "line": "vi.m .bn 1 0"
+    }
+  ],
+  "excerpt_sha256": "829fd66085f7d01ee02109dce486b4360d72d4a179cf99db35c66a7b8b35e46c",
+  "excerpt_sum_views": 13,
+  "source_checksum_origin": "locally computed SHA-256; no upstream signature verified",
+  "scope": "one complete hour surveyed; excerpt is derived and not a complete hour"
+}

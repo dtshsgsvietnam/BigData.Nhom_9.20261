@@ -1,2 +1,14 @@
 # Fixture hashes refer to the committed bytes, including line endings.
 tests/fixtures/pb005/* -text
+tests/fixtures/pageviews-v1/* -text
+tests/fixtures/wikimedia-observed/* -text
+reports/pb007/* -text
+reports/pb006/contract-v1-baseline/* -text
+reports/pb105/contract-v1-policies/* -text
+# Source/config hashes in manifests use LF consistently on every checkout.
+*.py text eol=lf
+config/*.json text eol=lf
+config/schemas/*.json text eol=lf
+# Evidence checksums must survive a Windows checkout unchanged.
+reports/pb006/baseline/* -text
+reports/pb105/policies/* -text

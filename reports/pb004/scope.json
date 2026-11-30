@@ -1,0 +1,8 @@
+{
+  "status": "PASS",
+  "history_hours": 168,
+  "analysis_hours": 168,
+  "expected_source_files": 336,
+  "first_source_file": "pageviews-20260924-010000.gz",
+  "last_source_file": "pageviews-20261008-000000.gz"
+}

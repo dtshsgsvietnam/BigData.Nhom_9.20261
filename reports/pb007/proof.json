@@ -1,0 +1,31 @@
+{
+  "status": "PASS",
+  "scope": "local architecture proof; no Spark/Kafka/ClickHouse deployment",
+  "snapshot_id": "pageviews-contract-fixture-v1",
+  "run_id": "pb007-proof-003",
+  "contract_status": "proposed-pending-stream-platform-review",
+  "config_sha256": "116152127459924e555a7f5319668278e4ecf24d57f7312cd289286d2a6b3e31",
+  "manifest_sha256": "f04508835d111f992880e1d3a8bed0987df7f938a1936dae00937348df0d0a3e",
+  "python": "3.12.11",
+  "machine": "win32",
+  "checks": [
+    "raw checksums",
+    "isolated namespaces",
+    "same events and values",
+    "interrupted replay resume",
+    "history checkpoint unchanged",
+    "stable event IDs across runs",
+    "idempotent loaders",
+    "raw unchanged"
+  ],
+  "tables": {
+    "pageviews_history": {
+      "rows": 14,
+      "views": 73
+    },
+    "pageviews_replay": {
+      "rows": 14,
+      "views": 73
+    }
+  }
+}

@@ -1,0 +1,58 @@
+[
+  {
+    "schema_version": "pageviews-hourly-v1",
+    "metric": "hourly_project_views",
+    "snapshot_id": "pageviews-contract-fixture-v1",
+    "run_id": "pb007-contract-002",
+    "branch": "history",
+    "event_time": "2026-09-30T23:00:00Z",
+    "event_end_time": "2026-10-01T00:00:00Z",
+    "project": "en",
+    "access": "all",
+    "views": 22,
+    "source_event_count": 5,
+    "status": "finalized"
+  },
+  {
+    "schema_version": "pageviews-hourly-v1",
+    "metric": "hourly_project_views",
+    "snapshot_id": "pageviews-contract-fixture-v1",
+    "run_id": "pb007-contract-002",
+    "branch": "history",
+    "event_time": "2026-09-30T23:00:00Z",
+    "event_end_time": "2026-10-01T00:00:00Z",
+    "project": "vi",
+    "access": "all",
+    "views": 10,
+    "source_event_count": 2,
+    "status": "finalized"
+  },
+  {
+    "schema_version": "pageviews-hourly-v1",
+    "metric": "hourly_project_views",
+    "snapshot_id": "pageviews-contract-fixture-v1",
+    "run_id": "pb007-contract-002",
+    "branch": "history",
+    "event_time": "2026-10-01T00:00:00Z",
+    "event_end_time": "2026-10-01T01:00:00Z",
+    "project": "en",
+    "access": "all",
+    "views": 23,
+    "source_event_count": 4,
+    "status": "finalized"
+  },
+  {
+    "schema_version": "pageviews-hourly-v1",
+    "metric": "hourly_project_views",
+    "snapshot_id": "pageviews-contract-fixture-v1",
+    "run_id": "pb007-contract-002",
+    "branch": "history",
+    "event_time": "2026-10-01T00:00:00Z",
+    "event_end_time": "2026-10-01T01:00:00Z",
+    "project": "vi",
+    "access": "all",
+    "views": 18,
+    "source_event_count": 3,
+    "status": "finalized"
+  }
+]

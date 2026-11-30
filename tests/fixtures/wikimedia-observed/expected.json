@@ -1,0 +1,6 @@
+{
+  "records": 12,
+  "total_views": 13,
+  "by_raw_project": {"en": 4, "en.m": 3, "vi": 3, "vi.m": 3},
+  "arithmetic": "(1+1+2) + (1+1+1) + (1+1+1) + (1+1+1) = 13"
+}

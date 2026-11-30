@@ -1,0 +1,45 @@
+Date: 2026-11-30 (Asia/Saigon)
+Command: python -X utf8 -m unittest discover -s tests -p "test_*.py" -v
+Exit code: 0
+
+test_apply_does_not_overwrite_newly_populated_status (test_backlog_sync.BacklogTests.test_apply_does_not_overwrite_newly_populated_status) ... ok
+test_apply_rechecks_assignee_before_assigning (test_backlog_sync.BacklogTests.test_apply_rechecks_assignee_before_assigning) ... ok
+test_closed_issue_missing_status_gets_done (test_backlog_sync.BacklogTests.test_closed_issue_missing_status_gets_done) ... ok
+test_current_snapshot_metadata_is_consistent (test_backlog_sync.BacklogTests.test_current_snapshot_metadata_is_consistent) ... ok
+test_detect_unexpected_board_status_change (test_backlog_sync.BacklogTests.test_detect_unexpected_board_status_change) ... ok
+test_duplicate_id_and_role_conflict_are_rejected (test_backlog_sync.BacklogTests.test_duplicate_id_and_role_conflict_are_rejected) ... ok
+test_existing_assignees_are_never_replaced (test_backlog_sync.BacklogTests.test_existing_assignees_are_never_replaced) ... ok
+test_missing_owner_blocks_apply_before_network (test_backlog_sync.BacklogTests.test_missing_owner_blocks_apply_before_network) ... ok
+test_missing_project_does_not_mean_empty_project (test_backlog_sync.BacklogTests.test_missing_project_does_not_mean_empty_project) ... ok
+test_populated_project_status_and_fields_are_preserved (test_backlog_sync.BacklogTests.test_populated_project_status_and_fields_are_preserved) ... ok
+test_repeat_plan_after_completed_sync_has_no_actions (test_backlog_sync.BacklogTests.test_repeat_plan_after_completed_sync_has_no_actions) ... ok
+test_single_select_missing_option_blocks (test_backlog_sync.BacklogTests.test_single_select_missing_option_blocks) ... ok
+test_stale_issue_snapshot_blocks_mutation (test_backlog_sync.BacklogTests.test_stale_issue_snapshot_blocks_mutation) ... ok
+test_stale_project_blocks_mutation (test_backlog_sync.BacklogTests.test_stale_project_blocks_mutation) ... ok
+test_incomplete_run_and_reused_directory_rejected (test_benchmark_protocol.BenchmarkTests.test_incomplete_run_and_reused_directory_rejected) ... ok
+test_incorrect_baseline_records_failure (test_benchmark_protocol.BenchmarkTests.test_incorrect_baseline_records_failure) ... ok
+test_refuse_false_latency_endpoints (test_benchmark_protocol.BenchmarkTests.test_refuse_false_latency_endpoints) ... ok
+test_refuse_faulty_baseline_and_insufficient_repeats (test_benchmark_protocol.BenchmarkTests.test_refuse_faulty_baseline_and_insufficient_repeats) ... ok
+test_summary_discards_warmup (test_benchmark_protocol.BenchmarkTests.test_summary_discards_warmup) ... ok
+test_tampered_measurement_is_rejected (test_benchmark_protocol.BenchmarkTests.test_tampered_measurement_is_rejected) ... ok
+test_warmup_excluded_and_run_is_revalidatable (test_benchmark_protocol.BenchmarkTests.test_warmup_excluded_and_run_is_revalidatable) ... ok
+test_complete_recovery_and_idempotent_load (test_pb005.ArchitectureTests.test_complete_recovery_and_idempotent_load) ... ok
+test_reject_changed_raw (test_pb005.ArchitectureTests.test_reject_changed_raw) ... ok
+test_reject_checkpoint_from_another_run (test_pb005.ArchitectureTests.test_reject_checkpoint_from_another_run) ... ok
+test_reject_other_branch_in_loader (test_pb005.ArchitectureTests.test_reject_other_branch_in_loader) ... ok
+test_reject_output_checkpoint_overlap (test_pb005.ArchitectureTests.test_reject_output_checkpoint_overlap) ... ok
+test_reject_shared_table (test_pb005.ArchitectureTests.test_reject_shared_table) ... ok
+test_changed_fixture_rejected_before_publication (test_storage_layout.StorageLayoutTests.test_changed_fixture_rejected_before_publication) ... ok
+test_layout_matches_architecture_and_full_proof_passes (test_storage_layout.StorageLayoutTests.test_layout_matches_architecture_and_full_proof_passes) ... ok
+test_policy_has_conditional_raw_put_and_no_cross_branch_writes (test_storage_layout.StorageLayoutTests.test_policy_has_conditional_raw_put_and_no_cross_branch_writes) ... ok
+test_raw_create_only_before_publish_and_frozen_after (test_storage_layout.StorageLayoutTests.test_raw_create_only_before_publish_and_frozen_after) ... ok
+test_reject_missing_run_identity (test_storage_layout.StorageLayoutTests.test_reject_missing_run_identity) ... ok
+test_reject_overlap (test_storage_layout.StorageLayoutTests.test_reject_overlap) ... ok
+test_reject_path_and_policy_wildcard_injection (test_storage_layout.StorageLayoutTests.test_reject_path_and_policy_wildcard_injection) ... ok
+test_reject_runtime_raw_write_permission (test_storage_layout.StorageLayoutTests.test_reject_runtime_raw_write_permission) ... ok
+test_run_isolation_and_traversal (test_storage_layout.StorageLayoutTests.test_run_isolation_and_traversal) ... ok
+
+----------------------------------------------------------------------
+Ran 36 tests in 2.765s
+
+OK

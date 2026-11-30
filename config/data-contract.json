@@ -1,0 +1,11 @@
+{
+  "contract_version": "1",
+  "status": "proposed-pending-stream-platform-review",
+  "event_version": "pageviews-event-v1",
+  "envelope_version": "pageviews-envelope-v1",
+  "output_version": "pageviews-hourly-v1",
+  "event_identity": "sha256-utf8-compact-json-array-source-filename-sha256-physical-line-1-based",
+  "scope_file": "config/data-scope.json",
+  "schema_file": "config/schemas/pageviews-v1.schema.json",
+  "reviews": {"STREAM": null, "PLATFORM": null}
+}

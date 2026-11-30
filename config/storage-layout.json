@@ -1,0 +1,37 @@
+{
+  "layout_version": "1",
+  "contract_version": "pageviews-event-v1",
+  "contract_status": "proposed-pending-stream-platform-review",
+  "bucket": "wao",
+  "namespaces": {
+    "raw": "raw/snapshots/{snapshot_id}/",
+    "curated_history": "curated/history/{snapshot_id}/{run_id}/",
+    "curated_replay": "curated/replay/{snapshot_id}/{run_id}/",
+    "aggregate_history": "outputs/history/{snapshot_id}/{run_id}/",
+    "aggregate_replay": "outputs/replay/{snapshot_id}/{run_id}/",
+    "checkpoint_history": "checkpoints/history/{snapshot_id}/{run_id}/",
+    "checkpoint_replay": "checkpoints/replay/{snapshot_id}/{run_id}/",
+    "evidence": "evidence/{experiment_id}/{snapshot_id}/{run_id}/"
+  },
+  "raw_write_mode": "create-only-until-manifest-published",
+  "principals": {
+    "raw-publisher": {"read": ["raw"], "write": ["raw"], "delete": []},
+    "history-processor": {
+      "read": ["raw", "curated_history", "aggregate_history", "checkpoint_history"],
+      "write": ["curated_history", "aggregate_history", "checkpoint_history"],
+      "delete": ["checkpoint_history"]
+    },
+    "replay-producer": {"read": ["raw"], "write": [], "delete": []},
+    "replay-processor": {
+      "read": ["curated_replay", "aggregate_replay", "checkpoint_replay"],
+      "write": ["curated_replay", "aggregate_replay", "checkpoint_replay"],
+      "delete": ["checkpoint_replay"]
+    },
+    "history-loader": {"read": ["aggregate_history"], "write": [], "delete": []},
+    "replay-loader": {"read": ["aggregate_replay"], "write": [], "delete": []},
+    "benchmark-recorder": {
+      "read": ["raw", "curated_history", "curated_replay", "aggregate_history", "aggregate_replay", "evidence"],
+      "write": ["evidence"], "delete": []
+    }
+  }
+}

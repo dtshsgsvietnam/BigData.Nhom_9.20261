@@ -14,6 +14,8 @@ import sqlite3
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from processing.contracts import CONTRACT, EVENT_VERSION, snapshot_records, validate_record
 
 
 def read_json(path):
@@ -52,23 +54,8 @@ def check_config(config):
 
 
 def source_events(manifest, fixture_dir, config, run_id):
-    events = []
-    for item in manifest["files"]:
-        path = fixture_dir / item["name"]
-        require(digest(path) == item["sha256"], f"Raw checksum mismatch: {path.name}")
-        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-            project, title, views, size = line.split()
-            require(project in ("en", "vi"), "Unexpected fixture project")
-            # Draft source identity: independent of branch and run.
-            identity = f"{manifest['snapshot_id']}\n{item['name']}\n{number}"
-            events.append({
-                "schema_version": config["contract_version"],
-                "event_id": hashlib.sha256(identity.encode()).hexdigest(),
-                "snapshot_id": manifest["snapshot_id"], "run_id": run_id,
-                "event_time": item["event_time"], "project": project,
-                "page_title": title, "views": int(views), "content_size": int(size),
-            })
-    return events
+    require(config["contract_version"] == EVENT_VERSION and config["contract_status"] == CONTRACT["status"], "PB-007 contract differs from architecture")
+    return snapshot_records(manifest, fixture_dir, run_id)["records"]
 
 
 def process_branch(workspace, branch, events, stop_after=None):
@@ -100,18 +87,32 @@ def load(connection, table, branch, rows):
         event_time TEXT NOT NULL, project TEXT NOT NULL, page_title TEXT NOT NULL,
         views INTEGER NOT NULL, content_size INTEGER NOT NULL,
         schema_version TEXT NOT NULL, branch TEXT NOT NULL,
+        event_end_time TEXT NOT NULL, raw_project TEXT NOT NULL, access TEXT NOT NULL,
+        source_json TEXT NOT NULL,
         PRIMARY KEY (run_id, event_id))''')
+    rows = list(rows)
+    bindings = {}
     for row in rows:
         require(row["branch"] == branch, "Loader received another branch's output")
-        connection.execute(f'''INSERT INTO {table} VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        validate_record(row)
+        binding = (row["snapshot_id"], row["schema_version"])
+        require(bindings.setdefault(row["run_id"], binding) == binding, "Run is bound to another snapshot/schema")
+    for run_id, binding in bindings.items():
+        existing = connection.execute(f"SELECT DISTINCT snapshot_id, schema_version FROM {table} WHERE run_id=?", (run_id,)).fetchall()
+        require(not existing or existing == [binding], "Run is bound to another snapshot/schema")
+    for row in rows:
+        connection.execute(f'''INSERT INTO {table} VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(run_id, event_id) DO UPDATE SET
             snapshot_id=excluded.snapshot_id, event_time=excluded.event_time,
             project=excluded.project, page_title=excluded.page_title,
             views=excluded.views, content_size=excluded.content_size,
-            schema_version=excluded.schema_version, branch=excluded.branch''',
+            schema_version=excluded.schema_version, branch=excluded.branch,
+            event_end_time=excluded.event_end_time, raw_project=excluded.raw_project,
+            access=excluded.access, source_json=excluded.source_json''',
             tuple(row[key] for key in (
                 "run_id", "event_id", "snapshot_id", "event_time", "project",
-                "page_title", "views", "content_size", "schema_version", "branch")))
+                "page_title", "views", "content_size", "schema_version", "branch",
+                "event_end_time", "raw_project", "access")) + (json.dumps(row["source"], sort_keys=True),))
     connection.commit()
 
 
@@ -133,8 +134,8 @@ def verify(workspace, config_path, fixture_dir):
     require(history_checkpoint == digest(workspace / "checkpoints/history/progress.json"),
             "Replay changed history checkpoint")
     require(len(history) == len(replay) == len(events), "Missing or duplicate output")
-    compare = lambda rows: sorted((r["event_id"], r["event_time"], r["project"],
-                                   r["page_title"], r["views"], r["content_size"]) for r in rows)
+    compare = lambda rows: sorted(json.dumps({k: v for k, v in r.items() if k != "branch"}, sort_keys=True)
+                                  for r in rows)
     require(compare(history) == compare(replay), "Branch results differ")
     # A new run preserves event IDs while receiving a different run identity.
     other = source_events(manifest, fixture_dir, config, run_id + "-second")
@@ -170,9 +171,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--workspace", type=Path, required=True, help="New local evidence directory")
     parser.add_argument("--config", type=Path, default=ROOT / "config/architecture.json")
-    parser.add_argument("--fixture", type=Path, default=ROOT / "tests/fixtures/pb005")
+    parser.add_argument("--fixture", type=Path, default=None)
     args = parser.parse_args()
     try:
-        print(json.dumps(verify(args.workspace, args.config, args.fixture), ensure_ascii=False, indent=2))
+        fixture = args.fixture or ROOT / read_json(args.config)["fixture_dir"]
+        print(json.dumps(verify(args.workspace, args.config, fixture), ensure_ascii=False, indent=2))
     except (ValueError, OSError, KeyError, sqlite3.Error) as error:
         parser.exit(1, f"FAIL: {error}\n")
