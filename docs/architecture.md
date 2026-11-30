@@ -1,7 +1,8 @@
 # PB-005 — Architecture v1 và ranh giới hai nhánh
 
-Trạng thái: đã có thiết kế và bản kiểm chứng local; chờ PB-007 được ký nhận và
-review bởi một thành viên khác. Tài liệu này không xác nhận triển khai phân tán.
+Trạng thái: đã có thiết kế và bản kiểm chứng local. GitHub PB-005 #86 đã Closed
+theo snapshot ngày 30/11/2026; repo chưa có bằng chứng ký nhận PB-007 hoặc review
+của người khác. Tài liệu này không xác nhận triển khai phân tán.
 
 ## 1. Quyết định kiến trúc
 
@@ -70,8 +71,8 @@ Nguồn cấu hình: [`config/architecture.json`](../config/architecture.json).
 | `ingestion/` | Downloader, publish manifest, replay producer đọc snapshot | DATA, STREAM |
 | `processing/` | Batch và streaming; dùng parser/schema chung do PB-007 cung cấp | DATA, STREAM |
 | `storage/` | Quy ước layout, partition và metadata lưu trữ | DATA, PLATFORM |
-| `serving/` | Loader history/replay, DDL và truy vấn đối chiếu | ANALYTICS, DATA |
-| `dashboard/` | Dashboard chọn rõ history/replay và run | ANALYTICS |
+| `serving/` | Loader history/replay, DDL và truy vấn đối chiếu | PLATFORM, DATA/STREAM review contract |
+| `dashboard/` | Dashboard chọn rõ history/replay và run | PLATFORM |
 | `tests/fixtures/` | Fixture nhỏ, tổng hợp, được commit để tái lập | DATA |
 | `scripts/` | Lệnh kiểm chứng và vận hành | PLATFORM |
 | `reports/` | Bằng chứng chạy, kết quả và review | Nhóm |
@@ -134,5 +135,6 @@ Proof local kiểm tra: raw checksum, namespace tách biệt, output bằng nhau
 replay dừng/tiếp tục không mất hoặc trùng bản ghi, checkpoint history không bị
 đổi, identity ổn định qua run và nạp lại hai bảng không tăng số dòng/tổng views.
 
-Để đóng issue cần thêm PB-007 đã được DATA/STREAM/PLATFORM thống nhất và một
-thành viên khác review PR. Log local không thay thế chữ ký hoặc review đó.
+Acceptance criteria cần PB-007 đã được DATA/STREAM/PLATFORM thống nhất và một
+thành viên khác review PR. GitHub issue đã Closed, nhưng bằng chứng ký nhận/review
+chưa được đính kèm trong repo; log local không thay thế chữ ký hoặc review đó.

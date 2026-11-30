@@ -1,0 +1,29 @@
+Command: python -X utf8 -m unittest discover -s tests -p "test_*.py" -v
+Date: 2026-11-30 (Asia/Saigon)
+Exit code: 0
+
+test_apply_does_not_overwrite_newly_populated_status (test_backlog_sync.BacklogTests.test_apply_does_not_overwrite_newly_populated_status) ... ok
+test_apply_rechecks_assignee_before_assigning (test_backlog_sync.BacklogTests.test_apply_rechecks_assignee_before_assigning) ... ok
+test_closed_issue_missing_status_gets_done (test_backlog_sync.BacklogTests.test_closed_issue_missing_status_gets_done) ... ok
+test_current_snapshot_metadata_is_consistent (test_backlog_sync.BacklogTests.test_current_snapshot_metadata_is_consistent) ... ok
+test_detect_unexpected_board_status_change (test_backlog_sync.BacklogTests.test_detect_unexpected_board_status_change) ... ok
+test_duplicate_id_and_role_conflict_are_rejected (test_backlog_sync.BacklogTests.test_duplicate_id_and_role_conflict_are_rejected) ... ok
+test_existing_assignees_are_never_replaced (test_backlog_sync.BacklogTests.test_existing_assignees_are_never_replaced) ... ok
+test_missing_owner_blocks_apply_before_network (test_backlog_sync.BacklogTests.test_missing_owner_blocks_apply_before_network) ... ok
+test_missing_project_does_not_mean_empty_project (test_backlog_sync.BacklogTests.test_missing_project_does_not_mean_empty_project) ... ok
+test_populated_project_status_and_fields_are_preserved (test_backlog_sync.BacklogTests.test_populated_project_status_and_fields_are_preserved) ... ok
+test_repeat_plan_after_completed_sync_has_no_actions (test_backlog_sync.BacklogTests.test_repeat_plan_after_completed_sync_has_no_actions) ... ok
+test_single_select_missing_option_blocks (test_backlog_sync.BacklogTests.test_single_select_missing_option_blocks) ... ok
+test_stale_issue_snapshot_blocks_mutation (test_backlog_sync.BacklogTests.test_stale_issue_snapshot_blocks_mutation) ... ok
+test_stale_project_blocks_mutation (test_backlog_sync.BacklogTests.test_stale_project_blocks_mutation) ... ok
+test_complete_recovery_and_idempotent_load (test_pb005.ArchitectureTests.test_complete_recovery_and_idempotent_load) ... ok
+test_reject_changed_raw (test_pb005.ArchitectureTests.test_reject_changed_raw) ... ok
+test_reject_checkpoint_from_another_run (test_pb005.ArchitectureTests.test_reject_checkpoint_from_another_run) ... ok
+test_reject_other_branch_in_loader (test_pb005.ArchitectureTests.test_reject_other_branch_in_loader) ... ok
+test_reject_output_checkpoint_overlap (test_pb005.ArchitectureTests.test_reject_output_checkpoint_overlap) ... ok
+test_reject_shared_table (test_pb005.ArchitectureTests.test_reject_shared_table) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 1.374s
+
+OK

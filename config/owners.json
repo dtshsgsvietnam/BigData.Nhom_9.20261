@@ -1,0 +1,14 @@
+{
+  "repository": "dtshsgsvietnam/BigData.Nhom_9.20261",
+  "project": {
+    "owner": "dtshsgsvietnam",
+    "title": "Wikipedia Attention Observatory",
+    "number": null
+  },
+  "owners": {
+    "PLATFORM": "dtshsgsvietnam",
+    "DATA": null,
+    "STREAM": null
+  },
+  "workflow": ["Todo", "In Progress", "In Review", "Done"]
+}
