@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "scope": "local-protocol-smoke",
+  "run_id": "pb006-baseline-003",
+  "snapshot_id": "pb005-fixture-v1",
+  "artifact_checksums_verified": 7,
+  "warmup_samples": 4,
+  "measured_samples": 10,
+  "correctness": "PASS",
+  "fault_injection": false
+}

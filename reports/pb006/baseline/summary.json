@@ -1,0 +1,20 @@
+{
+  "raw": {
+    "n": 5,
+    "min_ns": 27300,
+    "median_ns": 27600,
+    "p95_nearest_rank_ns": 29400,
+    "max_ns": 29400,
+    "mean_ns": 27960,
+    "sample_stdev_ns": 844.393273303382
+  },
+  "aggregate": {
+    "n": 5,
+    "min_ns": 23200,
+    "median_ns": 24200,
+    "p95_nearest_rank_ns": 68700,
+    "max_ns": 68700,
+    "mean_ns": 33160,
+    "sample_stdev_ns": 19892.787637734436
+  }
+}

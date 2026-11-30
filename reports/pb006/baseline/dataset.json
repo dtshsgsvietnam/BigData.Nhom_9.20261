@@ -1,0 +1,42 @@
+{
+  "snapshot_id": "pb005-fixture-v1",
+  "synthetic": true,
+  "records": 6,
+  "raw_bytes": 114,
+  "manifest_sha256": "fdbf38afa48bb46396d9e2f85534d921b69e0b0a39400c76a526a9e5001f24cb",
+  "files": [
+    {
+      "name": "pageviews-20261101-000000",
+      "sha256": "ceff0b100300c1a8e8880f48216278990a5acff1716c90667163cd35a1eddc65",
+      "event_time": "2026-11-01T00:00:00Z"
+    },
+    {
+      "name": "pageviews-20261101-010000",
+      "sha256": "d4872604b5af3796dc5e33a445f1570e60031d5953109a642927d9630c55b455",
+      "event_time": "2026-11-01T01:00:00Z"
+    }
+  ],
+  "expected_results_sha256": "1c85d9e146bcc7b3500de57f4dbe6d480e94ee4e3c1776854ad0817d03997afa",
+  "expected_results": [
+    {
+      "event_time": "2026-11-01T00:00:00Z",
+      "project": "en",
+      "views": 13
+    },
+    {
+      "event_time": "2026-11-01T00:00:00Z",
+      "project": "vi",
+      "views": 7
+    },
+    {
+      "event_time": "2026-11-01T01:00:00Z",
+      "project": "en",
+      "views": 16
+    },
+    {
+      "event_time": "2026-11-01T01:00:00Z",
+      "project": "vi",
+      "views": 9
+    }
+  ]
+}

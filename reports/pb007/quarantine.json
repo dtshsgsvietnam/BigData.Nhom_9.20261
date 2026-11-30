@@ -1,0 +1,71 @@
+{
+  "rejected": [
+    {
+      "filename": "pageviews-20261001-000000",
+      "line_number": 9,
+      "reason": "invalid_title"
+    },
+    {
+      "filename": "pageviews-20261001-000000",
+      "line_number": 10,
+      "reason": "invalid_nonnegative_int64"
+    },
+    {
+      "filename": "pageviews-20261001-000000",
+      "line_number": 11,
+      "reason": "invalid_nonnegative_int64"
+    },
+    {
+      "filename": "pageviews-20261001-000000",
+      "line_number": 12,
+      "reason": "field_count_or_separator"
+    },
+    {
+      "filename": "pageviews-20261001-000000",
+      "line_number": 13,
+      "reason": "field_count_or_separator"
+    },
+    {
+      "filename": "pageviews-20261001-010000",
+      "line_number": 8,
+      "reason": "field_count_or_separator"
+    },
+    {
+      "filename": "pageviews-20261001-010000",
+      "line_number": 9,
+      "reason": "invalid_nonnegative_int64"
+    },
+    {
+      "filename": "pageviews-20261001-010000",
+      "line_number": 10,
+      "reason": "invalid_nonnegative_int64"
+    },
+    {
+      "filename": "pageviews-20261001-010000",
+      "line_number": 13,
+      "reason": "duplicate_domain_title_hour"
+    }
+  ],
+  "excluded": [
+    {
+      "filename": "pageviews-20261001-000000",
+      "line_number": 7,
+      "reason": "out_of_scope_project_access"
+    },
+    {
+      "filename": "pageviews-20261001-000000",
+      "line_number": 8,
+      "reason": "out_of_scope_project_access"
+    },
+    {
+      "filename": "pageviews-20261001-010000",
+      "line_number": 11,
+      "reason": "out_of_scope_project_access"
+    },
+    {
+      "filename": "pageviews-20261001-010000",
+      "line_number": 12,
+      "reason": "out_of_scope_project_access"
+    }
+  ]
+}

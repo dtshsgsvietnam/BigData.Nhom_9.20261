@@ -1,0 +1,7 @@
+{
+  "scripts/benchmark.py": "9b01bf4d587d6970a8f0fa313b87ede7fc1531289d72205346f678d46468012b",
+  "experiments/protocol.py": "05b0f4f265ee68df9698ff09a9fbf59af8a4b1c5ed18c1a53be6e38579789f9c",
+  "scripts/verify_pb005.py": "1dc3bdff5188b789cc9e0d336a78be5e5c54ac6ffaae79229e9ea7e59623901e",
+  "storage/layout.py": "2a749cf9bba477327a7bc316f65efbea38484d8a179357f86e858ec0c26f1e96",
+  "config/architecture.json": "b8a46a3a923dc93b0131044619c32e016db10d353f13ca0014cebe155b164a76"
+}

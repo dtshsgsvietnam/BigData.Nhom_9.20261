@@ -37,6 +37,9 @@ kiểm chứng ranh giới, không thay thế triển khai Spark/Kafka/MinIO/Cli
 ## 2. Định danh và vị trí lưu
 
 Nguồn cấu hình: [`config/architecture.json`](../config/architecture.json).
+PB-105 bổ sung curated/evidence và service permissions trong
+[`storage-layout.json`](../config/storage-layout.json), được validator đối chiếu
+với các URI bên dưới; xem [storage-layout.md](storage-layout.md).
 
 | Thành phần | Địa chỉ logic |
 |---|---|
@@ -78,6 +81,9 @@ Nguồn cấu hình: [`config/architecture.json`](../config/architecture.json).
 | `reports/` | Bằng chứng chạy, kết quả và review | Nhóm |
 | `docs/` | Kiến trúc, contract và hướng dẫn | Nhóm |
 
+`storage/layout.py` và `experiments/protocol.py` hiện có reference/validator
+local. Protocol và evidence format được mô tả trong
+[benchmark-protocol.md](benchmark-protocol.md) và [evidence-format.md](evidence-format.md).
 Các module production nêu trên là ranh giới triển khai tiếp theo; hiện chưa có
 job Spark, producer Kafka hay loader ClickHouse trong repo. Không tạo thư mục
 rỗng để coi như đã triển khai thành phần.
@@ -88,22 +94,25 @@ PB-007 do DATA sở hữu và STREAM/PLATFORM ký nhận: schema/envelope versio
 `event_id`, `run_id`, quy tắc time/project/title, output contract và fixture.
 PB-005 tham chiếu và bố trí contract vào pipeline, không tự ký nhận PB-007.
 
-Bản kiểm chứng dùng **`pb007-draft-v1`**, chưa phải contract được duyệt:
+Active config đã chuyển sang candidate **`pageviews-event-v1`**, chưa có review
+STREAM/PLATFORM. Shared parser và contract: [data-contract.md](data-contract.md).
 
-| Trường | Quy ước tạm dùng trong fixture |
+| Trường | Quy ước v1 hiện dùng |
 |---|---|
-| `schema_version` | `pb007-draft-v1` |
-| `event_id` | SHA-256 của `snapshot_id + LF + source_filename + LF + line_number` (1-based) |
+| `schema_version` | `pageviews-event-v1` |
+| `event_id` | SHA-256 compact JSON `[source filename, source SHA-256, physical line number]` |
 | `snapshot_id`, `run_id` | Snapshot nguồn và lần chạy hiện tại |
-| `event_time` | UTC ISO-8601, lấy từ metadata file giờ trong manifest |
-| `project` | Giữ mã raw `en`/`vi`; không tự đổi thành `enwiki`/`viwiki` |
+| `event_time`, `event_end_time` | UTC `[filename end-1h,filename end)`; manifest phải khớp |
+| `project`, `raw_project`, `access` | Canonical `en`/`vi`, giữ raw code, desktop/mobile-web |
 | `page_title` | Giữ nguyên token raw UTF-8, không URL-decode hoặc đổi dấu gạch dưới |
 | `views`, `content_size` | Số nguyên từ fixture |
 | `branch` | `history` hoặc `replay` |
 
-Identity tạm là identity của bản ghi nguồn, ổn định giữa hai nhánh và các run
-trên cùng snapshot; không tuyên bố khử trùng xuyên snapshot. Khi PB-007 chốt,
-cập nhật config, fixture, proof và loader đồng bộ, chạy lại bằng run mới.
+Identity v1 ổn định giữa các snapshot/run/nhánh khi giữ exact source file.
+Repack/sửa source tạo ID mới. Envelope `pageviews-envelope-v1` giữ run/snapshot/
+branch và producer-send time riêng; output aggregate `pageviews-hourly-v1`
+chốt grain hourly project all-access. Bằng chứng draft cũ giữ nguyên, không
+tái sử dụng checkpoint/SQLite workspace cũ khi chuyển version.
 
 ## 5. Loader và bảng history/replay
 
@@ -114,7 +123,7 @@ run đang nạp dở. Bản production cần completion marker và trạng thái
 Hai bảng có cùng schema contract nhưng tách vật lý. Với output bản ghi nguồn,
 khóa logic là `(run_id, event_id)` trong từng bảng. Loader chạy lại cùng output
 phải cho cùng kết quả; run mới được lưu độc lập và truy vấn phải lọc run.
-Với aggregate, PB-007 cần chốt khóa theo run/window/project/page/metric; không
+Với aggregate v1, khóa theo snapshot/run/branch/hour/project/metric/access; không
 áp dụng máy móc identity của raw record cho aggregate.
 
 Ví dụ reference loader trong `scripts/verify_pb005.py` dùng SQLite primary key
@@ -131,6 +140,7 @@ không UNION rồi SUM hai bản sao của cùng dữ liệu.
 
 Lệnh chạy, kết quả và checklist review nằm trong
 [`reports/pb005/evidence.md`](../reports/pb005/evidence.md).
+Kết quả shared contract v1 mới: [PB-007 proof](../reports/pb007/proof.json).
 Proof local kiểm tra: raw checksum, namespace tách biệt, output bằng nhau,
 replay dừng/tiếp tục không mất hoặc trùng bản ghi, checkpoint history không bị
 đổi, identity ổn định qua run và nạp lại hai bảng không tăng số dòng/tổng views.

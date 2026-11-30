@@ -11,11 +11,14 @@ bằng code và bằng chứng chạy; trạng thái Closed trên GitHub đượ
 
 | Nội dung | Hiện trạng | Bằng chứng |
 |---|---|---|
-| Hai nhánh đọc cùng raw snapshot | Đã chạy local bằng fixture tổng hợp | [PB-002 result](reports/pb002/result.json) |
+| Hai nhánh đọc cùng raw snapshot | Đã chạy local với shared contract v1 | [Proof hiện tại](reports/pb007/proof.json) |
 | Output/checkpoint riêng, replay tiếp tục, loader nạp lại | Đã kiểm chứng JSON/SQLite | [PB-005 proof](scripts/verify_pb005.py) |
-| Schema/identity chung | Đang dùng `pb007-draft-v1`, chưa có ký nhận PB-007 trong repo | [Contract đang dùng](docs/architecture.md#4-contract-và-phụ-thuộc-pb-007) |
+| Layout và service permissions | Đã kiểm chứng access model local, sinh policy; chưa enforce trên S3/MinIO | [PB-105](reports/pb105/evidence.md) |
+| Protocol/evidence benchmark và no-fault baseline | Đã chạy workload SQLite nhỏ; không đại diện hiệu năng cluster | [PB-006](reports/pb006/evidence.md) |
+| Schema/identity chung | Candidate v1 đã có parser/schema/envelope/output; chờ ký nhận STREAM/PLATFORM | [Contract](docs/data-contract.md) |
+| Scope và khảo sát dump | Range UTC v1; đã khảo sát một gzip thật, có excerpt và checksum | [PB-004](reports/pb004/evidence.md), [PB-101](reports/pb101/evidence.md) |
 | Spark, Kafka, MinIO, ClickHouse, Superset, Kubernetes | Đã có thiết kế, chưa triển khai trong repo | [Architecture v1](docs/architecture.md) |
-| Benchmark, fault injection trên cluster, dashboard | Dự kiến; chưa có kết quả thực nghiệm | [Backlog](PRODUCT_BACKLOG.md) |
+| Benchmark và fault injection trên cluster, dashboard | Dự kiến; chưa có kết quả thực nghiệm phân tán | [Backlog](PRODUCT_BACKLOG.md) |
 | PB-001 / PB-005 | GitHub Closed; không đồng nghĩa toàn bộ pipeline đã chạy | [Issue snapshot](reports/pb003/issues-before.json) |
 
 Proof dùng **JSON và SQLite**; không kiểm chứng distributed processing,
@@ -28,7 +31,7 @@ Python 3.12.11 trên Windows; chưa kiểm chứng các phiên bản/nền tản
 Chạy từ thư mục root của repo, không cần tải package hoặc dump Wikimedia:
 
 ```powershell
-python -X utf8 scripts/verify_pb005.py --workspace data/pb002-local-001
+python -X utf8 scripts/verify_pb005.py --workspace data/pageviews-v1-demo-001
 python -X utf8 -m unittest discover -s tests -p "test_*.py" -v
 ```
 
@@ -36,7 +39,7 @@ python -X utf8 -m unittest discover -s tests -p "test_*.py" -v
 script từ chối ghi đè bằng chứng. Output dữ liệu trong `data/` được Git bỏ qua.
 
 Kết quả mong đợi: `status: PASS`; `pageviews_history` và `pageviews_replay` đều
-có **6 bản ghi, tổng 45 views**. Mỗi loader nạp hai lần vẫn giữ nguyên kết quả.
+có **14 bản ghi, tổng 73 views**. Mỗi loader nạp hai lần vẫn giữ nguyên kết quả.
 Replay mô phỏng dừng sau hai events rồi tiếp tục từ checkpoint của nhánh mình.
 
 Output nằm trong workspace:
@@ -50,35 +53,64 @@ serving.sqlite              result.json
 Chi tiết lệnh, giới hạn, kết quả mới và checklist review:
 [PB-002 evidence](reports/pb002/evidence.md). Bằng chứng PB-005 ngày 11/11/2026
 được giữ tại [reports/pb005/](reports/pb005/evidence.md).
+Các bằng chứng cũ dùng contract draft được giữ để truy vết; kết quả v1 nằm trong
+[PB-007](reports/pb007/evidence.md), không diễn giải lại fixture cũ bằng quy tắc mới.
+
+Kiểm chứng scope/fixture/contract và excerpt thật, không cần mạng:
+
+```powershell
+python -X utf8 scripts/verify_data_contract.py --workspace data/contract-v1-demo-001
+python -X utf8 scripts/survey_pageviews.py --validate-excerpt tests/fixtures/wikimedia-observed
+```
+
+Kiểm chứng PB-006/PB-105 (mỗi workspace phải mới):
+
+```powershell
+python -X utf8 scripts/verify_storage.py --workspace data/layout-v1-demo-001
+python -X utf8 scripts/benchmark.py --workspace data/benchmark-v1-demo-001
+python -X utf8 scripts/benchmark.py --validate data/benchmark-v1-demo-001
+```
+
+[Protocol](docs/benchmark-protocol.md) quy định workload, warm-up/lặp, endpoints,
+machine/run manifest và baseline không lỗi. [Layout](docs/storage-layout.md)
+quy định bucket/prefix, raw bất biến và quyền riêng từng service. Output local
+không xác nhận quyền IAM hay throughput của cluster.
 
 ## Dữ liệu và schema hiện dùng
 
-Nguồn production **dự kiến** là Wikimedia hourly pageview dumps, tập trung
-Wikipedia tiếng Anh/Việt. Khoảng thời gian và dung lượng cuối do PB-004/PB-108
-chốt; mục tiêu 1–3 năm trước đây là dự kiến, chưa phải dataset đã thu thập.
+Nguồn là Wikimedia hourly pageview dumps. [Scope v1](docs/data-scope.md) chọn
+history `[2026-09-24T00:00:00Z,2026-10-01T00:00:00Z)` và analysis
+`[2026-10-01T00:00:00Z,2026-10-08T00:00:00Z)`: 336 giờ mục tiêu, chưa tải đủ.
+Chỉ nhận `en`, `en.m`, `vi`, `vi.m`, tách raw project và access. Attention cần
+168 giờ history đã xác nhận hoàn chỉnh; thiếu giờ là unknown, chưa đủ thì score null.
 
-Fixture hiện tại gồm hai file raw **tổng hợp** cho hai giờ UTC, sáu dòng,
+Fixture biên hiện tại gồm hai file raw **tổng hợp** cho hai giờ UTC, 27 dòng,
 định dạng `project page_title views content_size`. Manifest chứa `snapshot_id`,
-tên file, giờ dữ liệu và SHA-256: [fixture](tests/fixtures/pb005/manifest.json).
-Không dùng fixture này làm bằng chứng khảo sát dump thực tế cho PB-101.
+tên file, interval và SHA-256: [fixture](tests/fixtures/pageviews-v1/manifest.json).
+Có 14 records hợp lệ, 9 rejected, 4 excluded; SUM(views)=73. Bản riêng
+[excerpt dump thật](tests/fixtures/wikimedia-observed/provenance.json) có 12 dòng,
+SUM(views)=13, giữ line number và source checksum gốc. File gzip đầy đủ 35 MB
+được khảo sát và giữ trong `data/`, không commit.
 
-Nguồn mô tả schema đang dùng là [contract nháp trong kiến trúc](docs/architecture.md#4-contract-và-phụ-thuộc-pb-007),
+Nguồn mô tả schema đang dùng là [shared contract v1](docs/data-contract.md),
 khớp [config](config/architecture.json) và [proof](scripts/verify_pb005.py):
 
 | Trường | Ý nghĩa trong proof |
 |---|---|
-| `schema_version` | `pb007-draft-v1`; chờ DATA chốt, STREAM/PLATFORM ký nhận |
+| `schema_version` | `pageviews-event-v1`; candidate chờ STREAM/PLATFORM ký nhận |
 | `snapshot_id`, `run_id` | Bộ raw cố định và lần chạy hiện tại |
-| `event_id` | Identity bản ghi nguồn, ổn định qua nhánh/run trên cùng snapshot |
-| `event_time` | Giờ dữ liệu UTC từ manifest; replay không đổi thành thời gian phát |
-| `project` | Mã raw `en` hoặc `vi` |
+| `event_id` | Hash của source filename/checksum/physical line; không phụ thuộc snapshot/run/branch |
+| `event_time`, `event_end_time` | UTC `[filename_time-1h,filename_time)`; qua nửa đêm có thể thuộc ngày trước |
+| `project`, `raw_project`, `access` | Project `en`/`vi`, giữ raw code và phân biệt desktop/mobile-web |
 | `page_title` | Giữ nguyên token raw UTF-8 |
 | `views`, `content_size` | Số nguyên từ fixture |
 | `branch` | `history` hoặc `replay` |
+| `source` | Filename, SHA-256 byte nguồn, physical line number |
 
 Proof không có trường `timestamp` riêng. Các cột partition như `year/month/day/hour`
 thuộc thiết kế storage tiếp theo, chưa phải output hiện tại. Quy tắc parser
-production và output aggregate sẽ được thống nhất trong PB-007/PB-103.
+production bổ sung ở PB-103 dùng chung parser. Envelope là `pageviews-envelope-v1`,
+hourly project aggregate là `pageviews-hourly-v1`; xem [JSON Schema](config/schemas/pageviews-v1.schema.json).
 
 ## Kiến trúc đã thiết kế, triển khai phân tán dự kiến
 
@@ -141,19 +173,19 @@ Không chạy lại script import cũ để tạo thêm issue từ backlog A/B/C
 ## Cấu trúc repository hiện tại
 
 ```text
-config/          architecture.json, owners.json
-docs/            architecture.md, workflow.md
-scripts/         verify_pb005.py, sync_backlog.py
+config/          architecture.json, owners.json, benchmark.json, storage-layout.json
+docs/            architecture, workflow, benchmark protocol, evidence format, storage layout
+scripts/         verify_pb005.py, sync_backlog.py, verify_storage.py, benchmark.py
 tests/           fixture và kiểm thử
 reports/         bằng chứng PB-002/PB-003/PB-005
 data/            output local, không commit
 infra/           khung hạ tầng
 ingestion/       khung downloader/replay producer
-processing/      khung batch/streaming/common
-storage/         khung layout/partition
+processing/      contracts.py: parser, event/envelope/output validation; jobs chưa triển khai
+storage/         layout.py: render path/policy và local access model; Parquet chưa triển khai
 serving/         khung loader/DDL/SQL production
 dashboard/       khung dashboard
-experiments/     khung thí nghiệm
+experiments/     protocol.py: manifest/statistics validator; cluster experiments chưa chạy
 ```
 
 Các thư mục ghi “khung” hiện chỉ có placeholder. Reference loader local nằm
@@ -178,7 +210,8 @@ chưa có metric production hoặc kết quả phân tích trong repo.
 
 MVP dự kiến: raw snapshot → batch → Parquet → ClickHouse → Superset, sau đó
 tích hợp replay trên cùng snapshot. Mỗi thí nghiệm cần dataset/run/config/machine,
-lệnh, log và bảng kết quả. Chưa có số liệu benchmark để báo cáo.
+lệnh, log và bảng kết quả. Các timing SQLite trong PB-006 chỉ kiểm chứng protocol;
+chưa có số liệu benchmark phân tán để báo cáo.
 Stretch goals gồm Recent Changes, multilingual correlation, ClickHouse vs Druid,
 late-data/watermark mở rộng, monitoring đầy đủ và burst alerts.
 

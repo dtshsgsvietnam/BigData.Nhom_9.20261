@@ -1,0 +1,69 @@
+{
+  "status": "PASS",
+  "expected": [
+    {
+      "event_time": "2026-11-01T00:00:00Z",
+      "project": "en",
+      "views": 13
+    },
+    {
+      "event_time": "2026-11-01T00:00:00Z",
+      "project": "vi",
+      "views": 7
+    },
+    {
+      "event_time": "2026-11-01T01:00:00Z",
+      "project": "en",
+      "views": 16
+    },
+    {
+      "event_time": "2026-11-01T01:00:00Z",
+      "project": "vi",
+      "views": 9
+    }
+  ],
+  "raw": [
+    {
+      "event_time": "2026-11-01T00:00:00Z",
+      "project": "en",
+      "views": 13
+    },
+    {
+      "event_time": "2026-11-01T00:00:00Z",
+      "project": "vi",
+      "views": 7
+    },
+    {
+      "event_time": "2026-11-01T01:00:00Z",
+      "project": "en",
+      "views": 16
+    },
+    {
+      "event_time": "2026-11-01T01:00:00Z",
+      "project": "vi",
+      "views": 9
+    }
+  ],
+  "aggregate": [
+    {
+      "event_time": "2026-11-01T00:00:00Z",
+      "project": "en",
+      "views": 13
+    },
+    {
+      "event_time": "2026-11-01T00:00:00Z",
+      "project": "vi",
+      "views": 7
+    },
+    {
+      "event_time": "2026-11-01T01:00:00Z",
+      "project": "en",
+      "views": 16
+    },
+    {
+      "event_time": "2026-11-01T01:00:00Z",
+      "project": "vi",
+      "views": 9
+    }
+  ]
+}

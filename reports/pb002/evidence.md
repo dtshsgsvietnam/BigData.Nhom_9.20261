@@ -1,5 +1,9 @@
 # PB-002 — README theo quyết định đã kiểm chứng
 
+Đây là bằng chứng lịch sử trước khi triển khai PB-007. Active contract/fixture
+đã chuyển sang v1, xem [PB-007](../pb007/evidence.md); các kết quả draft dưới đây
+không được dùng để mô tả schema hoặc số dòng của lần chạy hiện tại.
+
 Ngày kiểm chứng: **30/11/2026**. Snapshot issue nguồn đọc trực tiếp từ GitHub;
 PB-005 #86 Closed, PB-007 #85 Open. Repo chưa có ký nhận contract PB-007.
 

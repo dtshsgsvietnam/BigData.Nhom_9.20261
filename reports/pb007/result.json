@@ -1,0 +1,52 @@
+{
+  "status": "PASS",
+  "scope": "synthetic contract fixture; live dump survey recorded separately",
+  "contract_status": "proposed-pending-stream-platform-review",
+  "scope_status": "proposed-pending-three-role-review",
+  "snapshot_id": "pageviews-contract-fixture-v1",
+  "run_id": "pb007-contract-002",
+  "accepted": 14,
+  "rejected": 9,
+  "excluded": 4,
+  "total_views": 73,
+  "by_raw_project": {
+    "en": 34,
+    "en.m": 11,
+    "vi": 21,
+    "vi.m": 7
+  },
+  "hourly_rows": 4,
+  "utc_scope": {
+    "status": "PASS",
+    "history_hours": 168,
+    "analysis_hours": 168,
+    "expected_source_files": 336,
+    "first_source_file": "pageviews-20260924-010000.gz",
+    "last_source_file": "pageviews-20261008-000000.gz"
+  },
+  "sample_kafka_key": "[\"en\",\"Main_Page\"]",
+  "observed_excerpt": {
+    "status": "PASS",
+    "records": 12,
+    "total_views": 13,
+    "by_raw_project": {
+      "en": 4,
+      "en.m": 3,
+      "vi": 3,
+      "vi.m": 3
+    },
+    "source_sha256": "9b1b44b97dc8891e0ad8dde5ff0eb37f470d7a155abfe22eaf3048d564ae063e",
+    "scope": "offline excerpt/provenance validation; not a new full dump download"
+  },
+  "config_sha256": {
+    "config/data-scope.json": "572e2c3fb5e597499a7d54599a1fa531c99d7da7b21087ae65fbb4999cdfdb61",
+    "config/data-contract.json": "bc59de5e4f2b79a8566a07f2c295adb2a7ad5887be2d901aaa1015ff76fb892e",
+    "config/schemas/pageviews-v1.schema.json": "74cf8786a997e8d2f0f1e4678ffe655e936a43dda7d9c4644cb8ccda0af63e77"
+  },
+  "fixture_manifest_sha256": "f04508835d111f992880e1d3a8bed0987df7f938a1936dae00937348df0d0a3e",
+  "reviews": {
+    "DATA": "pending",
+    "STREAM": "pending",
+    "PLATFORM": "pending"
+  }
+}

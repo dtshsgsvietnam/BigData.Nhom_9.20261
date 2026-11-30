@@ -1,0 +1,25 @@
+{
+  "protocol_version": "1",
+  "workload_id": "local-sql-raw-vs-aggregate-v1",
+  "purpose": "protocol-smoke-only",
+  "fixture_dir": "tests/fixtures/pb005",
+  "expected_file": "tests/fixtures/pb005/expected-hourly.json",
+  "warmup_pairs": 2,
+  "measurement_pairs": 5,
+  "order": "alternating-pairs",
+  "cache_mode": "warm-in-memory-sqlite",
+  "fault_injection": false,
+  "latency": {
+    "clock": "perf_counter_ns",
+    "start": "immediately-before-connection-execute",
+    "end": "after-fetchall-materialized",
+    "unit": "ns",
+    "excludes": [
+      "fixture-parse",
+      "table-build",
+      "process-start",
+      "network",
+      "dashboard"
+    ]
+  }
+}
