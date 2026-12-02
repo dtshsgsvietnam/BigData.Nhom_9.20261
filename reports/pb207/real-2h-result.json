@@ -1,0 +1,67 @@
+{
+  "report_version": "storage-layouts-v1",
+  "generated_at_utc": "2026-12-02T12:11:40.805365+00:00",
+  "status": "PASS",
+  "snapshot_id": "wao-wikimedia-2h-sample-v1",
+  "run_id": "curated-real-2h-001",
+  "compression": "snappy",
+  "source_curated_manifest": {
+    "path": "data\\real-2h-store\\wao\\curated\\history\\wao-wikimedia-2h-sample-v1\\curated-real-2h-001\\output_manifest.json",
+    "sha256": "8ad0593ba85298e95108cbc9b9c283f19512d3caed65fca43cc048f75a094c7a"
+  },
+  "equivalence_verification": {
+    "status": "PASS",
+    "source_logical_sha256": "88fa8b98757379e9d26307436a3385fe91309b01b42a55538a634099bca9b702",
+    "row_count": 3912129,
+    "total_views": 16023077
+  },
+  "layouts": {
+    "layout_a": {
+      "layout": "date_project",
+      "partition_columns": [
+        "event_date",
+        "project"
+      ],
+      "compression": "snappy",
+      "dir": "data\\pb207-real-2h-layouts\\layout_a_date_project",
+      "stats": {
+        "file_count": 4,
+        "partition_count": 4,
+        "total_bytes": 326490288,
+        "min_file_bytes": 1228215,
+        "median_file_bytes": 81488037.5,
+        "max_file_bytes": 162285998,
+        "mean_file_bytes": 81622572
+      },
+      "digest": {
+        "row_count": 3912129,
+        "total_views": 16023077,
+        "logical_sha256": "88fa8b98757379e9d26307436a3385fe91309b01b42a55538a634099bca9b702"
+      }
+    },
+    "layout_b": {
+      "layout": "date_hour_project",
+      "partition_columns": [
+        "event_date",
+        "event_hour",
+        "project"
+      ],
+      "compression": "snappy",
+      "dir": "data\\pb207-real-2h-layouts\\layout_b_date_hour_project",
+      "stats": {
+        "file_count": 4,
+        "partition_count": 4,
+        "total_bytes": 326479694,
+        "min_file_bytes": 1227966,
+        "median_file_bytes": 81485378.0,
+        "max_file_bytes": 162280972,
+        "mean_file_bytes": 81619923.5
+      },
+      "digest": {
+        "row_count": 3912129,
+        "total_views": 16023077,
+        "logical_sha256": "88fa8b98757379e9d26307436a3385fe91309b01b42a55538a634099bca9b702"
+      }
+    }
+  }
+}

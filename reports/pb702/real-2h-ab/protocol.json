@@ -1,0 +1,25 @@
+{
+  "protocol_version": "1",
+  "workload_id": "local-parquet-layout-ab-v1",
+  "purpose": "local-parquet-layout-ab-evaluation",
+  "scope_note": "Local PyArrow Parquet engine benchmark; cluster Spark/MinIO PB-702 run remains required after PB-202/PB-203.",
+  "warmup_pairs": 2,
+  "measurement_pairs": 5,
+  "fault_injection": false,
+  "order": "alternating-pairs",
+  "cache_mode": "warm-local-os-page-cache-uncontrolled",
+  "compression": "snappy",
+  "layout_a": "date_project",
+  "layout_b": "date_hour_project",
+  "latency": {
+    "clock": "perf_counter_ns",
+    "start": "immediately-before-dataset-to_table",
+    "end": "after-aggregation-materialized",
+    "unit": "ns",
+    "excludes": [
+      "process-start",
+      "dataset-discovery",
+      "parquet-write"
+    ]
+  }
+}

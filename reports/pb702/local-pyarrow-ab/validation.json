@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "scope": "local-pyarrow-layout-ab",
+  "run_id": "pb702-layout-ab-001",
+  "snapshot_id": "wao-synth-192h-validation-v1",
+  "artifact_checksums_verified": 8,
+  "queries_verified": 3,
+  "total_samples": 42,
+  "correctness": "PASS"
+}

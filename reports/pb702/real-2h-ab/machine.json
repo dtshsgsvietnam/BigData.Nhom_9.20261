@@ -1,0 +1,19 @@
+{
+  "machine_id": "DESKTOP-6JD49FM",
+  "os": "Windows-11-10.0.26300-SP0",
+  "architecture": "AMD64",
+  "processor": "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD",
+  "logical_cpu_count": 12,
+  "total_ram_bytes": 29841813504,
+  "python": "3.14.7 (tags/v3.14.7:823f032, Aug  5 2026, 10:51:32) [MSC v.1944 64 bit (AMD64)]",
+  "sqlite": "3.50.4",
+  "engine": "pyarrow-dataset-26.0.1",
+  "workers": 1,
+  "pid": 18540,
+  "clock": {
+    "name": "perf_counter_ns",
+    "monotonic": true,
+    "resolution_seconds": 1e-07,
+    "implementation": "QueryPerformanceCounter()"
+  }
+}

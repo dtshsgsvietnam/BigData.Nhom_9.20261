@@ -1,0 +1,99 @@
+{
+  "report_version": "data-quality-report-v1",
+  "generated_at_utc": "2026-12-02T12:09:02.072054+00:00",
+  "status": "PASS",
+  "snapshot_id": "wao-wikimedia-2h-sample-v1",
+  "run_id": "curated-real-2h-001",
+  "branch": "history",
+  "synthetic": false,
+  "counts": {
+    "total_raw_lines": 8419760,
+    "selected_accepted_records": 3912129,
+    "rejected_records": 872,
+    "excluded_records": 4506759,
+    "total_views": 16023077,
+    "rejected_by_reason": {
+      "invalid_title": 872
+    },
+    "excluded_by_reason": {
+      "out_of_scope_project_access": 4506759
+    }
+  },
+  "keys_and_uniqueness": {
+    "unique_event_ids": 3912129,
+    "duplicate_event_ids": 0,
+    "unique_business_keys": 3912129,
+    "duplicate_business_keys": 0
+  },
+  "breakdowns": {
+    "by_raw_project": {
+      "en": {
+        "records": 1767512,
+        "views": 4698345
+      },
+      "en.m": {
+        "records": 2110510,
+        "views": 11265089
+      },
+      "vi": {
+        "records": 11691,
+        "views": 17981
+      },
+      "vi.m": {
+        "records": 22416,
+        "views": 41662
+      }
+    },
+    "by_project_access": {
+      "en:desktop": {
+        "records": 1767512,
+        "views": 4698345
+      },
+      "en:mobile-web": {
+        "records": 2110510,
+        "views": 11265089
+      },
+      "vi:desktop": {
+        "records": 11691,
+        "views": 17981
+      },
+      "vi:mobile-web": {
+        "records": 22416,
+        "views": 41662
+      }
+    }
+  },
+  "coverage": {
+    "window_start_utc": "2026-09-30T23:00:00Z",
+    "window_end_utc_exclusive": "2026-10-01T01:00:00Z",
+    "expected_hours": 2,
+    "complete_hours_count": 2,
+    "complete_zero_view_hours_count": 0,
+    "missing_hours_count": 0,
+    "coverage_ratio": 1.0,
+    "missing_hour_policy": "unknown-not-zero",
+    "complete_hours": [
+      "2026-09-30T23:00:00Z",
+      "2026-10-01T00:00:00Z"
+    ],
+    "complete_zero_view_hours": [],
+    "missing_hours": [],
+    "coverage_markers": {
+      "2026-09-30T23:00:00Z": "complete",
+      "2026-10-01T00:00:00Z": "complete"
+    }
+  },
+  "benchmark_snapshot_gate": {
+    "min_coverage_ratio_threshold": 0.95,
+    "criteria": {
+      "zero_duplicate_event_ids": true,
+      "zero_duplicate_business_keys": true,
+      "has_accepted_records": true,
+      "meets_min_coverage_ratio": true,
+      "attention_168h_history_available": false,
+      "is_real_wikimedia_data": true
+    },
+    "eligible_for_local_pipeline_validation": true,
+    "eligible_for_production_benchmark_freeze": false
+  }
+}

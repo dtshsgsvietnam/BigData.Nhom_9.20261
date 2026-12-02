@@ -1,0 +1,143 @@
+{
+  "report_version": "capacity-estimate-v1",
+  "generated_at_utc": "2026-12-02T12:20:44.225295+00:00",
+  "status": "PASS",
+  "observed_measurements": {
+    "pb101_real_full_hour": {
+      "source_filename": "pageviews-20261001-000000.gz",
+      "source_sha256": "9b1b44b97dc8891e0ad8dde5ff0eb37f470d7a155abfe22eaf3048d564ae063e",
+      "compressed_raw_bytes": 36784758,
+      "compressed_raw_mb": 35.081,
+      "total_lines": 4237408,
+      "selected_en_vi_records": 1946547,
+      "selectivity_ratio": 0.459372,
+      "selected_sum_views": 7824390,
+      "caveat": "Single UTC hour (2026-09-30T23:00Z); diurnal traffic varies across hours of day."
+    },
+    "pb206_curated_sample": {
+      "snapshot_id": "wao-wikimedia-2h-sample-v1",
+      "run_id": "curated-real-2h-001",
+      "synthetic": false,
+      "file_count": 2,
+      "raw_sample_bytes": 73072629,
+      "curated_parquet_bytes": 326479694,
+      "accepted_records": 3912129,
+      "duration_seconds": 124.618615,
+      "parquet_file_count": 4,
+      "compression": "snappy",
+      "layout": "date_hour_project",
+      "note": "Observed directly from real Wikimedia dump sample."
+    }
+  },
+  "projection_assumptions": {
+    "curated_to_raw_bytes_ratio": 4.4679,
+    "curated_ratio_source": "observed_real_curated_sample:wao-wikimedia-2h-sample-v1",
+    "aggregate_to_curated_ratio": 0.35,
+    "assumed_download_throughput_mbps": 20.0,
+    "ab_layout_multiplier": 2,
+    "hourly_uniformity_assumption": "Linear scaling from 1 observed hour; actual peak UTC hours may vary +/- 25%."
+  },
+  "projections": [
+    {
+      "tier": "tier_1_smoke",
+      "hours": 2,
+      "days": 0.08,
+      "purpose": "End-to-end pipeline & contract verification",
+      "is_projection": true,
+      "projected_raw_lines": 8474816,
+      "projected_selected_records": 3893094,
+      "projected_views": 15648780,
+      "projected_raw_bytes": 73569516,
+      "projected_raw_gb": 0.0685,
+      "projected_curated_bytes_single_layout": 328699725,
+      "projected_curated_gb_single_layout": 0.3061,
+      "projected_aggregate_bytes": 115044904,
+      "projected_total_storage_with_ab_layouts_gb": 0.7879,
+      "projected_download_minutes_at_assumed_mbps": 0.49,
+      "projected_local_curated_minutes": 2.07
+    },
+    {
+      "tier": "tier_2_one_day",
+      "hours": 24,
+      "days": 1.0,
+      "purpose": "Diurnal cycle + MinIO/Spark/ClickHouse integration test",
+      "is_projection": true,
+      "projected_raw_lines": 101697792,
+      "projected_selected_records": 46717128,
+      "projected_views": 187785360,
+      "projected_raw_bytes": 882834192,
+      "projected_raw_gb": 0.8222,
+      "projected_curated_bytes_single_layout": 3944396702,
+      "projected_curated_gb_single_layout": 3.6735,
+      "projected_aggregate_bytes": 1380538846,
+      "projected_total_storage_with_ab_layouts_gb": 9.4549,
+      "projected_download_minutes_at_assumed_mbps": 5.89,
+      "projected_local_curated_minutes": 24.8
+    },
+    {
+      "tier": "tier_3_one_week",
+      "hours": 168,
+      "days": 7.0,
+      "purpose": "Full 7-day history OR 7-day analysis half-window",
+      "is_projection": true,
+      "projected_raw_lines": 711884544,
+      "projected_selected_records": 327019896,
+      "projected_views": 1314497520,
+      "projected_raw_bytes": 6179839344,
+      "projected_raw_gb": 5.7554,
+      "projected_curated_bytes_single_layout": 27610776916,
+      "projected_curated_gb_single_layout": 25.7145,
+      "projected_aggregate_bytes": 9663771921,
+      "projected_total_storage_with_ab_layouts_gb": 66.1846,
+      "projected_download_minutes_at_assumed_mbps": 41.2,
+      "projected_local_curated_minutes": 173.62
+    },
+    {
+      "tier": "tier_4_mvp_v1",
+      "hours": 336,
+      "days": 14.0,
+      "purpose": "Full PB-004 v1 scope (168h history + 168h analysis)",
+      "is_projection": true,
+      "projected_raw_lines": 1423769088,
+      "projected_selected_records": 654039792,
+      "projected_views": 2628995040,
+      "projected_raw_bytes": 12359678688,
+      "projected_raw_gb": 11.5108,
+      "projected_curated_bytes_single_layout": 55221553832,
+      "projected_curated_gb_single_layout": 51.4291,
+      "projected_aggregate_bytes": 19327543841,
+      "projected_total_storage_with_ab_layouts_gb": 132.3692,
+      "projected_download_minutes_at_assumed_mbps": 82.4,
+      "projected_local_curated_minutes": 347.23
+    },
+    {
+      "tier": "tier_5_monthly_ref",
+      "hours": 720,
+      "days": 30.0,
+      "purpose": "Upper-bound reference for storage headroom planning",
+      "is_projection": true,
+      "projected_raw_lines": 3050933760,
+      "projected_selected_records": 1401513840,
+      "projected_views": 5633560800,
+      "projected_raw_bytes": 26485025760,
+      "projected_raw_gb": 24.6661,
+      "projected_curated_bytes_single_layout": 118331901069,
+      "projected_curated_gb_single_layout": 110.2052,
+      "projected_aggregate_bytes": 41416165374,
+      "projected_total_storage_with_ab_layouts_gb": 283.6483,
+      "projected_download_minutes_at_assumed_mbps": 176.57,
+      "projected_local_curated_minutes": 744.07
+    }
+  ],
+  "unmeasured_pending_platform_and_real_scale": [
+    "PySpark cluster wall-clock runtime & S3 shuffle overhead on 1-hour / 24-hour Wikimedia dump (PB-203)",
+    "MinIO S3 upload/read throughput and object count overhead for PB-202 storage",
+    "ClickHouse MergeTree compressed disk footprint and ingestion throughput (PB-601/PB-603)",
+    "Kafka broker disk retention and replay-rate memory pressure under 5x/10x/20x sweep (PB-501/PB-707)"
+  ],
+  "recommended_progressive_rollout_with_platform": [
+    "Phase A (done): Validated full pipeline on 2h contract fixture, 192h synthetic attention fixture, and 2h real Wikimedia dump (3.91M curated rows)",
+    "Phase B (after PB-202/PB-203): Publish 24h real Wikimedia dump (~0.8222 GiB raw, ~3.6735 GiB curated, ~9.4549 GiB total with A/B layouts) to verify MinIO + Spark + ClickHouse",
+    "Phase C (PB-109 freeze): Scale to 336h (14d, ~11.5108 GiB raw, ~51.4291 GiB curated, ~132.3692 GiB total with A/B layouts) if cluster disk/RAM headroom >= 3x, or jointly agree with PLATFORM on reduced scope (e.g. 24h-168h or slimmed curated columns)"
+  ]
+}
