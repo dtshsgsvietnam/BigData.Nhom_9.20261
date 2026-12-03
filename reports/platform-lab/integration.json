@@ -1,0 +1,312 @@
+{
+  "checked_at_local": "2026-12-03",
+  "runtime": {
+    "host": "Docker Desktop Linux/amd64, single host",
+    "docker_engine": "29.3.1",
+    "logical_cpus": 22,
+    "docker_memory_bytes": 16561901568
+  },
+  "kind": {
+    "kind_version": "0.30.0",
+    "kubernetes_version": "1.34.0",
+    "scope": "scheduling and local volume probe",
+    "nodes": [
+      "wao-platform-control-plane",
+      "wao-platform-worker"
+    ],
+    "allocatable_per_node": {
+      "cpu": 22,
+      "memory_ki": 16173732,
+      "ephemeral_storage_ki": 1055762868
+    },
+    "shared_docker_host": true,
+    "job_node": "wao-platform-worker",
+    "pvc": "Bound, 128Mi",
+    "readback": "PASS"
+  },
+  "input": {
+    "data_commit": "ebd807d291875a3217676b26ed434022d598e860",
+    "excerpt": "tests/fixtures/wikimedia-observed/excerpt.txt",
+    "line_count": 12,
+    "source": {
+      "name": "pageviews-20261001-000000",
+      "source_url": "https://dumps.wikimedia.org/other/pageviews/2026/2026-10/pageviews-20261001-000000.gz",
+      "sha256": "829fd66085f7d01ee02109dce486b4360d72d4a179cf99db35c66a7b8b35e46c",
+      "size_bytes": 268,
+      "event_time": "2026-09-30T23:00:00Z",
+      "event_end_time": "2026-10-01T00:00:00Z",
+      "gzip_crc_verified": false,
+      "status": "present"
+    },
+    "provenance": {
+      "kind": "derived-wikimedia-excerpt",
+      "complete_source_hour": false,
+      "upstream_sha256": "9b1b44b97dc8891e0ad8dde5ff0eb37f470d7a155abfe22eaf3048d564ae063e",
+      "source_line_numbers": [
+        369052,
+        369053,
+        369054,
+        1279277,
+        1279278,
+        1279279,
+        4077932,
+        4077933,
+        4077934,
+        4082140,
+        4082141,
+        4082143
+      ]
+    }
+  },
+  "minio": {
+    "publish": {
+      "status": "PASS",
+      "manifest_uri": "s3://wao/raw/snapshots/platform-wikimedia-excerpt-v1/manifest.json",
+      "manifest_sha256": "e9a60e737d3965716bfec4e1accfbea7c82df089b393b4bbe3f758825996db10",
+      "guards": {
+        "missing_condition": 400,
+        "modified_condition": 403,
+        "missing_checksum": 400,
+        "duplicate": 412
+      },
+      "put_statuses": {
+        "pageviews-20261001-000000": 200,
+        "manifest.json": 200
+      }
+    },
+    "history_fetch": {
+      "status": "PASS",
+      "reader": "PROCESSOR",
+      "files": 1,
+      "manifest_sha256": "e9a60e737d3965716bfec4e1accfbea7c82df089b393b4bbe3f758825996db10"
+    },
+    "replay_fetch": {
+      "status": "PASS",
+      "reader": "REPLAY",
+      "files": 1,
+      "manifest_sha256": "e9a60e737d3965716bfec4e1accfbea7c82df089b393b4bbe3f758825996db10"
+    },
+    "prefix_isolation": {
+      "status": "PASS",
+      "history_cross_branch": 403,
+      "history_raw": 403,
+      "replay_cross_branch": 403,
+      "replay_raw": 403
+    },
+    "after_restart": {
+      "status": "PASS",
+      "checkpoint_readback": {
+        "history": "PASS",
+        "replay": "PASS"
+      },
+      "raw_manifest_sha256": "e9a60e737d3965716bfec4e1accfbea7c82df089b393b4bbe3f758825996db10",
+      "revoked_write": 403
+    }
+  },
+  "spark": {
+    "spark_version": "3.5.7",
+    "pyarrow_version": "25.0.1",
+    "spark_app_id": "app-20261203094945-0002",
+    "executors": [
+      {
+        "id": 0,
+        "worker_endpoint": "172.21.0.7:46369",
+        "cores": 1,
+        "memory_mib": 768
+      },
+      {
+        "id": 1,
+        "worker_endpoint": "172.21.0.6:45111",
+        "cores": 1,
+        "memory_mib": 768
+      }
+    ],
+    "curated_rows": 12,
+    "curated_views": 13,
+    "aggregate": {
+      "schema_version": "pageviews-hourly-v1",
+      "logical_keys": [
+        "snapshot_id",
+        "run_id",
+        "branch",
+        "event_time",
+        "project",
+        "metric",
+        "access"
+      ],
+      "parquet_path": "metric=hourly_project_views/part-00000.parquet",
+      "logical_uri": "s3://wao/outputs/history/platform-wikimedia-excerpt-v1/agg-e2e-001/metric=hourly_project_views/part-00000.parquet",
+      "rows": 2,
+      "size_bytes": 3748,
+      "sha256": "1c0fca8ffcbbef37eb6e3b465559587037f894fe71f6d63592d0fdb138557a42",
+      "total_views": 13,
+      "sample_rows": [
+        {
+          "schema_version": "pageviews-hourly-v1",
+          "metric": "hourly_project_views",
+          "snapshot_id": "platform-wikimedia-excerpt-v1",
+          "run_id": "agg-e2e-001",
+          "branch": "history",
+          "event_time": "2026-09-30T23:00:00Z",
+          "event_end_time": "2026-10-01T00:00:00Z",
+          "project": "en",
+          "access": "all",
+          "views": 7,
+          "source_event_count": 6,
+          "status": "finalized"
+        },
+        {
+          "schema_version": "pageviews-hourly-v1",
+          "metric": "hourly_project_views",
+          "snapshot_id": "platform-wikimedia-excerpt-v1",
+          "run_id": "agg-e2e-001",
+          "branch": "history",
+          "event_time": "2026-09-30T23:00:00Z",
+          "event_end_time": "2026-10-01T00:00:00Z",
+          "project": "vi",
+          "access": "all",
+          "views": 6,
+          "source_event_count": 6,
+          "status": "finalized"
+        }
+      ],
+      "completion_marker": "_SUCCESS",
+      "artifact_storage": "local run scratch"
+    }
+  },
+  "loader": {
+    "after_failure": {
+      "rows": 0,
+      "views": 0,
+      "keys": 0,
+      "hashes": []
+    },
+    "load": {
+      "rows": 2,
+      "views": 13,
+      "keys": 2,
+      "hashes": [
+        "1c0fca8ffcbbef37eb6e3b465559587037f894fe71f6d63592d0fdb138557a42"
+      ],
+      "status": "PUBLISHED",
+      "snapshot_id": "platform-wikimedia-excerpt-v1",
+      "run_id": "agg-e2e-001"
+    },
+    "retry": {
+      "rows": 2,
+      "views": 13,
+      "keys": 2,
+      "hashes": [
+        "1c0fca8ffcbbef37eb6e3b465559587037f894fe71f6d63592d0fdb138557a42"
+      ],
+      "status": "ALREADY_PUBLISHED",
+      "snapshot_id": "platform-wikimedia-excerpt-v1",
+      "run_id": "agg-e2e-001"
+    }
+  },
+  "superset": {
+    "export": {
+      "snapshot_id": "platform-wikimedia-excerpt-v1",
+      "run_id": "agg-e2e-001",
+      "count": 2,
+      "sum_views": 13,
+      "views_by_project": {
+        "vi": 6,
+        "en": 7
+      },
+      "chart_id": 3,
+      "chart_url": "http://127.0.0.1:18088/explore/?slice_id=3",
+      "sql": "SELECT event_time, project, views FROM wao.history_hourly WHERE snapshot_id = 'platform-wikimedia-excerpt-v1' AND run_id = 'agg-e2e-001' AND branch = 'history' AND status = 'finalized'",
+      "chart_data_check": "PASS"
+    },
+    "after_clickhouse_and_superset_restart": {
+      "snapshot_id": "platform-wikimedia-excerpt-v1",
+      "run_id": "agg-e2e-001",
+      "count": 2,
+      "sum_views": 13,
+      "chart_id": 3,
+      "chart_url": "http://127.0.0.1:18088/explore/?slice_id=3",
+      "sql": "SELECT event_time, project, views FROM wao.history_hourly WHERE snapshot_id = 'platform-wikimedia-excerpt-v1' AND run_id = 'agg-e2e-001' AND branch = 'history' AND status = 'finalized'",
+      "chart_data_check": "PASS"
+    }
+  },
+  "rerun": {
+    "command": "./infra/platform/batch-check.ps1 -DataCheckout data/platform-lab/data-pr146 -Run 002",
+    "manifest_sha256": "975a407c3fa6dcb31cc51aba4e1ec4226050c6d287d24643a053f0c2eb4447a0",
+    "spark_app_id": "app-20261203095445-0000",
+    "artifact_sha256": "ed11fd378fe82de3df4810fc613218e6a008077957e161a361fc820e4691bc72",
+    "failure_before_publish_rows": 0,
+    "publish": "PUBLISHED",
+    "retry": "ALREADY_PUBLISHED",
+    "chart_export": {
+      "snapshot_id": "platform-wikimedia-excerpt-002",
+      "run_id": "agg-e2e-002",
+      "count": 2,
+      "sum_views": 13,
+      "views_by_project": {
+        "vi": 6,
+        "en": 7
+      },
+      "chart_id": 4,
+      "chart_url": "http://127.0.0.1:18088/explore/?slice_id=4",
+      "sql": "SELECT event_time, project, views FROM wao.history_hourly WHERE snapshot_id = 'platform-wikimedia-excerpt-002' AND run_id = 'agg-e2e-002' AND branch = 'history' AND status = 'finalized'",
+      "chart_data_check": "PASS"
+    }
+  },
+  "kafka": {
+    "broker_version": "3.9.1",
+    "internal_listener": "kafka:29092",
+    "partitions": 1,
+    "retention_ms": 3600000,
+    "host_consumer": {
+      "status": "PASS",
+      "bootstrap": "127.0.0.1:19092",
+      "topic": "wao-platform-smoke-spark-001",
+      "partition": 0,
+      "offset": 0
+    },
+    "spark_consumer": {
+      "topic": "wao-platform-smoke-spark-001",
+      "spark_app_id": "app-20261203095117-0003",
+      "value": "wao-kafka-probe",
+      "partition": 0,
+      "offset": 0
+    },
+    "scope_reset": {
+      "status": "PASS",
+      "bootstrap": "127.0.0.1:19092",
+      "topic": "wao-platform-smoke-reset-check-001",
+      "partition": 0,
+      "offset": 0
+    }
+  },
+  "serving_comparison_probe": {
+    "status": "PASS",
+    "missing_replay": [
+      {
+        "event_time": "2026-09-30 23:00:00",
+        "project": "en",
+        "metric": "hourly_project_views",
+        "access": "all",
+        "history_rows": 1,
+        "replay_rows": 0,
+        "history_views": 7,
+        "replay_views": 0,
+        "history_events": 6,
+        "replay_events": 0
+      },
+      {
+        "event_time": "2026-09-30 23:00:00",
+        "project": "vi",
+        "metric": "hourly_project_views",
+        "access": "all",
+        "history_rows": 1,
+        "replay_rows": 0,
+        "history_views": 6,
+        "replay_views": 0,
+        "history_events": 6,
+        "replay_events": 0
+      }
+    ]
+  }
+}

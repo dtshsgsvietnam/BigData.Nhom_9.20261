@@ -1,7 +1,9 @@
 # PB-105 — Raw / curated / aggregate / checkpoint layout v1
 
-Trạng thái: quyết định layout, service permissions và local reference đã có.
-S3/MinIO chưa được triển khai trong repo; policy chưa attach/test trên server.
+Trạng thái: layout, service permissions và local reference đã có. MinIO lab đã
+kiểm chứng quyền theo prefix và dữ liệu sau restart. Bản server community đã
+thử từ chối condition key `s3:if-none-match` của raw-publisher. Xem [bằng chứng
+PLATFORM](../reports/platform-lab/evidence.md) trước khi publish raw thật.
 PB-007 chưa ký nhận; đổi schema phải review đồng bộ contract/layout/jobs/loader.
 
 ## 1. Bucket, key và đường dẫn

@@ -29,6 +29,7 @@ htmlcov/
 /data/**
 !/data/**/
 !/data/**/.gitkeep
+/data/platform-lab/
 
 # Logs and temporary files
 *.log

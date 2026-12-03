@@ -1,0 +1,146 @@
+name: wao-platform
+
+x-spark: &spark
+  image: wao-spark:3.5.7-s3a
+  build: ./spark
+  env_file: "${WAO_SPARK_ENV_FILE:?Set WAO_SPARK_ENV_FILE}"
+
+services:
+  minio:
+    image: wao-minio:2025-09-07
+    build:
+      context: ./minio
+      target: server
+    platform: linux/amd64
+    command: server /data --console-address :9001
+    environment:
+      MINIO_ROOT_USER: "${WAO_MINIO_ROOT_USER:?Set WAO_MINIO_ROOT_USER}"
+      MINIO_ROOT_PASSWORD: "${WAO_MINIO_ROOT_PASSWORD:?Set WAO_MINIO_ROOT_PASSWORD}"
+    ports:
+      - "127.0.0.1:19000:9000"
+      - "127.0.0.1:19001:9001"
+    volumes:
+      - minio-data:/data
+    mem_limit: 1536m
+
+  minio-admin:
+    image: wao-minio-mc:2025-08-13
+    build:
+      context: ./minio
+      target: client
+    platform: linux/amd64
+    profiles: [tools]
+    entrypoint: ["/bin/sh", "/platform/provision.sh"]
+    environment:
+      MINIO_ROOT_USER: "${WAO_MINIO_ROOT_USER}"
+      MINIO_ROOT_PASSWORD: "${WAO_MINIO_ROOT_PASSWORD}"
+    volumes:
+      - ./minio/provision.sh:/platform/provision.sh:ro
+      - ../../data/platform-lab:/platform-lab:ro
+    depends_on: [minio]
+
+  spark-master:
+    <<: *spark
+    env_file: []
+    command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.master.Master", "--host", "spark-master"]
+    ports:
+      - "127.0.0.1:18080:8080"
+    mem_limit: 1024m
+
+  spark-worker-a:
+    <<: *spark
+    hostname: spark-worker-a
+    command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.worker.Worker", "--cores", "1", "--memory", "1g", "spark://spark-master:7077"]
+    depends_on: [spark-master]
+    mem_limit: 1792m
+
+  spark-worker-b:
+    <<: *spark
+    hostname: spark-worker-b
+    command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.worker.Worker", "--cores", "1", "--memory", "1g", "spark://spark-master:7077"]
+    depends_on: [spark-master]
+    mem_limit: 1792m
+
+  spark-client:
+    <<: *spark
+    profiles: [tools]
+    hostname: spark-client
+    entrypoint: ["/opt/spark/bin/spark-submit"]
+    volumes:
+      - ./spark/smoke.py:/platform/smoke.py:ro
+      - ./spark/kafka_probe.py:/platform/kafka_probe.py:ro
+    mem_limit: 2560m
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:25.8.1.5101
+    environment:
+      CLICKHOUSE_DB: wao
+      CLICKHOUSE_USER: wao_admin
+      CLICKHOUSE_PASSWORD: "${WAO_CLICKHOUSE_PASSWORD:?Set WAO_CLICKHOUSE_PASSWORD}"
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+    ports:
+      - "127.0.0.1:18123:8123"
+    volumes:
+      - clickhouse-data:/var/lib/clickhouse
+      - ../../serving/sql/001_schema.sql:/docker-entrypoint-initdb.d/001_schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "clickhouse-client --user \"$$CLICKHOUSE_USER\" --password \"$$CLICKHOUSE_PASSWORD\" --query 'SELECT 1'"]
+      interval: 5s
+      timeout: 3s
+      retries: 24
+    mem_limit: 2048m
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+
+  superset:
+    build: ./superset
+    image: wao-superset:6.0.0
+    entrypoint: ["/bin/sh", "/platform/start.sh"]
+    environment:
+      SUPERSET_SECRET_KEY: "${WAO_SUPERSET_SECRET_KEY:?Set WAO_SUPERSET_SECRET_KEY}"
+      SUPERSET_CONFIG_PATH: /platform/superset_config.py
+      WAO_SUPERSET_ADMIN_PASSWORD: "${WAO_SUPERSET_ADMIN_PASSWORD:?Set WAO_SUPERSET_ADMIN_PASSWORD}"
+    ports:
+      - "127.0.0.1:18088:8088"
+    volumes:
+      - superset-home:/app/superset_home
+      - ./superset:/platform:ro
+    depends_on:
+      clickhouse:
+        condition: service_healthy
+    mem_limit: 1536m
+
+  kafka:
+    image: apache/kafka:3.9.1
+    profiles: [kafka]
+    environment:
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+      KAFKA_NODE_ID: "1"
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: "1@kafka:29093"
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_LISTENERS: INTERNAL://:29092,CONTROLLER://:29093,EXTERNAL://:19092
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:29092,EXTERNAL://127.0.0.1:19092
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: "1"
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: "0"
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_HEAP_OPTS: "-Xms256m -Xmx512m"
+    ports:
+      - "127.0.0.1:19092:19092"
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+      - ./kafka_smoke.sh:/platform/kafka_smoke.sh:ro
+    mem_limit: 1024m
+
+volumes:
+  minio-data:
+  clickhouse-data:
+  superset-home:
+  kafka-data:

@@ -9,6 +9,7 @@ reports/pb105/contract-v1-policies/* -text
 *.py text eol=lf
 config/*.json text eol=lf
 config/schemas/*.json text eol=lf
+infra/platform/**/*.sh text eol=lf
 # Evidence checksums must survive a Windows checkout unchanged.
 reports/pb006/baseline/* -text
 reports/pb105/policies/* -text

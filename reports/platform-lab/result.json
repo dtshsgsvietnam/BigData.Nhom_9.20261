@@ -1,0 +1,138 @@
+{
+  "checked_date": "2026-12-03",
+  "topology": {
+    "type": "single-host-docker-compose",
+    "engine": "29.3.1",
+    "compose": "5.1.1",
+    "logical_cpus": 22,
+    "engine_ram_bytes": 16561901568,
+    "spark_worker_containers": 2,
+    "kafka_brokers": 1,
+    "clickhouse": "25.8.1.5101",
+    "superset": "6.0.0",
+    "minio": "RELEASE.2025-09-07T16-13-09Z"
+  },
+  "minio": {
+    "checks": {
+      "publisher_scope": "lab-admin-seed",
+      "duplicate_raw": 412,
+      "cross_branch": 403,
+      "raw_delete_by_processor": 403,
+      "replay_write": 403,
+      "raw_uri": "s3a://wao/raw/snapshots/platform-smoke-001/probe.txt"
+    },
+    "after_restart": {
+      "raw_readback": "PASS",
+      "checkpoint_readback": "PASS",
+      "raw_uri": "s3a://wao/raw/snapshots/platform-smoke-001/probe.txt"
+    },
+    "raw_publisher_policy": "BLOCKED: invalid condition key s3:if-none-match"
+  },
+  "spark": {
+    "app_id": "app-20261203093117-0001",
+    "master": "spark://spark-master:7077",
+    "spark": "3.5.7",
+    "workers": [
+      "spark-worker-a",
+      "spark-worker-b"
+    ],
+    "input_rows": 1,
+    "output_rows": 8,
+    "input": "s3a://wao/raw/snapshots/platform-smoke-001/probe.txt",
+    "output": "s3a://wao/checkpoints/history/platform-smoke-001/run-001/platform-smoke-parquet-003"
+  },
+  "kafka_external": {
+    "status": "PASS",
+    "bootstrap": "127.0.0.1:19092",
+    "topic": "wao-platform-smoke-002",
+    "partition": 0,
+    "offset": 0
+  },
+  "loader_failure_fixture": {
+    "status": "PASS",
+    "source": "reports/pb007/hourly.json",
+    "scope": "synthetic serving fixture",
+    "failure_before_publish": "no partial rows visible",
+    "publish": {
+      "rows": 4,
+      "views": 73,
+      "keys": 4,
+      "hashes": [
+        "4fbdacf762a7486cc928511b3b6ac8ef4720af44d57cadb4ff25ecfbc3128730"
+      ],
+      "status": "PUBLISHED",
+      "snapshot_id": "pageviews-contract-fixture-v1",
+      "run_id": "serving-smoke-001"
+    },
+    "retry": {
+      "rows": 4,
+      "views": 73,
+      "keys": 4,
+      "hashes": [
+        "4fbdacf762a7486cc928511b3b6ac8ef4720af44d57cadb4ff25ecfbc3128730"
+      ],
+      "status": "ALREADY_PUBLISHED",
+      "snapshot_id": "pageviews-contract-fixture-v1",
+      "run_id": "serving-smoke-001"
+    }
+  },
+  "superset_fixture": {
+    "snapshot_id": "pageviews-contract-fixture-v1",
+    "run_id": "serving-smoke-001",
+    "count": 4,
+    "sum_views": 73,
+    "chart_id": 1,
+    "chart_url": "http://127.0.0.1:18088/explore/?slice_id=1",
+    "sql": "SELECT event_time, project, views FROM wao.history_hourly WHERE snapshot_id = 'pageviews-contract-fixture-v1' AND run_id = 'serving-smoke-001' AND branch = 'history' AND status = 'finalized'",
+    "chart_data_check": "PASS"
+  },
+  "data_pb301_integration": {
+    "data_commit": "ebd807d291875a3217676b26ed434022d598e860",
+    "raw": {
+      "name": "pageviews-20261001-000000.gz",
+      "source_url": "https://dumps.wikimedia.org/other/pageviews/2026/2026-10/pageviews-20261001-000000.gz",
+      "sha256": "9b1b44b97dc8891e0ad8dde5ff0eb37f470d7a155abfe22eaf3048d564ae063e",
+      "size_bytes": 36784758,
+      "event_time": "2026-09-30T23:00:00Z",
+      "event_end_time": "2026-10-01T00:00:00Z",
+      "gzip_crc_verified": true,
+      "status": "present"
+    },
+    "curated_scope": "local-pyarrow-offline",
+    "curated_rows": 1946543,
+    "manifest_sha256": "907d4805e782e17b9bd8f3956b938ce398e8ecd513a9332b1677e23e21f46319",
+    "first_load": {
+      "rows": 2,
+      "views": 7818116,
+      "keys": 2,
+      "hashes": [
+        "1e75437881f2fc4f8d2109ae14bfe0501c661b48cb288495d3ca56f0a32d521b"
+      ],
+      "status": "PUBLISHED",
+      "snapshot_id": "platform-data-sample-v1",
+      "run_id": "agg-platform-001"
+    },
+    "retry": {
+      "rows": 2,
+      "views": 7818116,
+      "keys": 2,
+      "hashes": [
+        "1e75437881f2fc4f8d2109ae14bfe0501c661b48cb288495d3ca56f0a32d521b"
+      ],
+      "status": "ALREADY_PUBLISHED",
+      "snapshot_id": "platform-data-sample-v1",
+      "run_id": "agg-platform-001"
+    },
+    "chart": {
+      "snapshot_id": "platform-data-sample-v1",
+      "run_id": "agg-platform-001",
+      "count": 2,
+      "sum_views": 7818116,
+      "chart_id": 2,
+      "chart_url": "http://127.0.0.1:18088/explore/?slice_id=2",
+      "sql": "SELECT event_time, project, views FROM wao.history_hourly WHERE snapshot_id = 'platform-data-sample-v1' AND run_id = 'agg-platform-001' AND branch = 'history' AND status = 'finalized'",
+      "chart_data_check": "PASS"
+    }
+  },
+  "unittest_passed": 56
+}
