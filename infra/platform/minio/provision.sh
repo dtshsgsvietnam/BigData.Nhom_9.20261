@@ -1,5 +1,10 @@
 #!/bin/sh
 set -eu
+if [ "$#" -ge 2 ]; then
+  case "$2" in
+    ''|*[!A-Za-z0-9_.-]*|.*) echo "Invalid scope name" >&2; exit 2;;
+  esac
+fi
 mc alias set wao http://minio:9000 "$MINIO_ROOT_USER" "$MINIO_ROOT_PASSWORD" >/dev/null
 mc mb --ignore-existing wao/wao
 case "${1:-}" in
@@ -10,6 +15,7 @@ case "${1:-}" in
     . "/platform-lab/$2/minio-users.env"
     case "$3" in
       raw-publisher) user="$PUBLISHER_USER"; secret="$PUBLISHER_SECRET";;
+      raw-url-issuer) user="$URL_ISSUER_USER"; secret="$URL_ISSUER_SECRET";;
       history-processor) user="$PROCESSOR_USER"; secret="$PROCESSOR_SECRET";;
       replay-producer) user="$REPLAY_USER"; secret="$REPLAY_SECRET";;
       replay-processor) user="$REPLAY_PROCESSOR_USER"; secret="$REPLAY_PROCESSOR_SECRET";;
@@ -27,6 +33,11 @@ case "${1:-}" in
     test "$#" -eq 2
     . "/platform-lab/$2/minio-users.env"
     mc admin user disable wao "$PUBLISHER_USER"
+    ;;
+  revoke-url-issuer)
+    test "$#" -eq 2
+    . "/platform-lab/$2/minio-users.env"
+    mc admin user disable wao "$URL_ISSUER_USER"
     ;;
   *) exit 2;;
 esac

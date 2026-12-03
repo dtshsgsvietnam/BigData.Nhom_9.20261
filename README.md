@@ -13,13 +13,13 @@ bằng code và bằng chứng chạy; trạng thái Closed trên GitHub đượ
 |---|---|---|
 | Hai nhánh đọc cùng raw snapshot | Đã chạy local với shared contract v1 | [Proof hiện tại](reports/pb007/proof.json) |
 | Output/checkpoint riêng, replay tiếp tục, loader nạp lại | Đã kiểm chứng JSON/SQLite | [PB-005 proof](scripts/verify_pb005.py) |
-| Layout và service permissions | MinIO lab đã kiểm quyền theo prefix và persistence. Policy conditional cho raw-publisher còn chờ backend tương thích | [PB-105](reports/pb105/evidence.md), [lab PLATFORM](reports/platform-lab/evidence.md) |
+| Layout và service permissions | MinIO lab đã kiểm quyền theo prefix, persistence và publish create-only qua URL ký. Tích hợp publisher PB-106 cần DATA/PLATFORM review | [PB-105](reports/pb105/evidence.md), [lab PLATFORM](reports/platform-lab/evidence.md) |
 | Protocol/evidence benchmark và no-fault baseline | Đã chạy workload SQLite nhỏ; không đại diện hiệu năng cluster | [PB-006](reports/pb006/evidence.md) |
 | Schema/identity chung | Candidate v1 đã có parser/schema/envelope/output; chờ ký nhận STREAM/PLATFORM | [Contract](docs/data-contract.md) |
 | Scope và khảo sát dump | Range UTC v1; đã khảo sát một gzip thật, có excerpt và checksum | [PB-004](reports/pb004/evidence.md), [PB-101](reports/pb101/evidence.md) |
-| Spark, Kafka, MinIO, ClickHouse, Superset | Lab Docker Compose đã chạy. Hai Spark worker cùng host đã đọc/ghi MinIO qua S3A | [Hướng dẫn dựng lab](infra/platform/README.md) |
-| Serving history | Loader và chart Superset đã kiểm chứng 7.818.116 views từ đầu ra PB-301 trên một giờ Wikimedia thật bằng PyArrow | [Bằng chứng PLATFORM](reports/platform-lab/evidence.md) |
-| Benchmark và fault injection trên cluster, dashboard | Dự kiến; chưa có kết quả thực nghiệm phân tán | [Backlog](PRODUCT_BACKLOG.md) |
+| Spark, Kafka, MinIO, ClickHouse, Superset | Lab Docker Compose đã chạy. Hai Spark worker cùng host đã đọc/ghi MinIO qua S3A. Kafka lab đã kiểm cả host listener và Spark consumer | [Hướng dẫn dựng lab](infra/platform/README.md) |
+| Serving history | MinIO → Spark → ClickHouse → Superset khớp 13 views trên mẫu 12 dòng Wikimedia. Run PyArrow riêng đã kiểm 7.818.116 views của một giờ đầy đủ | [Bằng chứng PLATFORM](reports/platform-lab/evidence.md) |
+| Benchmark hiệu năng, dashboard tổng hợp và replay pipeline | Dự kiến | [Backlog](PRODUCT_BACKLOG.md) |
 | PB-001 / PB-005 | GitHub Closed; không đồng nghĩa toàn bộ pipeline đã chạy | [Issue snapshot](reports/pb003/issues-before.json) |
 
 Proof PB-005 dùng JSON/SQLite. Lab PLATFORM có bằng chứng Spark hai worker và

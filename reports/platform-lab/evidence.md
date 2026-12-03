@@ -7,20 +7,22 @@ trên một host. Lệnh dựng lại, endpoint và giới hạn theo profile đ
 
 | Issue | Kết quả đã quan sát | Phần nghiệm thu còn lại |
 |---|---|---|
-| PB-201 | Compose build và khởi động toàn bộ dịch vụ lab, volumes và resource limits được cấu hình | Đưa lên Kubernetes/cloud nếu đó là topology nhóm chọn và một người khác dựng lại |
-| PB-202 | MinIO chạy thật. Hai role đọc đúng raw, checkpoint còn sau restart, ghi chéo prefix và xóa raw bị từ chối. Conditional duplicate trả 412 | Raw-publisher policy bị từ chối với `invalid condition key 's3:if-none-match'`. Cần backend/cơ chế enforce được review trước khi bàn giao credential publish cho DATA |
-| PB-203 | Spark 3.5.7 có hai executor trên hai worker container. Read S3A raw probe một dòng, ghi/đọc lại tám dòng Parquet vào scratch namespace đã cấp quyền | Topology nhiều máy và chạy dataset benchmark thuộc bước sau |
-| PB-501 | Kafka 3.9.1 chạy KRaft, smoke topic có một partition. Kafka CLI gửi/đọc qua listener trong lab. Python client Windows đọc đúng record từ listener host, partition 0 offset 0 | Chốt config topic/partitions/retention với PB-503 và kiểm tra từ producer/Spark consumer của STREAM |
-| PB-601 | ClickHouse 25.8.1.5101 healthy. Superset 6.0.0 kết nối ClickHouse bằng user SELECT và query chart thành công | Người khác kiểm chứng dựng lại |
-| PB-602 | DDL history/replay tách bảng, grain và khóa rõ. Loader giữ nguyên schema/version và khóa PB-301 cho hourly project. Có DDL draft detail/attention | Review mapping với DATA/STREAM, nhất là daily/page/topN và attention |
-| PB-603 | Loader đã nạp Parquet do DATA sinh từ một giờ Wikimedia thật. Nạp lại vẫn 2 keys và 7.818.116 views. Fixture thử lỗi trước commit xác nhận không có dữ liệu partial | Review artifact và kiểm lại với output Spark trên hạ tầng chung |
-| PB-609 | Có chart Superset đọc dữ liệu thật từ ClickHouse, so API với manifest khớp | Lần chạy này dùng curated PyArrow. Còn cần một run duy nhất nối raw publish trên MinIO → Spark batch → loader → chart để nghiệm thu xuyên suốt |
-| PB-901 | Đã cập nhật topology, schema serving và trạng thái triển khai thực tế | Review DATA/STREAM và đối chiếu topology cuối khi replay chạy |
+| PB-201 | Compose chạy các dịch vụ lab với giới hạn và volume riêng. kind v1.34.0 có control-plane và worker, job worker ghi/đọc lại PVC 128 MiB | Thành viên khác dựng lại từ hướng dẫn và review |
+| PB-202 | PUT raw ký điều kiện và checksum, duplicate trả 412, issuer bị thu hồi. Hai role đọc cùng raw; history/replay ghi checkpoint riêng và đọc lại sau restart | DATA/PLATFORM duyệt cách bàn giao cho PB-106. Policy native `s3:if-none-match` trên Community 2025-09-07 vẫn chưa cài được |
+| PB-203 | Spark 3.5.7 chạy trên hai worker container. Probe đọc/ghi S3A. App Spark của run batch tiếp tục ghi nhận hai executor và xuất Parquet đã kiểm | Thành viên khác review cấu hình, log và output |
+| PB-501 | Kafka 3.9.1 KRaft đã thử tạo/reset topic lab. Windows consumer và Spark Structured Streaming đọc đúng partition 0, offset 0 | Tích hợp theo topic/partition/retention PB-503 và test với job STREAM |
+| PB-601 | ClickHouse 25.8.1.5101 và Superset 6.0.0 truy vấn thành công. Khởi động lại hai service vẫn thấy chart và số liệu cũ | Thành viên khác dựng lại và review |
+| PB-602 | DDL detail/history/replay/attention, mapping phiên bản và khóa; query đối chiếu phát hiện hai key history thiếu replay | DATA/STREAM chốt mapping, review và cung cấp finalized replay |
+| PB-603 | Parquet từ Spark đã thử lỗi giữa staging/publish. Sau lỗi có 0 dòng, chạy lại hai lần vẫn 2 khóa và 13 views | Thành viên khác review; DATA PB-301 xác nhận artifact được dùng |
+| PB-609 | Hai lần chạy MinIO → Spark → ClickHouse → Superset, mỗi lần khớp 13 views trên 12 dòng Wikimedia thật | Thành viên khác kiểm run, query và artifact |
+| PB-901 | Sơ đồ lab và sơ đồ hai nhánh cập nhật theo topology, bảng và luồng thực tế | DATA/STREAM review |
 
 ## Kiểm tra và dữ liệu chạy thật
 
-- [Kết quả runtime](result.json) ghi Spark app ID, MinIO deny/restart, Kafka
-  listener, ClickHouse load/retry và kết quả truy vấn Superset.
+- [Kết quả tích hợp Wikimedia](integration.json) ghi raw manifest và checksum,
+  app ID và placement, phép thử retry/restart và kết quả truy vấn Superset.
+- [Kết quả runtime lần đầu](result.json) giữ các probe S3A, Kafka, ClickHouse và
+  chart PyArrow từ một giờ đầy đủ.
 - Lỗi trước publish được tiêm ở ranh giới staging/commit với fixture PB-007.
   Sau lỗi, ClickHouse chưa hiển thị dòng nào cho run. Lần nạp lại thành công
   4 khóa, tổng 73 views. Lần thứ ba trả `ALREADY_PUBLISHED`.
@@ -28,7 +30,24 @@ trên một host. Lệnh dựng lại, endpoint và giới hạn theo profile đ
   đạt 56 tests. Thêm ba bài kiểm tra từ chối manifest thiếu marker, file bị
   thay đổi và nhánh/path không hợp lệ trước khi ghi serving.
 
-## Chạy lại tích hợp dữ liệu thật
+## Chạy lại luồng MinIO đến chart Superset
+
+Dùng checkout DATA từ [commit đã dùng](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/commit/ebd807d291875a3217676b26ed434022d598e860).
+Giữ checkout đó đọc riêng và cài thư viện cho lab trước khi chạy.
+
+```powershell
+python -m pip install --target data/platform-lab/python -r infra/platform/requirements.txt
+./infra/platform/batch-check.ps1 -DataCheckout data/platform-lab/data-pr146 -Run 003
+```
+
+Mẫu 12 dòng lấy từ [excerpt PB-101](../../tests/fixtures/wikimedia-observed/excerpt.txt),
+thuộc giờ 23:00 UTC ngày 30/09/2026. Manifest đánh dấu đây là bản trích. Mỗi
+lần chạy dùng snapshot/run riêng và thư mục scratch riêng. Superset trả en
+7 views và vi 6 views. Chart 3 của run đầu tiếp tục truy vấn được sau khi
+restart ClickHouse và Superset. Run thứ hai dùng lệnh tái lập và tạo chart 4.
+Các chart và URL local hoạt động khi lab đang chạy.
+
+## Chạy lại đối chiếu PyArrow một giờ đầy đủ
 
 Dùng [commit DATA trên PR #146](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/commit/ebd807d291875a3217676b26ed434022d598e860)
 đã được xuất vào thư mục đọc riêng ngoài Git. Source là file Wikimedia

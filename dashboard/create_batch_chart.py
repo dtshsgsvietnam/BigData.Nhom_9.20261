@@ -76,7 +76,12 @@ def run(args):
     observed = client.call("/api/v1/chart/data", query_context)["result"][0]["data"]
     require(len(observed) == result["rows"] and sum(row["Views"] for row in observed) == result["views"],
             "Superset chart data differs from the ClickHouse run")
+    views_by_project = {}
+    for row in observed:
+        project = row["project"]
+        views_by_project[project] = views_by_project.get(project, 0) + row["Views"]
     return {"snapshot_id": snapshot, "run_id": run_id, "count": result["rows"], "sum_views": result["views"],
+            "views_by_project": views_by_project,
             "chart_id": chart, "chart_url": f"{args.superset.rstrip('/')}/explore/?slice_id={chart}",
             "sql": sql, "chart_data_check": "PASS"}
 

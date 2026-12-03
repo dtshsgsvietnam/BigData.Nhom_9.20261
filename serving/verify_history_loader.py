@@ -1,4 +1,4 @@
-"""ClickHouse smoke using the existing PB-007 finalized fixture."""
+"""Inject a pre-publish failure and verify recovery with a fresh history run."""
 
 import argparse
 import hashlib
@@ -7,7 +7,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from serving.load_history import (
-    DATA_FILE, FIELDS, KEYS, METRIC, TABLE, VERSION, ClickHouse, env_file, identity, load, require, stats,
+    DATA_FILE, FIELDS, KEYS, METRIC, TABLE, VERSION, ClickHouse, env_file, identity, load, manifest_input, require, stats,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -42,6 +42,14 @@ def check(client, directory, run_id):
                               "sha256": hashlib.sha256(parquet).hexdigest()}},
     }, indent=2), encoding="utf-8")
 
+    return {"source": "reports/pb007/hourly.json", "scope": "synthetic serving fixture",
+            **check_artifact(client, manifest)}
+
+
+def check_artifact(client, manifest):
+    snapshot, run_id, _, _ = manifest_input(manifest)
+    require(stats(client, TABLE, snapshot, run_id)["rows"] == 0, "Select a fresh snapshot/run")
+
     class SimulatedInterruption(Exception):
         pass
 
@@ -51,25 +59,33 @@ def check(client, directory, run_id):
     try:
         load(client, manifest, before_commit=fail_before_publish)
     except SimulatedInterruption:
-        require(stats(client, TABLE, snapshot, run_id)["rows"] == 0, "Partial rows became visible")
+        after_failure = stats(client, TABLE, snapshot, run_id)
+        require(after_failure["rows"] == 0, "Partial rows became visible")
     else:
         raise ValueError("Expected interruption before publish")
     published = load(client, manifest)
     retried = load(client, manifest)
     require(published["status"] == "PUBLISHED" and retried["status"] == "ALREADY_PUBLISHED",
             "Retry did not preserve the published run")
-    return {"status": "PASS", "source": "reports/pb007/hourly.json", "scope": "synthetic serving fixture",
-            "failure_before_publish": "no partial rows visible", "publish": published, "retry": retried}
+    return {"status": "PASS", "failure_before_publish": "no partial rows visible",
+            "after_failure": after_failure, "publish": published, "retry": retried}
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--workspace", type=Path, required=True)
-    parser.add_argument("--run-id", required=True)
+    inputs = parser.add_mutually_exclusive_group(required=True)
+    inputs.add_argument("--workspace", type=Path)
+    inputs.add_argument("--manifest", type=Path)
+    parser.add_argument("--run-id")
     parser.add_argument("--env-file", type=Path, default=ROOT / "data/platform-lab/.env")
     parser.add_argument("--endpoint", default="http://127.0.0.1:18123")
     args = parser.parse_args()
     clickhouse = ClickHouse(args.endpoint, "wao_admin", env_file(args.env_file)["WAO_CLICKHOUSE_PASSWORD"])
-    report = check(clickhouse, args.workspace, args.run_id)
-    (args.workspace / "result.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    if args.manifest:
+        report = check_artifact(clickhouse, args.manifest)
+    else:
+        if not args.run_id:
+            parser.error("--workspace requires --run-id")
+        report = check(clickhouse, args.workspace, args.run_id)
+        (args.workspace / "result.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2))

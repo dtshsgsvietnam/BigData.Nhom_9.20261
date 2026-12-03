@@ -4,10 +4,11 @@ Trạng thái: đã có thiết kế và bản kiểm chứng local. GitHub PB-0
 theo snapshot ngày 30/11/2026; repo chưa có bằng chứng ký nhận PB-007 hoặc review
 của người khác. Tài liệu này không xác nhận triển khai phân tán.
 
-Lab PLATFORM hiện chạy một host Docker Linux. Có Spark Standalone master và
-hai worker, MinIO, Kafka KRaft một broker, ClickHouse và Superset. Bảng deployed
-cho aggregate hourly là `wao.history_hourly` và `wao.replay_hourly`. Nhánh
-history có loader và chart đã chạy, còn replay loader chờ finalized output.
+Lab PLATFORM hiện chạy một host Docker Linux. Compose chạy Spark Standalone
+với một master và hai worker, MinIO, Kafka KRaft một broker, ClickHouse và
+Superset. kind chạy riêng để kiểm scheduling và PVC. ClickHouse có bốn bảng
+theo [giao diện serving](../serving/README.md). Nhánh history đã chạy từ raw
+manifest trên MinIO tới Superset. Replay loader chờ finalized output.
 Xem [topology và lệnh](../infra/platform/README.md) và
 [bằng chứng](../reports/platform-lab/evidence.md).
 
@@ -31,8 +32,8 @@ flowchart TD
     S --> SC[Streaming checkpoint / replay]
     H --> LH[Loader history]
     O --> LR[Loader replay]
-    LH --> TH[ClickHouse / pageviews_history]
-    LR --> TR[ClickHouse / pageviews_replay]
+    LH --> TH[ClickHouse / wao.history_hourly]
+    LR --> TR[ClickHouse / wao.replay_hourly]
     TH --> Q[Đối chiếu theo snapshot, run và event time]
     TR --> Q
     Q --> V[Superset]
@@ -40,6 +41,30 @@ flowchart TD
 
 Parquet là baseline v1; Iceberg là mở rộng sau. Bản local dùng JSON/SQLite để
 kiểm chứng ranh giới, không thay thế triển khai Spark/Kafka/MinIO/ClickHouse.
+
+### Đường chạy đã kiểm chứng trên Compose
+
+```mermaid
+flowchart LR
+    R[MinIO raw manifest + SHA-256] --> F[History fetch + kiểm checksum]
+    F --> SD[Spark driver / DATA PB-301]
+    SD --> W[Hai Spark worker]
+    W --> A[Curated Parquet trên scratch của run]
+    A --> AG[DATA hourly aggregate + _SUCCESS]
+    AG --> L[History loader / staging và publish]
+    L --> CH[wao.history_hourly]
+    CH --> S[Superset / một snapshot và run]
+    R --> RP[Tài khoản replay đọc cùng manifest]
+    KP[Kafka producer probe] --> K[Kafka topic lab]
+    K --> KS[Spark Structured Streaming probe]
+    K --> KH[Consumer trên host Windows]
+```
+
+DATA checkout được mount chỉ đọc. Spark đọc input từ bản tải đã xác thực của
+cùng raw manifest. Probe S3A chạy riêng để kiểm Spark truy cập MinIO và ghi
+Parquet dưới prefix được cấp. Probe Kafka kiểm kết nối và offset. Replay
+pipeline của STREAM và publish artifact replay vào serving chờ PB-503/PB-506
+và PB-604.
 
 ## 2. Định danh và vị trí lưu
 
@@ -57,7 +82,7 @@ với các URI bên dưới; xem [storage-layout.md](storage-layout.md).
 | Batch progress | `s3://wao/checkpoints/history/{snapshot_id}/{run_id}/` |
 | Streaming checkpoint | `s3://wao/checkpoints/replay/{snapshot_id}/{run_id}/` |
 | Kafka topic dự kiến | `pageviews.replay.{run_id}` |
-| Serving | `pageviews_history`, `pageviews_replay` |
+| Serving ClickHouse | `wao.history_hourly`, `wao.replay_hourly` |
 
 - Manifest phải liệt kê tên file, checksum SHA-256 và giờ dữ liệu UTC; chỉ công bố
   snapshot sau khi đủ file và kiểm tra checksum. Không sửa file của snapshot đã
@@ -93,7 +118,8 @@ local. Protocol và evidence format được mô tả trong
 [benchmark-protocol.md](benchmark-protocol.md) và [evidence-format.md](evidence-format.md).
 Repo có job smoke Spark và loader ClickHouse history cho một loại aggregate.
 Job batch do DATA quản lý và được tích hợp theo giao diện PB-301. Producer Kafka,
-job Structured Streaming và loader replay vẫn là các phần triển khai tiếp theo.
+job Structured Streaming và loader replay của pipeline vẫn là các phần triển khai
+tiếp theo. Lab đã kiểm probe độc lập với Kafka CLI và Spark consumer.
 
 ## 4. Contract và phụ thuộc PB-007
 

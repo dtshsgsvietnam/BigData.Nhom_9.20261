@@ -14,6 +14,7 @@ from storage.layout import DEFAULT_LAYOUT, policy_bundle, read_json, safe_id, va
 LAB = ROOT / "data/platform-lab"
 PRINCIPALS = {
     "PUBLISHER": "raw-publisher",
+    "URL_ISSUER": "raw-url-issuer",
     "PROCESSOR": "history-processor",
     "REPLAY": "replay-producer",
     "REPLAY_PROCESSOR": "replay-processor",
@@ -33,6 +34,13 @@ def prepare(scope, snapshot, run):
     config = read_json(DEFAULT_LAYOUT)
     validate_layout(config, read_json(ROOT / "config/architecture.json"))
     policies = policy_bundle(config, snapshot, run, "platform-smoke")
+    # Community MinIO lacks the IAM header condition. The operator-only signer
+    # has the same narrow prefix and deny rules, and issues only signed
+    # conditional, checksummed PUTs. Its credentials never go to upload clients.
+    policies["raw-url-issuer"] = json.loads(json.dumps(policies["raw-publisher"]))
+    for statement in policies["raw-url-issuer"]["Statement"]:
+        if statement["Effect"] == "Allow" and "s3:PutObject" in statement["Action"]:
+            del statement["Condition"]
     session = LAB / safe_id(scope)
     session.mkdir(parents=True, exist_ok=False)
     users = {}

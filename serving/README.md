@@ -10,12 +10,32 @@ batch, STREAM quyết định khi nào window replay finalized.
 |---|---|---|
 | `wao.history_hourly` | Snapshot/run/branch/hour/project/metric/access | Loader đã triển khai, all-access, finalized |
 | `wao.replay_hourly` | Cùng shape với history, bảng riêng | DDL đã có, tích hợp PB-604 sau PB-505/PB-506 |
-| `wao.pageview_detail` | Snapshot/run/branch/event_id, giữ source provenance | DDL dự thảo để review, chưa có loader detail |
-| `wao.attention_scores` | Snapshot/run/branch/metric_version/hour/project/page | Projection dự thảo, mapping từ DATA PB-402/PB-405 cần review |
+| `wao.pageview_detail` | Snapshot/run/branch/event_id, giữ source provenance | DDL cho `pageviews-event-v1`. Loader detail thuộc các bước serving tiếp theo |
+| `wao.attention_scores` | Snapshot/run/branch/metric_version/hour/project/page | Projection cho `pageviews-attention-v1` và `attention-zscore-v1`, chờ DATA xác nhận |
 
 Các bảng dùng UTC cho window. DDL trong [001_schema.sql](sql/001_schema.sql).
 Scope loader hiện là hourly project. Daily/page/topN và các biến thể attention
 được bàn giao bởi DATA, cần chốt mapping trước khi nạp cho dashboard PB-605.
+
+## Mapping và khóa phục vụ
+
+- Detail giữ các cột nguồn `source_filename`, `source_sha256`, `source_line_number`
+  và identity `event_id`. Loader theo nhánh kiểm version/key trước khi công bố.
+  Giữ nguyên raw title, project chuẩn hóa và `access` theo PB-007.
+- History/replay hourly cùng nhận `pageviews-hourly-v1`, metric
+  `hourly_project_views` và `access=all`. Một row là một UTC hour và project
+  trong đúng một snapshot/run. Metadata dự kiến cho replay phải được STREAM
+  xác nhận tại PB-506 trước khi tích hợp PB-604.
+- Attention nhận `z_score` từ DATA vào cột `score`, giữ giá trị NULL khi
+  DATA chưa đủ baseline. `baseline_mean` và `baseline_std` đến từ cùng output
+  attention. Bảng này chỉ phục vụ điểm theo page/hour. Dữ liệu episode và
+  trường tính điểm đầy đủ nằm ở artifact DATA.
+- `ORDER BY` định nghĩa cách lưu trữ. Loader kiểm khóa logic và count/SUM,
+  cùng version và branch trước khi công bố dữ liệu.
+- [Query đối chiếu](sql/compare_hourly.sql) nhận một snapshot và hai run ID cụ thể,
+  trả về cả key thiếu ở một nhánh, key trùng và khác biệt views/record count.
+  Xác nhận trước rằng hai run đã được công bố và có dữ liệu. Hai run đều trống
+  cũng sẽ tạo kết quả truy vấn rỗng.
 
 ## Tái lập một lần nạp
 

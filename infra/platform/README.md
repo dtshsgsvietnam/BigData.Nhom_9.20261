@@ -2,8 +2,8 @@
 
 Lab `wao-platform` chạy một máy Linux container, dùng hai Spark Standalone
 worker riêng, MinIO, ClickHouse, Superset và Kafka KRaft một broker. Đây là
-môi trường tích hợp cho PB-201/202/203/501/601. Khi chuyển lên Kubernetes/cloud,
-cần ghim context, node/volume và thử lại quyền truy cập và phục hồi.
+môi trường tích hợp cho PB-201/202/203/501/601. Cụm Kubernetes kind cùng host
+dùng để kiểm node scheduling và volume. Các dịch vụ tích hợp chạy trong Compose.
 
 ## Tài nguyên và endpoint
 
@@ -66,10 +66,16 @@ và Hadoop commit. Output định danh theo DATA/STREAM vẫn theo [PB-105](../.
 `If-None-Match: *` và trả 412 khi ghi trùng, nhưng từ chối condition key
 `s3:if-none-match` khi cài policy raw-publisher. Lệnh grant giữ nguyên policy
 PB-105 và dừng khi server từ chối. Chế độ probe dùng admin local chỉ để seed dữ
-liệu kiểm tra. PB-106 cần backend hỗ trợ enforcement ở policy hoặc cơ chế publish
-create-only được nhóm review. Chuyển nhánh DATA sang quyền ghi raw không điều
-kiện sẽ vi phạm PB-105. Grant theo scope áp dụng được cho processor, replay
-producer và các loader theo bundle, với quyền cụ thể ghi trong policy.
+liệu kiểm tra. Grant theo scope áp dụng được cho processor, replay producer
+và các loader theo bundle, với quyền cụ thể ghi trong policy.
+
+Trong lab, PLATFORM dùng `raw-url-issuer` giới hạn theo snapshot để ký PUT
+từng object với `If-None-Match: *`, SHA-256 và TTL 120 giây. Script kiểm từng
+file, tải raw trước, công bố manifest cuối rồi thu hồi issuer. Tài khoản
+issuer có thể gọi PUT trực tiếp trong scope và chỉ dành cho người vận hành
+lab. Chia sẻ credential của issuer hoặc URL trong log sẽ mở rộng quyền ngoài
+giao diện upload dự kiến. Luồng PB-106 dùng chung cần DATA/PLATFORM duyệt cách
+bàn giao hoặc chọn backend hỗ trợ enforcement ở policy.
 
 ## Kafka lab
 
@@ -78,11 +84,26 @@ producer và các loader theo bundle, với quyền cụ thể ghi trong policy.
 ./infra/platform/lab.ps1 -Action kafka-smoke -Probe 001
 $env:PYTHONPATH = 'data/platform-lab/python'
 python -X utf8 infra/platform/kafka_external_smoke.py wao-platform-smoke-001
+./infra/platform/lab.ps1 -Action kafka-spark-smoke -Probe 001
 ```
 
-Smoke tạo topic tên riêng và retention một giờ. Dùng probe suffix mới khi
-chạy lại. Topic, partitions, retention và smoke từ ứng dụng STREAM theo PB-503
-sẽ được xác nhận trước nghiệm thu PB-501.
+Smoke tạo topic `wao-platform-smoke-<Probe>` với một partition và retention
+một giờ. Dùng probe suffix mới khi chạy lại hoặc thêm `-ResetTopic` vào lệnh
+`kafka-smoke` để xóa và tạo lại đúng topic kiểm thử đó. Spark probe cần Maven
+Central để tải connector Kafka cùng phiên bản với Spark. Topic, partitions,
+retention và producer/consumer ứng dụng do STREAM chốt theo PB-503.
+
+## Kubernetes lab
+
+```powershell
+./infra/platform/kind/start.ps1
+```
+
+Script dùng Windows x64, Docker và `kubectl`. kind v0.30.0, Kubernetes v1.34.0,
+gồm một control-plane và một worker. Kubeconfig riêng trong
+`data/platform-lab/kind/`. Job chạy trên worker, ghi và đọc lại file trên
+PVC 128 MiB. Hai node chia sẻ CPU/RAM/storage của cùng Docker host. Output
+in chi tiết allocatable từng node và trạng thái PVC.
 
 ## Serving và chart
 
@@ -95,6 +116,22 @@ Superset cần hoàn tất init và trả OK tại `/health`. Dùng account `adm
 mật khẩu Superset trong env local để mở chart trả về. Script tạo datasource
 ClickHouse chỉ đọc phục vụ Superset và đối chiếu kết quả API chart với bảng
 serving. Mỗi chart khóa đúng snapshot/run history.
+
+Chạy lại luồng MinIO → Spark → ClickHouse → Superset với mẫu 12 dòng PB-101.
+Truyền đường dẫn đến checkout DATA từ commit đã kiểm chứng và chọn `-Run` mới.
+Các tham số run tách riêng snapshot, output Spark, khóa bảng và chart. Script
+thử lỗi trước publish ClickHouse rồi chạy lại. Output có hai dòng aggregate
+en/vi với tổng 13 views. Mẫu trích từ dump thật và chỉ phục vụ tích hợp.
+
+```powershell
+python -m pip install --target data/platform-lab/python -r infra/platform/requirements.txt
+./infra/platform/batch-check.ps1 -DataCheckout data/platform-lab/data-pr146 -Run 003
+```
+
+Checkout DATA phải chứa `ingestion.manifest`, `processing.batch_curated`
+và `processing.batch_aggregates`. Spark driver dùng bản checkout này ở chế độ
+chỉ đọc. Hai worker chia sẻ scratch của run. Dữ liệu đầu vào được tải từ MinIO
+bằng credential history, kiểm checksum rồi truyền nguyên manifest cho Spark.
 
 Với Parquet do DATA cung cấp, đưa nguyên thư mục output đã finalized, gồm
 `aggregate_manifest.json`, `_SUCCESS` và file dưới `metric=hourly_project_views`

@@ -68,6 +68,7 @@ services:
     entrypoint: ["/opt/spark/bin/spark-submit"]
     volumes:
       - ./spark/smoke.py:/platform/smoke.py:ro
+      - ./spark/kafka_probe.py:/platform/kafka_probe.py:ro
     mem_limit: 2560m
 
   clickhouse:
