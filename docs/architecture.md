@@ -4,6 +4,13 @@ Trạng thái: đã có thiết kế và bản kiểm chứng local. GitHub PB-0
 theo snapshot ngày 30/11/2026; repo chưa có bằng chứng ký nhận PB-007 hoặc review
 của người khác. Tài liệu này không xác nhận triển khai phân tán.
 
+Lab PLATFORM hiện chạy một host Docker Linux. Có Spark Standalone master và
+hai worker, MinIO, Kafka KRaft một broker, ClickHouse và Superset. Bảng deployed
+cho aggregate hourly là `wao.history_hourly` và `wao.replay_hourly`. Nhánh
+history có loader và chart đã chạy, còn replay loader chờ finalized output.
+Xem [topology và lệnh](../infra/platform/README.md) và
+[bằng chứng](../reports/platform-lab/evidence.md).
+
 ## 1. Quyết định kiến trúc
 
 Một downloader lưu nguyên byte các dump vào một raw snapshot bất biến. Batch
@@ -84,9 +91,9 @@ với các URI bên dưới; xem [storage-layout.md](storage-layout.md).
 `storage/layout.py` và `experiments/protocol.py` hiện có reference/validator
 local. Protocol và evidence format được mô tả trong
 [benchmark-protocol.md](benchmark-protocol.md) và [evidence-format.md](evidence-format.md).
-Các module production nêu trên là ranh giới triển khai tiếp theo; hiện chưa có
-job Spark, producer Kafka hay loader ClickHouse trong repo. Không tạo thư mục
-rỗng để coi như đã triển khai thành phần.
+Repo có job smoke Spark và loader ClickHouse history cho một loại aggregate.
+Job batch do DATA quản lý và được tích hợp theo giao diện PB-301. Producer Kafka,
+job Structured Streaming và loader replay vẫn là các phần triển khai tiếp theo.
 
 ## 4. Contract và phụ thuộc PB-007
 

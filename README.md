@@ -6,23 +6,25 @@ Wikipedia bằng dữ liệu pageview theo giờ, với batch và streaming repl
 
 ## Trạng thái đã kiểm chứng
 
-Kiểm chứng local gần nhất: **30/11/2026**. Trạng thái triển khai được xác định
+Kiểm chứng local gần nhất: **03/12/2026**. Trạng thái triển khai được xác định
 bằng code và bằng chứng chạy; trạng thái Closed trên GitHub được ghi riêng.
 
 | Nội dung | Hiện trạng | Bằng chứng |
 |---|---|---|
 | Hai nhánh đọc cùng raw snapshot | Đã chạy local với shared contract v1 | [Proof hiện tại](reports/pb007/proof.json) |
 | Output/checkpoint riêng, replay tiếp tục, loader nạp lại | Đã kiểm chứng JSON/SQLite | [PB-005 proof](scripts/verify_pb005.py) |
-| Layout và service permissions | Đã kiểm chứng access model local, sinh policy; chưa enforce trên S3/MinIO | [PB-105](reports/pb105/evidence.md) |
+| Layout và service permissions | MinIO lab đã kiểm quyền theo prefix và persistence. Policy conditional cho raw-publisher còn chờ backend tương thích | [PB-105](reports/pb105/evidence.md), [lab PLATFORM](reports/platform-lab/evidence.md) |
 | Protocol/evidence benchmark và no-fault baseline | Đã chạy workload SQLite nhỏ; không đại diện hiệu năng cluster | [PB-006](reports/pb006/evidence.md) |
 | Schema/identity chung | Candidate v1 đã có parser/schema/envelope/output; chờ ký nhận STREAM/PLATFORM | [Contract](docs/data-contract.md) |
 | Scope và khảo sát dump | Range UTC v1; đã khảo sát một gzip thật, có excerpt và checksum | [PB-004](reports/pb004/evidence.md), [PB-101](reports/pb101/evidence.md) |
-| Spark, Kafka, MinIO, ClickHouse, Superset, Kubernetes | Đã có thiết kế, chưa triển khai trong repo | [Architecture v1](docs/architecture.md) |
+| Spark, Kafka, MinIO, ClickHouse, Superset | Lab Docker Compose đã chạy. Hai Spark worker cùng host đã đọc/ghi MinIO qua S3A | [Hướng dẫn dựng lab](infra/platform/README.md) |
+| Serving history | Loader và chart Superset đã kiểm chứng 7.818.116 views từ đầu ra PB-301 trên một giờ Wikimedia thật bằng PyArrow | [Bằng chứng PLATFORM](reports/platform-lab/evidence.md) |
 | Benchmark và fault injection trên cluster, dashboard | Dự kiến; chưa có kết quả thực nghiệm phân tán | [Backlog](PRODUCT_BACKLOG.md) |
 | PB-001 / PB-005 | GitHub Closed; không đồng nghĩa toàn bộ pipeline đã chạy | [Issue snapshot](reports/pb003/issues-before.json) |
 
-Proof dùng **JSON và SQLite**; không kiểm chứng distributed processing,
-Kafka delivery semantics, checkpoint Spark hoặc throughput hệ thống.
+Proof PB-005 dùng JSON/SQLite. Lab PLATFORM có bằng chứng Spark hai worker và
+Kafka broker trên cùng một host. Kafka replay, Spark Structured Streaming và
+benchmark cluster nằm trong các issue triển khai tiếp theo.
 
 ## Chạy phần đã có
 
@@ -179,17 +181,17 @@ scripts/         verify_pb005.py, sync_backlog.py, verify_storage.py, benchmark.
 tests/           fixture và kiểm thử
 reports/         bằng chứng PB-002/PB-003/PB-005
 data/            output local, không commit
-infra/           khung hạ tầng
+infra/           lab PLATFORM Docker Compose và lệnh kiểm chứng
 ingestion/       khung downloader/replay producer
 processing/      contracts.py: parser, event/envelope/output validation; jobs chưa triển khai
 storage/         layout.py: render path/policy và local access model; Parquet chưa triển khai
-serving/         khung loader/DDL/SQL production
-dashboard/       khung dashboard
+serving/         DDL ClickHouse, loader history và thử retry
+dashboard/       chart Superset cho một history run
 experiments/     protocol.py: manifest/statistics validator; cluster experiments chưa chạy
 ```
 
-Các thư mục ghi “khung” hiện chỉ có placeholder. Reference loader local nằm
-trong `scripts/verify_pb005.py`; chưa có loader ClickHouse trong `serving/`.
+Reference loader SQLite PB-005 nằm trong `scripts/verify_pb005.py`. Loader
+ClickHouse nhận PB-301 hourly Parquet theo [giao diện serving](serving/README.md).
 
 ## Phân tích và roadmap dự kiến
 
