@@ -1,0 +1,66 @@
+{
+  "format_version": "1",
+  "status": "COMPLETE",
+  "scope": "local-pyarrow-layout-ab",
+  "workload_id": "local-parquet-layout-ab-v1",
+  "run_id": "pb702-real-2h-ab",
+  "baseline_run_id": "pb702-real-2h-ab",
+  "snapshot_id": "wao-wikimedia-2h-sample-v1",
+  "compression": "snappy",
+  "fault_injection": false,
+  "started_at_utc": "2026-12-02T12:20:21.795198+00:00",
+  "command": [
+    "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+    "-X",
+    "utf8",
+    "-m",
+    "experiments.layout_benchmark",
+    "--layouts-manifest",
+    "data/pb207-real-2h-layouts/layouts_manifest.json",
+    "--workspace",
+    "data/pb702-real-2h-ab",
+    "--warmup-pairs",
+    "2",
+    "--measurement-pairs",
+    "5",
+    "--top-n",
+    "20"
+  ],
+  "git": {
+    "commit": "8e072f6f1bef03953e0ab4c67c572fd1cd2664f0",
+    "working_tree_dirty": true
+  },
+  "queries": [
+    {
+      "name": "Q1_single_hour_project",
+      "description": "Single-hour point filter on (event_date, event_hour, project)",
+      "event_time": "2026-10-01T00:00:00Z",
+      "event_date": "2026-10-01",
+      "event_hour": "00",
+      "project": "en"
+    },
+    {
+      "name": "Q2_full_day_project_sum",
+      "description": "Full-day hourly rollup for one project (event_date, project)",
+      "event_date": "2026-10-01",
+      "project": "en"
+    },
+    {
+      "name": "Q3_multi_day_topn",
+      "description": "Full-snapshot Top-20 pages for one project (views DESC, page_title ASC)",
+      "project": "en",
+      "top_n": 20
+    }
+  ],
+  "finished_at_utc": "2026-12-02T12:21:17.707552+00:00",
+  "artifacts": {
+    "protocol.json": "1115cdc57f9bc463af95baace76121f9aabf4703fb392ae47dc46758c842df90",
+    "dataset.json": "d79b1313d42a4d6e4ee3f60bc2905eae7712f05a5881b534ba6cb0f0705674eb",
+    "machine.json": "a3cca4e01d3736840ebcb137479bb0a4f1810380a86a56b0def8fbe520afa177",
+    "sources.json": "31b4b6768104604ce4b5e0d17aab8eeabc5c498365f3db8bf575eb5696570ff1",
+    "measurements.csv": "03ac763a26129ff9d158cfbd3cf88de268e16e4a7e497bccf94f75887295e623",
+    "correctness.json": "dc70c526893e02d71940391c74ac3e3fb03ee630af9b74353cb8835084350825",
+    "summary.json": "c4bfc9e1d00a254ef2858e890b176a1a5353efbce0aed7aa793adf469393d355",
+    "layout_stats.json": "de0bac044d2efe0ba9d65f2ec1cb51e222274d56cd73b5113fe7fda6320b9d10"
+  }
+}

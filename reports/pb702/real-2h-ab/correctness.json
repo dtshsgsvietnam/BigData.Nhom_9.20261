@@ -1,0 +1,248 @@
+{
+  "status": "PASS",
+  "queries": {
+    "Q1_single_hour_project": {
+      "match": true,
+      "layout_a": [
+        {
+          "event_time": "2026-10-01T00:00:00Z",
+          "project": "en",
+          "rows": 1945113,
+          "views": 8167770
+        }
+      ],
+      "layout_b": [
+        {
+          "event_time": "2026-10-01T00:00:00Z",
+          "project": "en",
+          "rows": 1945113,
+          "views": 8167770
+        }
+      ]
+    },
+    "Q2_full_day_project_sum": {
+      "match": true,
+      "layout_a": [
+        {
+          "event_time": "2026-10-01T00:00:00Z",
+          "project": "en",
+          "views": 8167770
+        }
+      ],
+      "layout_b": [
+        {
+          "event_time": "2026-10-01T00:00:00Z",
+          "project": "en",
+          "views": 8167770
+        }
+      ]
+    },
+    "Q3_multi_day_topn": {
+      "match": true,
+      "layout_a": [
+        {
+          "rank": 1,
+          "page_title": "Main_Page",
+          "views": 295970
+        },
+        {
+          "rank": 2,
+          "page_title": "Christa_Pike",
+          "views": 214197
+        },
+        {
+          "rank": 3,
+          "page_title": "Special:Search",
+          "views": 57497
+        },
+        {
+          "rank": 4,
+          "page_title": "Ted_Kaczynski",
+          "views": 26134
+        },
+        {
+          "rank": 5,
+          "page_title": "Cornell_7",
+          "views": 24661
+        },
+        {
+          "rank": 6,
+          "page_title": "Lizzie_Borden",
+          "views": 23572
+        },
+        {
+          "rank": 7,
+          "page_title": "Wikipedia:Featured_pictures",
+          "views": 20347
+        },
+        {
+          "rank": 8,
+          "page_title": "Sonny_Gray",
+          "views": 19201
+        },
+        {
+          "rank": 9,
+          "page_title": "Pac_(wrestler)",
+          "views": 15624
+        },
+        {
+          "rank": 10,
+          "page_title": "Aileen_Wuornos",
+          "views": 15062
+        },
+        {
+          "rank": 11,
+          "page_title": "Chad_Lowe",
+          "views": 14523
+        },
+        {
+          "rank": 12,
+          "page_title": "Anthony_Head",
+          "views": 13302
+        },
+        {
+          "rank": 13,
+          "page_title": "Ben_Rice",
+          "views": 12800
+        },
+        {
+          "rank": 14,
+          "page_title": "Deaths_in_2026",
+          "views": 12275
+        },
+        {
+          "rank": 15,
+          "page_title": "Digger_(2026_film)",
+          "views": 11526
+        },
+        {
+          "rank": 16,
+          "page_title": "Will_Venable",
+          "views": 10583
+        },
+        {
+          "rank": 17,
+          "page_title": "Sophia_Bush",
+          "views": 9792
+        },
+        {
+          "rank": 18,
+          "page_title": "2026_Asian_Games_medal_table",
+          "views": 9124
+        },
+        {
+          "rank": 19,
+          "page_title": "Esther_Rantzen",
+          "views": 8555
+        },
+        {
+          "rank": 20,
+          "page_title": "Max_Fried",
+          "views": 8438
+        }
+      ],
+      "layout_b": [
+        {
+          "rank": 1,
+          "page_title": "Main_Page",
+          "views": 295970
+        },
+        {
+          "rank": 2,
+          "page_title": "Christa_Pike",
+          "views": 214197
+        },
+        {
+          "rank": 3,
+          "page_title": "Special:Search",
+          "views": 57497
+        },
+        {
+          "rank": 4,
+          "page_title": "Ted_Kaczynski",
+          "views": 26134
+        },
+        {
+          "rank": 5,
+          "page_title": "Cornell_7",
+          "views": 24661
+        },
+        {
+          "rank": 6,
+          "page_title": "Lizzie_Borden",
+          "views": 23572
+        },
+        {
+          "rank": 7,
+          "page_title": "Wikipedia:Featured_pictures",
+          "views": 20347
+        },
+        {
+          "rank": 8,
+          "page_title": "Sonny_Gray",
+          "views": 19201
+        },
+        {
+          "rank": 9,
+          "page_title": "Pac_(wrestler)",
+          "views": 15624
+        },
+        {
+          "rank": 10,
+          "page_title": "Aileen_Wuornos",
+          "views": 15062
+        },
+        {
+          "rank": 11,
+          "page_title": "Chad_Lowe",
+          "views": 14523
+        },
+        {
+          "rank": 12,
+          "page_title": "Anthony_Head",
+          "views": 13302
+        },
+        {
+          "rank": 13,
+          "page_title": "Ben_Rice",
+          "views": 12800
+        },
+        {
+          "rank": 14,
+          "page_title": "Deaths_in_2026",
+          "views": 12275
+        },
+        {
+          "rank": 15,
+          "page_title": "Digger_(2026_film)",
+          "views": 11526
+        },
+        {
+          "rank": 16,
+          "page_title": "Will_Venable",
+          "views": 10583
+        },
+        {
+          "rank": 17,
+          "page_title": "Sophia_Bush",
+          "views": 9792
+        },
+        {
+          "rank": 18,
+          "page_title": "2026_Asian_Games_medal_table",
+          "views": 9124
+        },
+        {
+          "rank": 19,
+          "page_title": "Esther_Rantzen",
+          "views": 8555
+        },
+        {
+          "rank": 20,
+          "page_title": "Max_Fried",
+          "views": 8438
+        }
+      ]
+    }
+  }
+}

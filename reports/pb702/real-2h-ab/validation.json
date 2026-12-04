@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "scope": "local-pyarrow-layout-ab",
+  "run_id": "pb702-real-2h-ab",
+  "snapshot_id": "wao-wikimedia-2h-sample-v1",
+  "artifact_checksums_verified": 8,
+  "queries_verified": 3,
+  "total_samples": 42,
+  "correctness": "PASS"
+}

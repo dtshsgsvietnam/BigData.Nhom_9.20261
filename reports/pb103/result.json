@@ -1,0 +1,40 @@
+{
+  "status": "PASS",
+  "parser_version": "shared-parser-v1",
+  "event_version": "pageviews-event-v1",
+  "envelope_version": "pageviews-envelope-v1",
+  "output_version": "pageviews-hourly-v1",
+  "contract_status": "proposed-pending-stream-platform-review",
+  "synthetic_fixture": {
+    "files_parsed": 2,
+    "total_raw_lines": 27,
+    "accepted_records": 14,
+    "rejected_records": 9,
+    "excluded_records": 4,
+    "total_views": 73,
+    "by_raw_project": {
+      "en": 34,
+      "en.m": 11,
+      "vi": 21,
+      "vi.m": 7
+    }
+  },
+  "observed_excerpt": {
+    "status": "PASS",
+    "records": 12,
+    "total_views": 13,
+    "by_raw_project": {
+      "en": 4,
+      "en.m": 3,
+      "vi": 3,
+      "vi.m": 3
+    },
+    "source_sha256": "9b1b44b97dc8891e0ad8dde5ff0eb37f470d7a155abfe22eaf3048d564ae063e",
+    "scope": "offline excerpt/provenance validation; not a new full dump download"
+  },
+  "stream_handoff_check": {
+    "sample_kafka_key": "[\"en\",\"Main_Page\"]",
+    "sample_event_id": "9e812b7e279dd0043fb9299bf3b6c981cc8d21a9f3d5cae885fced752930771d",
+    "envelope_validated": true
+  }
+}

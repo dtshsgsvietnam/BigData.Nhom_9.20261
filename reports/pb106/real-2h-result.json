@@ -1,0 +1,24 @@
+{
+  "status": "PUBLISHED",
+  "backend": "local-pb105-store",
+  "snapshot_id": "wao-wikimedia-2h-sample-v1",
+  "manifest_uri": "s3://wao/raw/snapshots/wao-wikimedia-2h-sample-v1/manifest.json",
+  "local_manifest_path": "D:\\Big_da_ta_prj\\BigData.Nhom_9.20261\\data\\real-2h-store\\wao\\raw\\snapshots\\wao-wikimedia-2h-sample-v1\\manifest.json",
+  "local_snapshot_dir": "D:\\Big_da_ta_prj\\BigData.Nhom_9.20261\\data\\real-2h-store\\wao\\raw\\snapshots\\wao-wikimedia-2h-sample-v1",
+  "manifest_sha256": "c06ffab761465def66f7ab7719db8867f40f2a03101531b1d4f42a5661929c7e",
+  "uploaded_files": [
+    "pageviews-20261001-000000.gz",
+    "pageviews-20261001-010000.gz"
+  ],
+  "resumed_verified_files": [],
+  "file_count": 2,
+  "total_bytes": 73072629,
+  "utc_window": {
+    "start_utc": "2026-09-30T23:00:00Z",
+    "end_utc_exclusive": "2026-10-01T01:00:00Z",
+    "expected_hours": 2,
+    "present_hours": 2,
+    "missing_hours": [],
+    "coverage_ratio": 1.0
+  }
+}

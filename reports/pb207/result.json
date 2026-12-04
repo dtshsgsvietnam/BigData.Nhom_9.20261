@@ -1,0 +1,67 @@
+{
+  "report_version": "storage-layouts-v1",
+  "generated_at_utc": "2026-12-02T11:29:23.727393+00:00",
+  "status": "PASS",
+  "snapshot_id": "wao-synth-192h-validation-v1",
+  "run_id": "curated-synth-001",
+  "compression": "snappy",
+  "source_curated_manifest": {
+    "path": "data\\data-e2e-run-002\\store\\wao\\curated\\history\\wao-synth-192h-validation-v1\\curated-synth-001\\output_manifest.json",
+    "sha256": "6232437a7b1a0eba5e05c86d0c3871ffda1ff486fec1c77cb371f9ab0fd74632"
+  },
+  "equivalence_verification": {
+    "status": "PASS",
+    "source_logical_sha256": "5777deab76eea5a38febd82ef2bcfa1011e1c8d8d3ad4066374195bb18ae528c",
+    "row_count": 1900,
+    "total_views": 307113
+  },
+  "layouts": {
+    "layout_a": {
+      "layout": "date_project",
+      "partition_columns": [
+        "event_date",
+        "project"
+      ],
+      "compression": "snappy",
+      "dir": "data\\data-e2e-run-002\\pb207_layouts\\layout_a_date_project",
+      "stats": {
+        "file_count": 16,
+        "partition_count": 16,
+        "total_bytes": 267631,
+        "min_file_bytes": 14230,
+        "median_file_bytes": 16357.5,
+        "max_file_bytes": 18727,
+        "mean_file_bytes": 16726.94
+      },
+      "digest": {
+        "row_count": 1900,
+        "total_views": 307113,
+        "logical_sha256": "5777deab76eea5a38febd82ef2bcfa1011e1c8d8d3ad4066374195bb18ae528c"
+      }
+    },
+    "layout_b": {
+      "layout": "date_hour_project",
+      "partition_columns": [
+        "event_date",
+        "event_hour",
+        "project"
+      ],
+      "compression": "snappy",
+      "dir": "data\\data-e2e-run-002\\pb207_layouts\\layout_b_date_hour_project",
+      "stats": {
+        "file_count": 380,
+        "partition_count": 380,
+        "total_bytes": 2193797,
+        "min_file_bytes": 5668,
+        "median_file_bytes": 5770.0,
+        "max_file_bytes": 5878,
+        "mean_file_bytes": 5773.15
+      },
+      "digest": {
+        "row_count": 1900,
+        "total_views": 307113,
+        "logical_sha256": "5777deab76eea5a38febd82ef2bcfa1011e1c8d8d3ad4066374195bb18ae528c"
+      }
+    }
+  }
+}

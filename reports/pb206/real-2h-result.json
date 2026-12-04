@@ -1,0 +1,187 @@
+{
+  "manifest_version": "curated-manifest-v1",
+  "status": "COMPLETE",
+  "started_at_utc": "2026-12-02T12:06:03.613394+00:00",
+  "finished_at_utc": "2026-12-02T12:08:08.232082+00:00",
+  "duration_seconds": 124.618615,
+  "snapshot_id": "wao-wikimedia-2h-sample-v1",
+  "run_id": "curated-real-2h-001",
+  "branch": "history",
+  "schema_version": "pageviews-event-v1",
+  "parser_version": "shared-parser-v1",
+  "layout": "date_hour_project",
+  "partition_columns": [
+    "event_date",
+    "event_hour",
+    "project"
+  ],
+  "compression": "snappy",
+  "engine_meta": {
+    "engine": "pyarrow",
+    "runtime_scope": "local-pyarrow-offline",
+    "pyarrow_version": "26.0.1"
+  },
+  "input_manifest": {
+    "path": "data\\real-2h-store\\wao\\raw\\snapshots\\wao-wikimedia-2h-sample-v1\\manifest.json",
+    "sha256": "c06ffab761465def66f7ab7719db8867f40f2a03101531b1d4f42a5661929c7e",
+    "synthetic": false,
+    "file_count": 2
+  },
+  "storage": {
+    "logical_uri": "s3://wao/curated/history/wao-wikimedia-2h-sample-v1/curated-real-2h-001/",
+    "local_dir": "data\\real-2h-store\\wao\\curated\\history\\wao-wikimedia-2h-sample-v1\\curated-real-2h-001",
+    "data_dir": "data\\real-2h-store\\wao\\curated\\history\\wao-wikimedia-2h-sample-v1\\curated-real-2h-001\\data",
+    "quarantine_dir": "data\\real-2h-store\\wao\\curated\\history\\wao-wikimedia-2h-sample-v1\\curated-real-2h-001\\quarantine"
+  },
+  "verification": {
+    "status": "PASS",
+    "schema_verified": true,
+    "unique_event_ids": 3912129,
+    "accepted_records": 3912129,
+    "rejected_records": 872,
+    "excluded_records": 4506759,
+    "total_views": 16023077,
+    "by_raw_project": {
+      "en": 4698345,
+      "en.m": 11265089,
+      "vi": 17981,
+      "vi.m": 41662
+    },
+    "records_by_project_access": {
+      "en:desktop": 1767512,
+      "en:mobile-web": 2110510,
+      "vi:desktop": 11691,
+      "vi:mobile-web": 22416
+    },
+    "views_by_project_access": {
+      "en:desktop": 4698345,
+      "en:mobile-web": 11265089,
+      "vi:desktop": 17981,
+      "vi:mobile-web": 41662
+    }
+  },
+  "parquet_stats": {
+    "file_count": 4,
+    "total_bytes": 326479694,
+    "files": [
+      {
+        "path": "event_date=2026-09-30/event_hour=23/project=en/part-00000.parquet",
+        "partition": {
+          "event_date": "2026-09-30",
+          "event_hour": "23",
+          "project": "en"
+        },
+        "rows": 1932909,
+        "size_bytes": 161149171,
+        "sha256": "e42feba1725a92a1d7dfb4bde5ab5fa6a21f8c09959114ff43f61d4c4579a9c5"
+      },
+      {
+        "path": "event_date=2026-09-30/event_hour=23/project=vi/part-00000.parquet",
+        "partition": {
+          "event_date": "2026-09-30",
+          "event_hour": "23",
+          "project": "vi"
+        },
+        "rows": 13634,
+        "size_bytes": 1227966,
+        "sha256": "6f0dd1f7e654df40ad86983d2fe20a4fabdb16c27b74c1a2deacb35b347dd817"
+      },
+      {
+        "path": "event_date=2026-10-01/event_hour=00/project=en/part-00000.parquet",
+        "partition": {
+          "event_date": "2026-10-01",
+          "event_hour": "00",
+          "project": "en"
+        },
+        "rows": 1945113,
+        "size_bytes": 162280972,
+        "sha256": "1bd25ea66bf05309647ee48b13ecf3f3def6505f3b01d369c25cb7cd7c6c2c39"
+      },
+      {
+        "path": "event_date=2026-10-01/event_hour=00/project=vi/part-00000.parquet",
+        "partition": {
+          "event_date": "2026-10-01",
+          "event_hour": "00",
+          "project": "vi"
+        },
+        "rows": 20473,
+        "size_bytes": 1821585,
+        "sha256": "59a3ddab96e9a21325f2edaed259afe9333d88a8dd2beef51a1124149d8ee015"
+      }
+    ]
+  },
+  "schema_fields": [
+    {
+      "name": "schema_version",
+      "type": "string"
+    },
+    {
+      "name": "event_id",
+      "type": "string"
+    },
+    {
+      "name": "event_time",
+      "type": "string"
+    },
+    {
+      "name": "event_end_time",
+      "type": "string"
+    },
+    {
+      "name": "event_date",
+      "type": "string"
+    },
+    {
+      "name": "event_hour",
+      "type": "string"
+    },
+    {
+      "name": "project",
+      "type": "string"
+    },
+    {
+      "name": "raw_project",
+      "type": "string"
+    },
+    {
+      "name": "access",
+      "type": "string"
+    },
+    {
+      "name": "page_title",
+      "type": "string"
+    },
+    {
+      "name": "views",
+      "type": "int64"
+    },
+    {
+      "name": "content_size",
+      "type": "int64"
+    },
+    {
+      "name": "source_filename",
+      "type": "string"
+    },
+    {
+      "name": "source_sha256",
+      "type": "string"
+    },
+    {
+      "name": "source_line_number",
+      "type": "int64"
+    },
+    {
+      "name": "snapshot_id",
+      "type": "string"
+    },
+    {
+      "name": "run_id",
+      "type": "string"
+    },
+    {
+      "name": "branch",
+      "type": "string"
+    }
+  ]
+}

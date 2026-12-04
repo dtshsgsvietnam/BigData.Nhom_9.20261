@@ -1,0 +1,11 @@
+{
+  "snapshot_id": "wao-synth-192h-validation-v1",
+  "layouts_manifest_path": "data\\data-e2e-run-002\\pb207_layouts\\layouts_manifest.json",
+  "layouts_manifest_sha256": "359acd8a72e4fe7eafcf02a249d97d547dddc907f8078c4d030be02b7a71aa01",
+  "equivalence_verification": {
+    "status": "PASS",
+    "source_logical_sha256": "5777deab76eea5a38febd82ef2bcfa1011e1c8d8d3ad4066374195bb18ae528c",
+    "row_count": 1900,
+    "total_views": 307113
+  }
+}

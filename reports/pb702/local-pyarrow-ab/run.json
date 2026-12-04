@@ -1,0 +1,59 @@
+{
+  "format_version": "1",
+  "status": "COMPLETE",
+  "scope": "local-pyarrow-layout-ab",
+  "workload_id": "local-parquet-layout-ab-v1",
+  "run_id": "pb702-layout-ab-001",
+  "baseline_run_id": "pb702-layout-ab-001",
+  "snapshot_id": "wao-synth-192h-validation-v1",
+  "compression": "snappy",
+  "fault_injection": false,
+  "started_at_utc": "2026-12-02T11:29:24.383044+00:00",
+  "command": [
+    "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+    "-X",
+    "utf8",
+    "scripts/run_data_pipeline.py",
+    "--workspace",
+    "data/data-e2e-run-002",
+    "--reports-dir",
+    "reports"
+  ],
+  "git": {
+    "commit": "71871fdddc3b1b5a3a076f1df7c3f481d17f5567",
+    "working_tree_dirty": true
+  },
+  "queries": [
+    {
+      "name": "Q1_single_hour_project",
+      "description": "Single-hour point filter on (event_date, event_hour, project)",
+      "event_time": "2026-09-27T23:00:00Z",
+      "event_date": "2026-09-27",
+      "event_hour": "23",
+      "project": "en"
+    },
+    {
+      "name": "Q2_full_day_project_sum",
+      "description": "Full-day hourly rollup for one project (event_date, project)",
+      "event_date": "2026-09-27",
+      "project": "en"
+    },
+    {
+      "name": "Q3_multi_day_topn",
+      "description": "Full-snapshot Top-10 pages for one project (views DESC, page_title ASC)",
+      "project": "en",
+      "top_n": 10
+    }
+  ],
+  "finished_at_utc": "2026-12-02T11:29:27.525438+00:00",
+  "artifacts": {
+    "protocol.json": "1115cdc57f9bc463af95baace76121f9aabf4703fb392ae47dc46758c842df90",
+    "dataset.json": "7ef6c1c105e1b6ec09053bf1b2fa73d175c944c721a62211b64786b4e0244201",
+    "machine.json": "93391777555d7fe4061d064e74f5a5f680140664e5bb4f73366f25a025c15c93",
+    "sources.json": "b078011893773707444f4cbf34890f2c710c6cc76d84e391a41b0e6e2920fb29",
+    "measurements.csv": "3a30f264bfad05eea13cd45bb2520606410a74106ab0c6ce25c71cc337a37c4b",
+    "correctness.json": "b0c0a60ae5f1bd1e40081bf04d010c19688b5e8a31511e9dcc468d083c0a1d03",
+    "summary.json": "a1ca241d7d296b989483fbbae3fd1def70105eed49d9caec2080e05f7e272bac",
+    "layout_stats.json": "e5dcd1be8dec4f26948d61b33c1a6d2dff3a5c3c99dae153dc6ef66cc6e333f9"
+  }
+}
