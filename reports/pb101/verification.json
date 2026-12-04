@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "records": 12,
+  "total_views": 13,
+  "by_raw_project": {
+    "en": 4,
+    "en.m": 3,
+    "vi": 3,
+    "vi.m": 3
+  },
+  "source_sha256": "9b1b44b97dc8891e0ad8dde5ff0eb37f470d7a155abfe22eaf3048d564ae063e",
+  "scope": "offline excerpt/provenance validation; not a new full dump download"
+}

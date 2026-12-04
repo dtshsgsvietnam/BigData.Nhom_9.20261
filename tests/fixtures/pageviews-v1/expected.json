@@ -1,0 +1,15 @@
+{
+  "accepted_records": 14,
+  "rejected_records": 9,
+  "excluded_records": 4,
+  "total_views": 73,
+  "by_raw_project": {"en": 34, "en.m": 11, "vi": 21, "vi.m": 7},
+  "rejected_lines": {
+    "pageviews-20261001-000000": [9, 10, 11, 12, 13],
+    "pageviews-20261001-010000": [8, 9, 10, 13]
+  },
+  "excluded_lines": {
+    "pageviews-20261001-000000": [7, 8],
+    "pageviews-20261001-010000": [11, 12]
+  }
+}

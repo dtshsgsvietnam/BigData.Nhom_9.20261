@@ -1,188 +1,72 @@
 # Product Backlog — Wikipedia Attention Observatory
-> Nhóm 3 thành viên • 12 tuần  
-> Không dùng Priority; quản lý bằng **Status + Epic + Assignee + Week**.
 
-## Quy ước
-- **A** — Infrastructure / Platform
-- **B** — Data / Processing
-- **C** — Analytics / Serving
-- Workflow: `Todo → In Progress → In Review → Done`
+Snapshot đọc từ GitHub; không phải nguồn để ghi đè trạng thái board.
+Ba role: **PLATFORM / DATA / STREAM**. Mỗi issue cần một assignee chính.
+Workflow đề xuất: `Todo → In Progress → In Review → Done`; giữ nguyên workflow
+và giá trị hiện có khi đồng bộ. Xem [quy trình](docs/workflow.md).
 
-## Setup
+Nguồn: [GitHub Issues](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues).
+Snapshot và kiểm tra: [PB-003](reports/pb003/evidence.md).
+Role không thay thế assignee; trạng thái Open/Closed không phải Project Status.
 
-| ID | Issue | Owner | Tuần |
-|---|---|---|---|
-| PB-001 | Khởi tạo repository và cấu trúc thư mục | A | W1 |
-| PB-002 | Hoàn thiện README mô tả project | C | W1 |
-| PB-003 | Thiết lập GitHub Project board và workflow | A | W1 |
-| PB-004 | Chốt phạm vi dữ liệu: enwiki, viwiki và khoảng thời gian | B+C | W1 |
-| PB-005 | Thiết kế architecture v1 | A+C | W2 |
-| PB-006 | Lập kế hoạch benchmark và fault-tolerance experiment | A+B+C | W2 |
-
-## Ingestion
-
-| ID | Issue | Owner | Tuần |
-|---|---|---|---|
-| PB-101 | Tải thử Wikimedia hourly pageview sample và khảo sát format | B | W1 |
-| PB-102 | Viết script download dữ liệu theo ngày/giờ | B | W1-W2 |
-| PB-103 | Viết parser cho Wikimedia pageview records | B | W2 |
-| PB-104 | Xác định rule lọc Wikipedia tiếng Anh và tiếng Việt | B | W2 |
-| PB-105 | Thiết kế cấu trúc lưu raw data | A+B | W2-W4 |
-| PB-106 | Bổ sung log và metadata cho ingestion | B | W4 |
-| PB-107 | Kiểm tra malformed/invalid records | B | W4-W5 |
-| PB-108 | Ước lượng dung lượng, số record và dataset size cuối | B+C | W2 |
-
-## Infrastructure
-
-| ID | Issue | Owner | Tuần |
-|---|---|---|---|
-| PB-201 | Chuẩn bị Kubernetes hoặc cloud environment | A | W3 |
-| PB-202 | Thiết lập distributed/object storage | A | W3 |
-| PB-203 | Triển khai Spark cluster nhiều worker | A | W3 |
-| PB-204 | Kiểm tra Spark job chạy phân tán trên nhiều worker | A+B | W3 |
-
-## Storage
-
-| ID | Issue | Owner | Tuần |
-|---|---|---|---|
-| PB-205 | Thiết kế raw / curated / aggregate layers | A+B | W3 |
-| PB-206 | Tạo curated storage bằng Parquet | B | W5 |
-| PB-207 | Thiết kế partition layout A | B | W5 |
-| PB-208 | Thiết kế partition layout B để benchmark | B | W5 |
-| PB-209 | Viết data quality report | B+C | W5 |
-
-## Batch
-
-| ID | Issue | Owner | Tuần |
-|---|---|---|---|
-| PB-301 | Tính top pages theo giờ | B | W6 |
-| PB-302 | Tính top pages theo ngày | B | W6 |
-| PB-303 | Tính hourly/daily/weekly traffic patterns | B | W6 |
-| PB-304 | Phân tích long-tail distribution | C | W6 |
-| PB-305 | So sánh selected language editions | C | W6 |
-| PB-306 | Tạo aggregate tables cho serving/dashboard | B+C | W6 |
-
-## Attention
-
-| ID | Issue | Owner | Tuần |
-|---|---|---|---|
-| PB-401 | Xây historical baseline cho pageviews | C | W7 |
-| PB-402 | Xây attention/burst score | C | W7 |
-| PB-403 | Phát hiện rapid-growth pages | C | W7 |
-| PB-404 | Tính burst duration | C | W7 |
-| PB-405 | Phân loại short-lived / sustained / recurring attention | C | W7 |
-| PB-406 | Chọn ít nhất một historical attention burst để minh họa | C | W7 |
-| PB-407 | Viết attention-metric specification | C | W7 |
-
-## Streaming
-
-| ID | Issue | Owner | Tuần |
-|---|---|---|---|
-| PB-501 | Triển khai Kafka trên environment được chọn | A | W8 |
-| PB-502 | Viết historical replay producer | B | W8 |
-| PB-503 | Thiết kế Kafka topic/schema | A+B | W8 |
-| PB-504 | Xây Spark Structured Streaming consumer | B | W8 |
-| PB-505 | Thiết lập checkpointing | A+B | W8 |
-| PB-506 | Tính streaming window aggregates | B | W8 |
-| PB-507 | Kiểm tra batch-stream consistency trên sample | B+C | W8 |
-
-## Serving
-
-| ID | Issue | Owner | Tuần |
-|---|---|---|---|
-| PB-601 | Triển khai ClickHouse hoặc OLAP serving layer tương đương | A+C | W9 |
-| PB-602 | Thiết kế analytical tables | C | W9 |
-| PB-603 | Nạp batch aggregates vào serving layer | B+C | W9 |
-| PB-604 | Nạp streaming aggregates vào serving layer | B+C | W9 |
-
-## Dashboard
-
-| ID | Issue | Owner | Tuần |
-|---|---|---|---|
-| PB-605 | Xây dashboard Overview | C | W9 |
-| PB-606 | Xây dashboard Trending / Attention | C | W9 |
-| PB-607 | Xây dashboard Historical Trends | C | W9 |
-| PB-608 | Xây dashboard Language Comparison | C | W9 |
-
-## Experiment
-
-| ID | Issue | Owner | Tuần |
-|---|---|---|---|
-| PB-701 | Benchmark raw query vs pre-aggregated query | B+C | W10 |
-| PB-702 | Benchmark partition layout A vs B | B | W10 |
-| PB-703 | Benchmark batch với 1 worker | A+B | W10 |
-| PB-704 | Benchmark batch với 2 workers | A+B | W10 |
-| PB-705 | Benchmark batch với 4 workers | A+B | W10 |
-| PB-706 | Tính speedup và phân tích scaling behavior | A+C | W10 |
-| PB-707 | Replay stream ở nhiều tốc độ khác nhau | A+B | W10 |
-| PB-708 | Đo throughput, processing rate, lag và latency | A+B | W10 |
-| PB-709 | Xác định điểm hệ thống bắt đầu falling behind | A+C | W10 |
-
-## Fault Tolerance
-
-| ID | Issue | Owner | Tuần |
-|---|---|---|---|
-| PB-801 | Chuẩn bị fault-injection scenario | A | W11 |
-| PB-802 | Terminate một worker/executor khi job đang chạy | A | W11 |
-| PB-803 | Đo recovery time | A | W11 |
-| PB-804 | Kiểm tra missing windows và duplicate records | B | W11 |
-| PB-805 | Phân tích checkpoint/recovery behavior | A+B | W11 |
-| PB-806 | Viết fault-tolerance experiment report | A+C | W11 |
-
-## Documentation
-
-| ID | Issue | Owner | Tuần |
-|---|---|---|---|
-| PB-901 | Hoàn thiện architecture diagram | A | W12 |
-| PB-902 | Hoàn thiện setup/reproducibility guide | A+B | W12 |
-| PB-903 | Tổng hợp experiment logs và bảng kết quả | C | W12 |
-| PB-904 | Viết final technical report | A+B+C | W12 |
-
-## Demo
-
-| ID | Issue | Owner | Tuần |
-|---|---|---|---|
-| PB-905 | Chuẩn bị end-to-end demo | A+B+C | W12 |
-
-## Presentation
-
-| ID | Issue | Owner | Tuần |
-|---|---|---|---|
-| PB-906 | Chuẩn bị slide 15–20 phút | C+A+B | W12 |
-| PB-907 | Rehearsal và test demo từ đầu | A+B+C | W12 |
-
-## Stretch
-
-| ID | Issue | Owner | Tuần |
-|---|---|---|---|
-| PB-S01 | Tích hợp Wikimedia Recent Changes | B | Sau MVP |
-| PB-S02 | Multilingual attention correlation | C | Sau MVP |
-| PB-S03 | Watermark / late-data experiment | B | Sau MVP |
-| PB-S04 | So sánh ClickHouse và Druid | A+C | Sau MVP |
-| PB-S05 | Monitoring bằng Prometheus/Grafana | A | Sau MVP |
-| PB-S06 | Automated burst alerts | C | Sau MVP |
-
-## Definition of Done chung
-
-- [ ] Hoàn thành công việc mô tả trong issue.
-- [ ] Đã chạy thử/kiểm chứng kết quả.
-- [ ] Có log/output/tài liệu nếu task yêu cầu.
-- [ ] Không chứa secret/password.
-- [ ] Nếu có code: đã tạo Pull Request và có người khác review.
-- [ ] Nếu ảnh hưởng kiến trúc/cách chạy: README/docs đã được cập nhật.
-
-## Quy ước branch
-```text
-feature/PB-xxx-description
-fix/PB-xxx-description
-experiment/PB-xxx-description
-docs/PB-xxx-description
-```
-
-## Quy ước commit
-```text
-feat(PB-102): add Wikimedia hourly downloader
-fix(PB-103): handle malformed records
-experiment(PB-703): add one-worker benchmark
-docs(PB-902): update setup guide
-```
+| PB-ID | Issue | Role | Epic | Week | Issue state | Assignee | Phụ thuộc |
+|---|---|---|---|---|---|---|---|
+| PB-001 | [Repository và cấu trúc module](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/82) | PLATFORM | Setup và hợp đồng chung | W1 | CLOSED | dtshsgsvietnam | — |
+| PB-004 | [Chốt phạm vi dữ liệu và câu hỏi phân tích](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/83) | DATA | Setup và hợp đồng chung | W1 | OPEN | Chưa gán | — |
+| PB-101 | [Khảo sát dump và tạo fixture có kết quả tay](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/84) | DATA | Dữ liệu và ingestion | W1 | OPEN | Chưa gán | [PB-004](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/83) |
+| PB-007 | [Schema, event identity và output contract dùng chung](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/85) | DATA | Setup và hợp đồng chung | W1-W2 | OPEN | Chưa gán | [PB-004](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/83), [PB-101](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/84) |
+| PB-005 | [Architecture và ranh giới các nhánh](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/86) | PLATFORM | Setup và hợp đồng chung | W2 | CLOSED | dtshsgsvietnam | [PB-007](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/85) |
+| PB-002 | [Cập nhật README theo quyết định đã kiểm chứng](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/87) | PLATFORM | Setup và hợp đồng chung | W1-W12 | OPEN | Chưa gán | [PB-005](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/86) |
+| PB-003 | [Board, workflow và owner cụ thể](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/88) | PLATFORM | Setup và hợp đồng chung | W1 | OPEN | Chưa gán | [PB-001](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/82) |
+| PB-006 | [Protocol benchmark và evidence format](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/89) | PLATFORM | Setup và hợp đồng chung | W2 | OPEN | Chưa gán | [PB-005](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/86) |
+| PB-105 | [Raw/curated/aggregate/checkpoint layout](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/90) | PLATFORM | Dữ liệu và ingestion | W2 | OPEN | Chưa gán | [PB-007](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/85) |
+| PB-102 | [Downloader theo giờ với resume/retry](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/91) | DATA | Dữ liệu và ingestion | W2-W3 | OPEN | Chưa gán | [PB-101](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/84), [PB-105](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/90) |
+| PB-103 | [Parser và normalization dùng chung](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/92) | DATA | Dữ liệu và ingestion | W2-W3 | OPEN | Chưa gán | [PB-101](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/84), [PB-007](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/85) |
+| PB-201 | [Môi trường Kubernetes/cloud và tài nguyên](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/93) | PLATFORM | Hạ tầng và storage | W2-W3 | OPEN | Chưa gán | [PB-005](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/86) |
+| PB-202 | [MinIO/S3 storage dùng chung](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/94) | PLATFORM | Hạ tầng và storage | W3 | OPEN | Chưa gán | [PB-105](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/90), [PB-201](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/93) |
+| PB-106 | [Ingestion manifest và lưu raw lên MinIO](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/95) | DATA | Dữ liệu và ingestion | W3-W4 | OPEN | Chưa gán | [PB-102](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/91), [PB-202](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/94) |
+| PB-108 | [Capacity estimate và chọn dữ liệu tăng dần](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/96) | DATA | Dữ liệu và ingestion | W2-W3 | OPEN | Chưa gán | [PB-101](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/84) |
+| PB-203 | [Spark runtime và job phân tán mẫu](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/97) | PLATFORM | Hạ tầng và storage | W3-W4 | OPEN | Chưa gán | [PB-201](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/93), [PB-202](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/94) |
+| PB-503 | [Topic/key/envelope và đồng hồ replay](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/98) | STREAM | Replay và streaming | W2-W3 | OPEN | Chưa gán | [PB-007](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/85) |
+| PB-501 | [Kafka runtime và truy cập từ producer/Spark](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/99) | PLATFORM | Hạ tầng và storage | W3-W4 | OPEN | Chưa gán | [PB-201](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/93), [PB-503](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/98) |
+| PB-206 | [Spark tạo curated Parquet tái lập](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/100) | DATA | Hạ tầng và storage | W4-W5 | OPEN | Chưa gán | [PB-103](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/92), [PB-106](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/95), [PB-203](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/97) |
+| PB-207 | [Hai storage layout và workload so sánh](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/101) | DATA | Hạ tầng và storage | W5 | OPEN | Chưa gán | [PB-006](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/89), [PB-206](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/100) |
+| PB-209 | [Data quality và coverage report](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/102) | DATA | Hạ tầng và storage | W4-W5 | OPEN | Chưa gán | [PB-206](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/100) |
+| PB-109 | [Đóng băng snapshot benchmark cuối](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/103) | DATA | Hạ tầng và storage | W9 | OPEN | Chưa gán | [PB-108](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/96), [PB-206](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/100), [PB-209](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/102) |
+| PB-301 | [Batch aggregates và top pages giờ/ngày](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/104) | DATA | Batch và attention | W4-W6 | OPEN | Chưa gán | [PB-206](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/100) |
+| PB-304 | [Long-tail, mẫu ngày/tuần và so ngôn ngữ](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/105) | DATA | Batch và attention | W6-W7 | OPEN | Chưa gán | [PB-301](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/104) |
+| PB-401 | [Historical baseline không rò rỉ tương lai](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/106) | DATA | Batch và attention | W6 | OPEN | Chưa gán | [PB-004](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/83), [PB-301](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/104) |
+| PB-402 | [Attention score và rapid-growth query](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/107) | DATA | Batch và attention | W6-W7 | OPEN | Chưa gán | [PB-401](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/106) |
+| PB-405 | [Burst duration, phân loại và historical case](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/108) | DATA | Batch và attention | W7-W8 | OPEN | Chưa gán | [PB-402](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/107) |
+| PB-502 | [Producer đọc raw snapshot và điều tốc](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/109) | STREAM | Replay và streaming | W3-W5 | OPEN | Chưa gán | [PB-103](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/92), [PB-106](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/95), [PB-503](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/98), [PB-501](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/99) |
+| PB-504 | [Structured Streaming consumer parse/filter](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/110) | STREAM | Replay và streaming | W4-W5 | OPEN | Chưa gán | [PB-203](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/97), [PB-503](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/98), [PB-501](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/99) |
+| PB-505 | [Checkpoint và restart cùng run](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/111) | STREAM | Replay và streaming | W5-W6 | OPEN | Chưa gán | [PB-202](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/94), [PB-504](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/110) |
+| PB-506 | [Window aggregates và finalized output](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/112) | STREAM | Replay và streaming | W5-W7 | OPEN | Chưa gán | [PB-301](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/104), [PB-504](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/110) |
+| PB-507 | [So khớp batch-stream trên sample](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/113) | STREAM | Replay và streaming | W6-W8 | OPEN | Chưa gán | [PB-301](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/104), [PB-505](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/111), [PB-506](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/112) |
+| PB-601 | [Triển khai ClickHouse và Superset](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/114) | PLATFORM | Serving và dashboard | W3-W4 | OPEN | Chưa gán | [PB-201](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/93) |
+| PB-602 | [Schema serving và loader contract](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/115) | PLATFORM | Serving và dashboard | W3-W4 | OPEN | Chưa gán | [PB-007](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/85), [PB-005](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/86) |
+| PB-603 | [Batch loader và kiểm tra nạp lại](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/116) | PLATFORM | Serving và dashboard | W4-W5 | OPEN | Chưa gán | [PB-301](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/104), [PB-601](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/114), [PB-602](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/115) |
+| PB-609 | [MVP chart từ batch xuyên suốt](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/117) | PLATFORM | Serving và dashboard | W4-W5 | OPEN | Chưa gán | [PB-603](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/116) |
+| PB-604 | [Replay loader có run isolation và retry](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/118) | PLATFORM | Serving và dashboard | W6-W8 | OPEN | Chưa gán | [PB-505](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/111), [PB-506](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/112), [PB-601](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/114), [PB-602](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/115) |
+| PB-605 | [Dashboard history/replay và attention](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/119) | PLATFORM | Serving và dashboard | W6-W9 | OPEN | Chưa gán | [PB-304](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/105), [PB-405](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/108), [PB-609](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/117), [PB-604](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/118) |
+| PB-701 | [Chi tiết vs pre-aggregated query](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/120) | PLATFORM | Thí nghiệm hệ thống | W9-W10 | OPEN | Chưa gán | [PB-006](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/89), [PB-109](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/103), [PB-603](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/116) |
+| PB-702 | [Benchmark hai storage layouts](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/121) | DATA | Thí nghiệm hệ thống | W9-W10 | OPEN | Chưa gán | [PB-006](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/89), [PB-207](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/101), [PB-109](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/103) |
+| PB-703 | [Ma trận worker counts và speedup](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/122) | PLATFORM | Thí nghiệm hệ thống | W9-W10 | OPEN | Chưa gán | [PB-006](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/89), [PB-203](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/97), [PB-109](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/103), [PB-301](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/104) |
+| PB-707 | [Replay-rate sweep và điểm backlog](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/123) | STREAM | Thí nghiệm hệ thống | W9-W10 | OPEN | Chưa gán | [PB-006](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/89), [PB-109](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/103), [PB-502](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/109), [PB-506](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/112), [PB-604](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/118) |
+| PB-801 | [Kịch bản lỗi có thể chạy lại](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/124) | STREAM | Failure và recovery | W7-W8 | OPEN | Chưa gán | [PB-005](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/86), [PB-505](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/111), [PB-507](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/113), [PB-604](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/118) |
+| PB-802 | [Chạy fault injection và đo phục hồi](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/125) | STREAM | Failure và recovery | W11 | OPEN | Chưa gán | [PB-006](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/89), [PB-109](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/103), [PB-801](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/124) |
+| PB-804 | [Đối chiếu thiếu/trùng sau lỗi](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/126) | STREAM | Failure và recovery | W11 | OPEN | Chưa gán | [PB-507](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/113), [PB-802](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/125) |
+| PB-806 | [Viết phân tích recovery semantics](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/127) | STREAM | Failure và recovery | W11 | OPEN | Chưa gán | [PB-802](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/125), [PB-804](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/126) |
+| PB-901 | [Architecture/data model đúng triển khai](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/128) | PLATFORM | Bàn giao và tài liệu | W2-W12 | OPEN | Chưa gán | [PB-005](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/86), [PB-602](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/115) |
+| PB-902 | [Hướng dẫn setup/reset/rerun thực tế](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/129) | PLATFORM | Bàn giao và tài liệu | W3-W12 | OPEN | Chưa gán | [PB-201](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/93), [PB-603](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/116), [PB-604](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/118) |
+| PB-903 | [Tổng hợp evidence và bảng thí nghiệm](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/130) | PLATFORM | Bàn giao và tài liệu | W9-W12 | OPEN | Chưa gán | [PB-701](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/120), [PB-702](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/121), [PB-703](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/122), [PB-707](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/123), [PB-806](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/127) |
+| PB-904 | [Final technical report](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/131) | DATA | Bàn giao và tài liệu | W12 | OPEN | Chưa gán | [PB-405](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/108), [PB-507](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/113), [PB-903](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/130) |
+| PB-905 | [Kịch bản demo xuyên suốt có replay](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/132) | STREAM | Bàn giao và tài liệu | W12 | OPEN | Chưa gán | [PB-507](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/113), [PB-605](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/119), [PB-806](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/127), [PB-902](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/129) |
+| PB-906 | [Slide và phân công trình bày](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/133) | PLATFORM | Bàn giao và tài liệu | W12 | OPEN | Chưa gán | [PB-903](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/130), [PB-904](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/131) |
+| PB-907 | [Rehearsal và kiểm tra tái lập](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/134) | STREAM | Bàn giao và tài liệu | W12 | OPEN | Chưa gán | [PB-905](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/132), [PB-906](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/133) |
+| PB-S01 | [Recent Changes bổ sung](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/135) | DATA | Phần mở rộng | Khi core xong | OPEN | Chưa gán | — |
+| PB-S02 | [Multilingual attention correlation](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/136) | DATA | Phần mở rộng | Khi core xong | OPEN | Chưa gán | — |
+| PB-S03 | [Late-data/watermark experiment mở rộng](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/137) | STREAM | Phần mở rộng | Khi core xong | OPEN | Chưa gán | — |
+| PB-S04 | [ClickHouse vs Druid](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/138) | PLATFORM | Phần mở rộng | Khi core xong | OPEN | Chưa gán | — |
+| PB-S05 | [Prometheus/Grafana đầy đủ](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/139) | PLATFORM | Phần mở rộng | Khi core xong | OPEN | Chưa gán | — |
+| PB-S06 | [Burst alert tự động](https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261/issues/140) | STREAM | Phần mở rộng | Khi core xong | OPEN | Chưa gán | — |

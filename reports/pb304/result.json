@@ -1,0 +1,603 @@
+{
+  "report_version": "batch-analytics-v1",
+  "generated_at_utc": "2026-12-02T11:29:23.871640+00:00",
+  "status": "PASS",
+  "coverage_context": {
+    "window_start_utc": "2026-09-24T00:00:00Z",
+    "window_end_utc_exclusive": "2026-10-02T00:00:00Z",
+    "expected_hours": 192,
+    "complete_hours_count": 191,
+    "missing_hours_count": 1,
+    "coverage_ratio": 0.994792,
+    "has_full_24h_diurnal_cycle": true,
+    "has_full_7d_weekly_cycle": true
+  },
+  "caveats": [
+    "1 missing UTC hours excluded (unknown, not zero-filled)."
+  ],
+  "long_tail": {
+    "en": {
+      "distinct_pages": 29,
+      "total_views": 221683,
+      "mean_views_per_page": 7644.2414,
+      "median_views_per_page": 36,
+      "gini": 0.954506,
+      "top_shares": {
+        "top_1_pct": {
+          "page_count": 1,
+          "views": 206128,
+          "share_of_total_views": 0.929832
+        },
+        "top_5_pct": {
+          "page_count": 2,
+          "views": 215475,
+          "share_of_total_views": 0.971996
+        },
+        "top_10_pct": {
+          "page_count": 3,
+          "views": 218817,
+          "share_of_total_views": 0.987072
+        },
+        "top_20_pct": {
+          "page_count": 6,
+          "views": 220899,
+          "share_of_total_views": 0.996463
+        }
+      },
+      "view_buckets": {
+        "views_eq_1": 0,
+        "views_2_to_9": 0,
+        "views_10_to_99": 25,
+        "views_100_to_999": 0,
+        "views_ge_1000": 4
+      },
+      "top_pages_preview": [
+        {
+          "page_title": "Steady_Main_Page",
+          "views": 206128
+        },
+        {
+          "page_title": "Major_Sustained_Topic",
+          "views": 9347
+        },
+        {
+          "page_title": "Breaking_Short_Event",
+          "views": 3342
+        },
+        {
+          "page_title": "Flat_Zero_Variance_Page",
+          "views": 2010
+        },
+        {
+          "page_title": "LongTail_Article_00",
+          "views": 36
+        },
+        {
+          "page_title": "LongTail_Article_01",
+          "views": 36
+        },
+        {
+          "page_title": "LongTail_Article_02",
+          "views": 36
+        },
+        {
+          "page_title": "LongTail_Article_03",
+          "views": 36
+        },
+        {
+          "page_title": "LongTail_Article_04",
+          "views": 36
+        },
+        {
+          "page_title": "LongTail_Article_05",
+          "views": 36
+        }
+      ]
+    },
+    "vi": {
+      "distinct_pages": 17,
+      "total_views": 85430,
+      "mean_views_per_page": 5025.2941,
+      "median_views_per_page": 39,
+      "gini": 0.928192,
+      "top_shares": {
+        "top_1_pct": {
+          "page_count": 1,
+          "views": 79908,
+          "share_of_total_views": 0.935362
+        },
+        "top_5_pct": {
+          "page_count": 1,
+          "views": 79908,
+          "share_of_total_views": 0.935362
+        },
+        "top_10_pct": {
+          "page_count": 2,
+          "views": 84861,
+          "share_of_total_views": 0.99334
+        },
+        "top_20_pct": {
+          "page_count": 4,
+          "views": 84965,
+          "share_of_total_views": 0.994557
+        }
+      },
+      "view_buckets": {
+        "views_eq_1": 0,
+        "views_2_to_9": 0,
+        "views_10_to_99": 15,
+        "views_100_to_999": 0,
+        "views_ge_1000": 2
+      },
+      "top_pages_preview": [
+        {
+          "page_title": "Trang_Chính",
+          "views": 79908
+        },
+        {
+          "page_title": "Recurring_Match_Live",
+          "views": 4953
+        },
+        {
+          "page_title": "Bài_Viết_Đuôi_Dài_02",
+          "views": 52
+        },
+        {
+          "page_title": "Bài_Viết_Đuôi_Dài_05",
+          "views": 52
+        },
+        {
+          "page_title": "Bài_Viết_Đuôi_Dài_11",
+          "views": 52
+        },
+        {
+          "page_title": "Bài_Viết_Đuôi_Dài_08",
+          "views": 48
+        },
+        {
+          "page_title": "Bài_Viết_Đuôi_Dài_14",
+          "views": 48
+        },
+        {
+          "page_title": "Bài_Viết_Đuôi_Dài_01",
+          "views": 39
+        },
+        {
+          "page_title": "Bài_Viết_Đuôi_Dài_04",
+          "views": 39
+        },
+        {
+          "page_title": "Bài_Viết_Đuôi_Dài_07",
+          "views": 39
+        }
+      ]
+    }
+  },
+  "diurnal_profile_utc": {
+    "en": [
+      {
+        "utc_hour": 0,
+        "hours_observed": 8,
+        "total_views": 8657,
+        "mean_views_per_observed_hour": 1082.125
+      },
+      {
+        "utc_hour": 1,
+        "hours_observed": 8,
+        "total_views": 8847,
+        "mean_views_per_observed_hour": 1105.875
+      },
+      {
+        "utc_hour": 2,
+        "hours_observed": 8,
+        "total_views": 9037,
+        "mean_views_per_observed_hour": 1129.625
+      },
+      {
+        "utc_hour": 3,
+        "hours_observed": 8,
+        "total_views": 9208,
+        "mean_views_per_observed_hour": 1151.0
+      },
+      {
+        "utc_hour": 4,
+        "hours_observed": 8,
+        "total_views": 9808,
+        "mean_views_per_observed_hour": 1226.0
+      },
+      {
+        "utc_hour": 5,
+        "hours_observed": 8,
+        "total_views": 9997,
+        "mean_views_per_observed_hour": 1249.625
+      },
+      {
+        "utc_hour": 6,
+        "hours_observed": 8,
+        "total_views": 8671,
+        "mean_views_per_observed_hour": 1083.875
+      },
+      {
+        "utc_hour": 7,
+        "hours_observed": 8,
+        "total_views": 8861,
+        "mean_views_per_observed_hour": 1107.625
+      },
+      {
+        "utc_hour": 8,
+        "hours_observed": 8,
+        "total_views": 9678,
+        "mean_views_per_observed_hour": 1209.75
+      },
+      {
+        "utc_hour": 9,
+        "hours_observed": 8,
+        "total_views": 9868,
+        "mean_views_per_observed_hour": 1233.5
+      },
+      {
+        "utc_hour": 10,
+        "hours_observed": 8,
+        "total_views": 10187,
+        "mean_views_per_observed_hour": 1273.375
+      },
+      {
+        "utc_hour": 11,
+        "hours_observed": 8,
+        "total_views": 10286,
+        "mean_views_per_observed_hour": 1285.75
+      },
+      {
+        "utc_hour": 12,
+        "hours_observed": 8,
+        "total_views": 9388,
+        "mean_views_per_observed_hour": 1173.5
+      },
+      {
+        "utc_hour": 13,
+        "hours_observed": 8,
+        "total_views": 9602,
+        "mean_views_per_observed_hour": 1200.25
+      },
+      {
+        "utc_hour": 14,
+        "hours_observed": 8,
+        "total_views": 9043,
+        "mean_views_per_observed_hour": 1130.375
+      },
+      {
+        "utc_hour": 15,
+        "hours_observed": 8,
+        "total_views": 9209,
+        "mean_views_per_observed_hour": 1151.125
+      },
+      {
+        "utc_hour": 16,
+        "hours_observed": 8,
+        "total_views": 9367,
+        "mean_views_per_observed_hour": 1170.875
+      },
+      {
+        "utc_hour": 17,
+        "hours_observed": 8,
+        "total_views": 9557,
+        "mean_views_per_observed_hour": 1194.625
+      },
+      {
+        "utc_hour": 18,
+        "hours_observed": 8,
+        "total_views": 8672,
+        "mean_views_per_observed_hour": 1084.0
+      },
+      {
+        "utc_hour": 19,
+        "hours_observed": 8,
+        "total_views": 8867,
+        "mean_views_per_observed_hour": 1108.375
+      },
+      {
+        "utc_hour": 20,
+        "hours_observed": 7,
+        "total_views": 7896,
+        "mean_views_per_observed_hour": 1128.0
+      },
+      {
+        "utc_hour": 21,
+        "hours_observed": 8,
+        "total_views": 9191,
+        "mean_views_per_observed_hour": 1148.875
+      },
+      {
+        "utc_hour": 22,
+        "hours_observed": 7,
+        "total_views": 8210,
+        "mean_views_per_observed_hour": 1172.8571
+      },
+      {
+        "utc_hour": 23,
+        "hours_observed": 8,
+        "total_views": 9576,
+        "mean_views_per_observed_hour": 1197.0
+      }
+    ],
+    "vi": [
+      {
+        "utc_hour": 0,
+        "hours_observed": 8,
+        "total_views": 3496,
+        "mean_views_per_observed_hour": 437.0
+      },
+      {
+        "utc_hour": 1,
+        "hours_observed": 8,
+        "total_views": 3656,
+        "mean_views_per_observed_hour": 457.0
+      },
+      {
+        "utc_hour": 2,
+        "hours_observed": 8,
+        "total_views": 4179,
+        "mean_views_per_observed_hour": 522.375
+      },
+      {
+        "utc_hour": 3,
+        "hours_observed": 8,
+        "total_views": 3594,
+        "mean_views_per_observed_hour": 449.25
+      },
+      {
+        "utc_hour": 4,
+        "hours_observed": 8,
+        "total_views": 3360,
+        "mean_views_per_observed_hour": 420.0
+      },
+      {
+        "utc_hour": 5,
+        "hours_observed": 8,
+        "total_views": 3520,
+        "mean_views_per_observed_hour": 440.0
+      },
+      {
+        "utc_hour": 6,
+        "hours_observed": 8,
+        "total_views": 3656,
+        "mean_views_per_observed_hour": 457.0
+      },
+      {
+        "utc_hour": 7,
+        "hours_observed": 8,
+        "total_views": 3816,
+        "mean_views_per_observed_hour": 477.0
+      },
+      {
+        "utc_hour": 8,
+        "hours_observed": 8,
+        "total_views": 3224,
+        "mean_views_per_observed_hour": 403.0
+      },
+      {
+        "utc_hour": 9,
+        "hours_observed": 8,
+        "total_views": 3360,
+        "mean_views_per_observed_hour": 420.0
+      },
+      {
+        "utc_hour": 10,
+        "hours_observed": 8,
+        "total_views": 3520,
+        "mean_views_per_observed_hour": 440.0
+      },
+      {
+        "utc_hour": 11,
+        "hours_observed": 8,
+        "total_views": 3680,
+        "mean_views_per_observed_hour": 460.0
+      },
+      {
+        "utc_hour": 12,
+        "hours_observed": 8,
+        "total_views": 3784,
+        "mean_views_per_observed_hour": 473.0
+      },
+      {
+        "utc_hour": 13,
+        "hours_observed": 8,
+        "total_views": 3224,
+        "mean_views_per_observed_hour": 403.0
+      },
+      {
+        "utc_hour": 14,
+        "hours_observed": 8,
+        "total_views": 3384,
+        "mean_views_per_observed_hour": 423.0
+      },
+      {
+        "utc_hour": 15,
+        "hours_observed": 8,
+        "total_views": 3520,
+        "mean_views_per_observed_hour": 440.0
+      },
+      {
+        "utc_hour": 16,
+        "hours_observed": 8,
+        "total_views": 4013,
+        "mean_views_per_observed_hour": 501.625
+      },
+      {
+        "utc_hour": 17,
+        "hours_observed": 8,
+        "total_views": 4172,
+        "mean_views_per_observed_hour": 521.5
+      },
+      {
+        "utc_hour": 18,
+        "hours_observed": 8,
+        "total_views": 3587,
+        "mean_views_per_observed_hour": 448.375
+      },
+      {
+        "utc_hour": 19,
+        "hours_observed": 8,
+        "total_views": 3384,
+        "mean_views_per_observed_hour": 423.0
+      },
+      {
+        "utc_hour": 20,
+        "hours_observed": 7,
+        "total_views": 3073,
+        "mean_views_per_observed_hour": 439.0
+      },
+      {
+        "utc_hour": 21,
+        "hours_observed": 8,
+        "total_views": 3648,
+        "mean_views_per_observed_hour": 456.0
+      },
+      {
+        "utc_hour": 22,
+        "hours_observed": 7,
+        "total_views": 3332,
+        "mean_views_per_observed_hour": 476.0
+      },
+      {
+        "utc_hour": 23,
+        "hours_observed": 8,
+        "total_views": 3248,
+        "mean_views_per_observed_hour": 406.0
+      }
+    ]
+  },
+  "weekday_profile_utc": {
+    "en": [
+      {
+        "weekday_index": 0,
+        "weekday_name": "Mon",
+        "hours_observed": 24,
+        "total_views": 27350,
+        "mean_views_per_observed_hour": 1139.5833
+      },
+      {
+        "weekday_index": 1,
+        "weekday_name": "Tue",
+        "hours_observed": 24,
+        "total_views": 27346,
+        "mean_views_per_observed_hour": 1139.4167
+      },
+      {
+        "weekday_index": 2,
+        "weekday_name": "Wed",
+        "hours_observed": 24,
+        "total_views": 27347,
+        "mean_views_per_observed_hour": 1139.4583
+      },
+      {
+        "weekday_index": 3,
+        "weekday_name": "Thu",
+        "hours_observed": 46,
+        "total_views": 57596,
+        "mean_views_per_observed_hour": 1252.087
+      },
+      {
+        "weekday_index": 4,
+        "weekday_name": "Fri",
+        "hours_observed": 24,
+        "total_views": 27347,
+        "mean_views_per_observed_hour": 1139.4583
+      },
+      {
+        "weekday_index": 5,
+        "weekday_name": "Sat",
+        "hours_observed": 24,
+        "total_views": 27348,
+        "mean_views_per_observed_hour": 1139.5
+      },
+      {
+        "weekday_index": 6,
+        "weekday_name": "Sun",
+        "hours_observed": 24,
+        "total_views": 27349,
+        "mean_views_per_observed_hour": 1139.5417
+      }
+    ],
+    "vi": [
+      {
+        "weekday_index": 0,
+        "weekday_name": "Mon",
+        "hours_observed": 24,
+        "total_views": 10566,
+        "mean_views_per_observed_hour": 440.25
+      },
+      {
+        "weekday_index": 1,
+        "weekday_name": "Tue",
+        "hours_observed": 24,
+        "total_views": 10566,
+        "mean_views_per_observed_hour": 440.25
+      },
+      {
+        "weekday_index": 2,
+        "weekday_name": "Wed",
+        "hours_observed": 24,
+        "total_views": 10566,
+        "mean_views_per_observed_hour": 440.25
+      },
+      {
+        "weekday_index": 3,
+        "weekday_name": "Thu",
+        "hours_observed": 46,
+        "total_views": 22034,
+        "mean_views_per_observed_hour": 479.0
+      },
+      {
+        "weekday_index": 4,
+        "weekday_name": "Fri",
+        "hours_observed": 24,
+        "total_views": 10566,
+        "mean_views_per_observed_hour": 440.25
+      },
+      {
+        "weekday_index": 5,
+        "weekday_name": "Sat",
+        "hours_observed": 24,
+        "total_views": 10566,
+        "mean_views_per_observed_hour": 440.25
+      },
+      {
+        "weekday_index": 6,
+        "weekday_name": "Sun",
+        "hours_observed": 24,
+        "total_views": 10566,
+        "mean_views_per_observed_hour": 440.25
+      }
+    ]
+  },
+  "en_vs_vi_comparison": {
+    "combined_views_denominator": 307113,
+    "en": {
+      "total_views": 221683,
+      "distinct_pages": 29,
+      "desktop_views": 96448,
+      "mobile_views": 125235,
+      "desktop_share": 0.435072,
+      "mobile_share": 0.564928,
+      "views_per_distinct_page": 7644.2414,
+      "share_of_en_vi_views": 0.721829
+    },
+    "vi": {
+      "total_views": 85430,
+      "distinct_pages": 17,
+      "desktop_views": 31017,
+      "mobile_views": 54413,
+      "desktop_share": 0.363069,
+      "mobile_share": 0.636931,
+      "views_per_distinct_page": 5025.2941,
+      "share_of_en_vi_views": 0.278171
+    },
+    "en_to_vi_views_ratio": 2.5949,
+    "cross_language_linking_policy": "Strict: EN and VI pages are never linked by naive title string equality. Only verified external entity/interwiki mappings (e.g., Wikidata QIDs) are accepted.",
+    "verified_interwiki_links_provided": false,
+    "linked_topics": []
+  },
+  "snapshot_id": "wao-synth-192h-validation-v1",
+  "run_id": "agg-synth-001"
+}

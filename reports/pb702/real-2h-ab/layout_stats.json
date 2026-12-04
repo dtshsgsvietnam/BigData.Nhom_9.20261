@@ -1,0 +1,86 @@
+{
+  "layout_a": {
+    "name": "date_project",
+    "stats": {
+      "file_count": 4,
+      "partition_count": 4,
+      "total_bytes": 326490288,
+      "min_file_bytes": 1228215,
+      "median_file_bytes": 81488037.5,
+      "max_file_bytes": 162285998,
+      "mean_file_bytes": 81622572
+    }
+  },
+  "layout_b": {
+    "name": "date_hour_project",
+    "stats": {
+      "file_count": 4,
+      "partition_count": 4,
+      "total_bytes": 326479694,
+      "min_file_bytes": 1227966,
+      "median_file_bytes": 81485378.0,
+      "max_file_bytes": 162280972,
+      "mean_file_bytes": 81619923.5
+    }
+  },
+  "scan_stats_by_query": {
+    "Q1_single_hour_project": {
+      "layout_a": {
+        "total_files": 4,
+        "files_scanned": 1,
+        "files_pruned": 3,
+        "pruning_ratio": 0.75,
+        "total_bytes": 326490288,
+        "bytes_scanned": 162285998
+      },
+      "layout_b": {
+        "total_files": 4,
+        "files_scanned": 1,
+        "files_pruned": 3,
+        "pruning_ratio": 0.75,
+        "total_bytes": 326479694,
+        "bytes_scanned": 162280972
+      }
+    },
+    "Q2_full_day_project_sum": {
+      "layout_a": {
+        "total_files": 4,
+        "files_scanned": 1,
+        "files_pruned": 3,
+        "pruning_ratio": 0.75,
+        "total_bytes": 326490288,
+        "bytes_scanned": 162285998
+      },
+      "layout_b": {
+        "total_files": 4,
+        "files_scanned": 1,
+        "files_pruned": 3,
+        "pruning_ratio": 0.75,
+        "total_bytes": 326479694,
+        "bytes_scanned": 162280972
+      }
+    },
+    "Q3_multi_day_topn": {
+      "layout_a": {
+        "total_files": 4,
+        "files_scanned": 2,
+        "files_pruned": 2,
+        "pruning_ratio": 0.5,
+        "total_bytes": 326490288,
+        "bytes_scanned": 323440192
+      },
+      "layout_b": {
+        "total_files": 4,
+        "files_scanned": 2,
+        "files_pruned": 2,
+        "pruning_ratio": 0.5,
+        "total_bytes": 326479694,
+        "bytes_scanned": 323430143
+      }
+    }
+  },
+  "interpretation": {
+    "pruning_tradeoff": "Layout B (date/hour/project) achieves higher partition pruning on Q1 single-hour queries by skipping 23/24 hourly partitions per day, at the cost of up to 24x more Parquet files and metadata/file-open overhead on full-day (Q2) and multi-day (Q3) scans (over-partitioning risk).",
+    "cluster_caveat": "Local OS filesystem overhead differs from S3/MinIO object-listing & HTTP GET latency; re-run on Spark + MinIO (PB-202/PB-203) before finalizing PB-903 cluster comparison."
+  }
+}

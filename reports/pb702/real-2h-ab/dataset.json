@@ -1,0 +1,11 @@
+{
+  "snapshot_id": "wao-wikimedia-2h-sample-v1",
+  "layouts_manifest_path": "data\\pb207-real-2h-layouts\\layouts_manifest.json",
+  "layouts_manifest_sha256": "30db84e8f2fead603e52f1aaa6aab5d993e9320f6525ff279d84c14e8ff2449a",
+  "equivalence_verification": {
+    "status": "PASS",
+    "source_logical_sha256": "88fa8b98757379e9d26307436a3385fe91309b01b42a55538a634099bca9b702",
+    "row_count": 3912129,
+    "total_views": 16023077
+  }
+}

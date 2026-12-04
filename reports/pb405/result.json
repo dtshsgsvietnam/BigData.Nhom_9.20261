@@ -1,0 +1,899 @@
+{
+  "report_version": "burst-classification-v1",
+  "generated_at_utc": "2026-12-02T11:29:24.000198+00:00",
+  "status": "PASS",
+  "snapshot_id": "wao-synth-192h-validation-v1",
+  "run_id": "agg-synth-001",
+  "analysis_window": {
+    "start_utc": "2026-10-01T00:00:00Z",
+    "end_utc_exclusive": "2026-10-02T00:00:00Z",
+    "hours": 24
+  },
+  "config": {
+    "metric_version": "attention-zscore-v1",
+    "schema_version": "pageviews-attention-v1",
+    "history_hours": 168,
+    "min_history_hours": 168,
+    "epsilon": 1.0,
+    "min_views": 50,
+    "z_threshold": 3.0,
+    "max_gap_hours": 1,
+    "sustained_min_hours": 4,
+    "tie_break_rule": "z_score DESC, views DESC, page_title ASC"
+  },
+  "summary": {
+    "total_burst_pages": 4,
+    "label_counts": {
+      "short_lived": 2,
+      "sustained": 1,
+      "recurring": 1
+    }
+  },
+  "cases": [
+    {
+      "project": "en",
+      "page_title": "Major_Sustained_Topic",
+      "label": "sustained",
+      "rule_explanation": "Single continuous burst episode spanning 6h (>= sustained_min_hours=4h).",
+      "episode_count": 1,
+      "total_burst_hours": 6,
+      "max_episode_span_hours": 6,
+      "peak_event_time": "2026-10-01T08:00:00Z",
+      "peak_views": 680,
+      "peak_baseline_mean": 27.005952,
+      "peak_z_score": 459.692933,
+      "left_censored": false,
+      "right_censored": false,
+      "episodes": [
+        {
+          "episode_index": 1,
+          "start_utc": "2026-10-01T08:00:00Z",
+          "end_utc_inclusive": "2026-10-01T13:00:00Z",
+          "burst_hour_count": 6,
+          "span_hours": 6,
+          "peak_event_time": "2026-10-01T08:00:00Z",
+          "peak_views": 680,
+          "peak_z_score": 459.692933,
+          "peak_baseline_mean": 27.005952,
+          "left_censored": false,
+          "right_censored": false
+        }
+      ],
+      "provenance": {
+        "snapshot_id": "wao-synth-192h-validation-v1",
+        "run_id": "agg-synth-001",
+        "metric_version": "attention-zscore-v1"
+      },
+      "time_series": [
+        {
+          "event_time": "2026-10-01T00:00:00Z",
+          "views": 28,
+          "baseline_mean": 26.982143,
+          "baseline_std": 1.411995,
+          "z_score": 0.720865,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T01:00:00Z",
+          "views": 29,
+          "baseline_mean": 27,
+          "baseline_std": 1.40577,
+          "z_score": 1.422707,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T02:00:00Z",
+          "views": 25,
+          "baseline_mean": 27.017857,
+          "baseline_std": 1.411995,
+          "z_score": -1.429083,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T03:00:00Z",
+          "views": 26,
+          "baseline_mean": 27.005952,
+          "baseline_std": 1.420501,
+          "z_score": -0.708168,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T04:00:00Z",
+          "views": 27,
+          "baseline_mean": 26.994048,
+          "baseline_std": 1.420501,
+          "z_score": 0.00419,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T05:00:00Z",
+          "views": 28,
+          "baseline_mean": 26.982143,
+          "baseline_std": 1.411995,
+          "z_score": 0.720865,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T06:00:00Z",
+          "views": 29,
+          "baseline_mean": 27,
+          "baseline_std": 1.40577,
+          "z_score": 1.422707,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T07:00:00Z",
+          "views": 25,
+          "baseline_mean": 27.017857,
+          "baseline_std": 1.411995,
+          "z_score": -1.429083,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T08:00:00Z",
+          "views": 680,
+          "baseline_mean": 27.005952,
+          "baseline_std": 1.420501,
+          "z_score": 459.692933,
+          "is_burst": true
+        },
+        {
+          "event_time": "2026-10-01T09:00:00Z",
+          "views": 700,
+          "baseline_mean": 30.886905,
+          "baseline_std": 50.249902,
+          "z_score": 13.315709,
+          "is_burst": true
+        },
+        {
+          "event_time": "2026-10-01T10:00:00Z",
+          "views": 720,
+          "baseline_mean": 34.880952,
+          "baseline_std": 71.930755,
+          "z_score": 9.524703,
+          "is_burst": true
+        },
+        {
+          "event_time": "2026-10-01T11:00:00Z",
+          "views": 740,
+          "baseline_mean": 39.017857,
+          "baseline_std": 89.16454,
+          "z_score": 7.861669,
+          "is_burst": true
+        },
+        {
+          "event_time": "2026-10-01T12:00:00Z",
+          "views": 760,
+          "baseline_mean": 43.267857,
+          "baseline_std": 104.192614,
+          "z_score": 6.878915,
+          "is_burst": true
+        },
+        {
+          "event_time": "2026-10-01T13:00:00Z",
+          "views": 780,
+          "baseline_mean": 47.630952,
+          "baseline_std": 117.86966,
+          "z_score": 6.213381,
+          "is_burst": true
+        },
+        {
+          "event_time": "2026-10-01T14:00:00Z",
+          "views": 27,
+          "baseline_mean": 52.107143,
+          "baseline_std": 130.627608,
+          "z_score": -0.192204,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T15:00:00Z",
+          "views": 28,
+          "baseline_mean": 52.095238,
+          "baseline_std": 130.629804,
+          "z_score": -0.184454,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T16:00:00Z",
+          "views": 29,
+          "baseline_mean": 52.113095,
+          "baseline_std": 130.626304,
+          "z_score": -0.176941,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T17:00:00Z",
+          "views": 25,
+          "baseline_mean": 52.130952,
+          "baseline_std": 130.622938,
+          "z_score": -0.207704,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T18:00:00Z",
+          "views": 26,
+          "baseline_mean": 52.119048,
+          "baseline_std": 130.625319,
+          "z_score": -0.199954,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T19:00:00Z",
+          "views": 27,
+          "baseline_mean": 52.107143,
+          "baseline_std": 130.627608,
+          "z_score": -0.192204,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T21:00:00Z",
+          "views": 29,
+          "baseline_mean": 51.946429,
+          "baseline_std": 130.674817,
+          "z_score": -0.175599,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T23:00:00Z",
+          "views": 26,
+          "baseline_mean": null,
+          "baseline_std": null,
+          "z_score": null,
+          "is_burst": false
+        }
+      ]
+    },
+    {
+      "project": "en",
+      "page_title": "Breaking_Short_Event",
+      "label": "short_lived",
+      "rule_explanation": "Single burst episode spanning 2h (< sustained_min_hours=4h).",
+      "episode_count": 1,
+      "total_burst_hours": 2,
+      "max_episode_span_hours": 2,
+      "peak_event_time": "2026-10-01T04:00:00Z",
+      "peak_views": 450,
+      "peak_baseline_mean": 13,
+      "peak_z_score": 437.0,
+      "left_censored": false,
+      "right_censored": false,
+      "episodes": [
+        {
+          "episode_index": 1,
+          "start_utc": "2026-10-01T04:00:00Z",
+          "end_utc_inclusive": "2026-10-01T05:00:00Z",
+          "burst_hour_count": 2,
+          "span_hours": 2,
+          "peak_event_time": "2026-10-01T04:00:00Z",
+          "peak_views": 450,
+          "peak_z_score": 437.0,
+          "peak_baseline_mean": 13,
+          "left_censored": false,
+          "right_censored": false
+        }
+      ],
+      "provenance": {
+        "snapshot_id": "wao-synth-192h-validation-v1",
+        "run_id": "agg-synth-001",
+        "metric_version": "attention-zscore-v1"
+      },
+      "time_series": [
+        {
+          "event_time": "2026-10-01T00:00:00Z",
+          "views": 12,
+          "baseline_mean": 13,
+          "baseline_std": 0.816497,
+          "z_score": -1.0,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T01:00:00Z",
+          "views": 13,
+          "baseline_mean": 13,
+          "baseline_std": 0.816497,
+          "z_score": 0.0,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T02:00:00Z",
+          "views": 14,
+          "baseline_mean": 13,
+          "baseline_std": 0.816497,
+          "z_score": 1.0,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T03:00:00Z",
+          "views": 12,
+          "baseline_mean": 13,
+          "baseline_std": 0.816497,
+          "z_score": -1.0,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T04:00:00Z",
+          "views": 450,
+          "baseline_mean": 13,
+          "baseline_std": 0.816497,
+          "z_score": 437.0,
+          "is_burst": true
+        },
+        {
+          "event_time": "2026-10-01T05:00:00Z",
+          "views": 450,
+          "baseline_mean": 15.60119,
+          "baseline_std": 33.624704,
+          "z_score": 12.919037,
+          "is_burst": true
+        },
+        {
+          "event_time": "2026-10-01T06:00:00Z",
+          "views": 12,
+          "baseline_mean": 18.196429,
+          "baseline_std": 47.403569,
+          "z_score": -0.130716,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T07:00:00Z",
+          "views": 13,
+          "baseline_mean": 18.196429,
+          "baseline_std": 47.403569,
+          "z_score": -0.109621,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T08:00:00Z",
+          "views": 14,
+          "baseline_mean": 18.196429,
+          "baseline_std": 47.403569,
+          "z_score": -0.088526,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T09:00:00Z",
+          "views": 12,
+          "baseline_mean": 18.196429,
+          "baseline_std": 47.403569,
+          "z_score": -0.130716,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T10:00:00Z",
+          "views": 13,
+          "baseline_mean": 18.196429,
+          "baseline_std": 47.403569,
+          "z_score": -0.109621,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T11:00:00Z",
+          "views": 14,
+          "baseline_mean": 18.196429,
+          "baseline_std": 47.403569,
+          "z_score": -0.088526,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T12:00:00Z",
+          "views": 12,
+          "baseline_mean": 18.196429,
+          "baseline_std": 47.403569,
+          "z_score": -0.130716,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T13:00:00Z",
+          "views": 13,
+          "baseline_mean": 18.196429,
+          "baseline_std": 47.403569,
+          "z_score": -0.109621,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T14:00:00Z",
+          "views": 14,
+          "baseline_mean": 18.196429,
+          "baseline_std": 47.403569,
+          "z_score": -0.088526,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T15:00:00Z",
+          "views": 12,
+          "baseline_mean": 18.196429,
+          "baseline_std": 47.403569,
+          "z_score": -0.130716,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T16:00:00Z",
+          "views": 13,
+          "baseline_mean": 18.196429,
+          "baseline_std": 47.403569,
+          "z_score": -0.109621,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T17:00:00Z",
+          "views": 14,
+          "baseline_mean": 18.196429,
+          "baseline_std": 47.403569,
+          "z_score": -0.088526,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T18:00:00Z",
+          "views": 12,
+          "baseline_mean": 18.196429,
+          "baseline_std": 47.403569,
+          "z_score": -0.130716,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T19:00:00Z",
+          "views": 13,
+          "baseline_mean": 18.196429,
+          "baseline_std": 47.403569,
+          "z_score": -0.109621,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T21:00:00Z",
+          "views": 12,
+          "baseline_mean": 18.113095,
+          "baseline_std": 47.423174,
+          "z_score": -0.128905,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T23:00:00Z",
+          "views": 14,
+          "baseline_mean": null,
+          "baseline_std": null,
+          "z_score": null,
+          "is_burst": false
+        }
+      ]
+    },
+    {
+      "project": "vi",
+      "page_title": "Recurring_Match_Live",
+      "label": "recurring",
+      "rule_explanation": "Detected 2 distinct burst episodes separated by > 1h (or missing hour boundary).",
+      "episode_count": 2,
+      "total_burst_hours": 5,
+      "max_episode_span_hours": 3,
+      "peak_event_time": "2026-10-01T02:00:00Z",
+      "peak_views": 380,
+      "peak_baseline_mean": 16.5,
+      "peak_z_score": 325.124284,
+      "left_censored": false,
+      "right_censored": false,
+      "episodes": [
+        {
+          "episode_index": 1,
+          "start_utc": "2026-10-01T02:00:00Z",
+          "end_utc_inclusive": "2026-10-01T03:00:00Z",
+          "burst_hour_count": 2,
+          "span_hours": 2,
+          "peak_event_time": "2026-10-01T02:00:00Z",
+          "peak_views": 380,
+          "peak_z_score": 325.124284,
+          "peak_baseline_mean": 16.5,
+          "left_censored": false,
+          "right_censored": false
+        },
+        {
+          "episode_index": 2,
+          "start_utc": "2026-10-01T16:00:00Z",
+          "end_utc_inclusive": "2026-10-01T18:00:00Z",
+          "burst_hour_count": 3,
+          "span_hours": 3,
+          "peak_event_time": "2026-10-01T16:00:00Z",
+          "peak_views": 380,
+          "peak_z_score": 9.106817,
+          "peak_baseline_mean": 20.815476,
+          "left_censored": false,
+          "right_censored": false
+        }
+      ],
+      "provenance": {
+        "snapshot_id": "wao-synth-192h-validation-v1",
+        "run_id": "agg-synth-001",
+        "metric_version": "attention-zscore-v1"
+      },
+      "time_series": [
+        {
+          "event_time": "2026-10-01T00:00:00Z",
+          "views": 15,
+          "baseline_mean": 16.5,
+          "baseline_std": 1.118034,
+          "z_score": -1.341641,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T01:00:00Z",
+          "views": 16,
+          "baseline_mean": 16.5,
+          "baseline_std": 1.118034,
+          "z_score": -0.447214,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T02:00:00Z",
+          "views": 380,
+          "baseline_mean": 16.5,
+          "baseline_std": 1.118034,
+          "z_score": 325.124284,
+          "is_burst": true
+        },
+        {
+          "event_time": "2026-10-01T03:00:00Z",
+          "views": 380,
+          "baseline_mean": 18.660714,
+          "baseline_std": 27.98359,
+          "z_score": 12.912542,
+          "is_burst": true
+        },
+        {
+          "event_time": "2026-10-01T04:00:00Z",
+          "views": 15,
+          "baseline_mean": 20.815476,
+          "baseline_std": 39.441282,
+          "z_score": -0.147446,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T05:00:00Z",
+          "views": 16,
+          "baseline_mean": 20.815476,
+          "baseline_std": 39.441282,
+          "z_score": -0.122092,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T06:00:00Z",
+          "views": 17,
+          "baseline_mean": 20.815476,
+          "baseline_std": 39.441282,
+          "z_score": -0.096738,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T07:00:00Z",
+          "views": 18,
+          "baseline_mean": 20.815476,
+          "baseline_std": 39.441282,
+          "z_score": -0.071384,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T08:00:00Z",
+          "views": 15,
+          "baseline_mean": 20.815476,
+          "baseline_std": 39.441282,
+          "z_score": -0.147446,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T09:00:00Z",
+          "views": 16,
+          "baseline_mean": 20.815476,
+          "baseline_std": 39.441282,
+          "z_score": -0.122092,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T10:00:00Z",
+          "views": 17,
+          "baseline_mean": 20.815476,
+          "baseline_std": 39.441282,
+          "z_score": -0.096738,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T11:00:00Z",
+          "views": 18,
+          "baseline_mean": 20.815476,
+          "baseline_std": 39.441282,
+          "z_score": -0.071384,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T12:00:00Z",
+          "views": 15,
+          "baseline_mean": 20.815476,
+          "baseline_std": 39.441282,
+          "z_score": -0.147446,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T13:00:00Z",
+          "views": 16,
+          "baseline_mean": 20.815476,
+          "baseline_std": 39.441282,
+          "z_score": -0.122092,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T14:00:00Z",
+          "views": 17,
+          "baseline_mean": 20.815476,
+          "baseline_std": 39.441282,
+          "z_score": -0.096738,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T15:00:00Z",
+          "views": 18,
+          "baseline_mean": 20.815476,
+          "baseline_std": 39.441282,
+          "z_score": -0.071384,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T16:00:00Z",
+          "views": 380,
+          "baseline_mean": 20.815476,
+          "baseline_std": 39.441282,
+          "z_score": 9.106817,
+          "is_burst": true
+        },
+        {
+          "event_time": "2026-10-01T17:00:00Z",
+          "views": 380,
+          "baseline_mean": 22.988095,
+          "baseline_std": 48.152163,
+          "z_score": 7.414244,
+          "is_burst": true
+        },
+        {
+          "event_time": "2026-10-01T18:00:00Z",
+          "views": 380,
+          "baseline_mean": 25.154762,
+          "baseline_std": 55.428524,
+          "z_score": 6.401853,
+          "is_burst": true
+        },
+        {
+          "event_time": "2026-10-01T19:00:00Z",
+          "views": 18,
+          "baseline_mean": 27.315476,
+          "baseline_std": 61.779865,
+          "z_score": -0.150785,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T21:00:00Z",
+          "views": 16,
+          "baseline_mean": 27.22619,
+          "baseline_std": 61.808431,
+          "z_score": -0.181629,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T23:00:00Z",
+          "views": 18,
+          "baseline_mean": null,
+          "baseline_std": null,
+          "z_score": null,
+          "is_burst": false
+        }
+      ]
+    },
+    {
+      "project": "en",
+      "page_title": "Flat_Zero_Variance_Page",
+      "label": "short_lived",
+      "rule_explanation": "Single burst episode spanning 1h (< sustained_min_hours=4h).",
+      "episode_count": 1,
+      "total_burst_hours": 1,
+      "max_episode_span_hours": 1,
+      "peak_event_time": "2026-10-01T10:00:00Z",
+      "peak_views": 120,
+      "peak_baseline_mean": 10,
+      "peak_z_score": 110.0,
+      "left_censored": false,
+      "right_censored": false,
+      "episodes": [
+        {
+          "episode_index": 1,
+          "start_utc": "2026-10-01T10:00:00Z",
+          "end_utc_inclusive": "2026-10-01T10:00:00Z",
+          "burst_hour_count": 1,
+          "span_hours": 1,
+          "peak_event_time": "2026-10-01T10:00:00Z",
+          "peak_views": 120,
+          "peak_z_score": 110.0,
+          "peak_baseline_mean": 10,
+          "left_censored": false,
+          "right_censored": false
+        }
+      ],
+      "provenance": {
+        "snapshot_id": "wao-synth-192h-validation-v1",
+        "run_id": "agg-synth-001",
+        "metric_version": "attention-zscore-v1"
+      },
+      "time_series": [
+        {
+          "event_time": "2026-10-01T00:00:00Z",
+          "views": 10,
+          "baseline_mean": 10,
+          "baseline_std": 0.0,
+          "z_score": 0.0,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T01:00:00Z",
+          "views": 10,
+          "baseline_mean": 10,
+          "baseline_std": 0.0,
+          "z_score": 0.0,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T02:00:00Z",
+          "views": 10,
+          "baseline_mean": 10,
+          "baseline_std": 0.0,
+          "z_score": 0.0,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T03:00:00Z",
+          "views": 10,
+          "baseline_mean": 10,
+          "baseline_std": 0.0,
+          "z_score": 0.0,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T04:00:00Z",
+          "views": 10,
+          "baseline_mean": 10,
+          "baseline_std": 0.0,
+          "z_score": 0.0,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T05:00:00Z",
+          "views": 10,
+          "baseline_mean": 10,
+          "baseline_std": 0.0,
+          "z_score": 0.0,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T06:00:00Z",
+          "views": 10,
+          "baseline_mean": 10,
+          "baseline_std": 0.0,
+          "z_score": 0.0,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T07:00:00Z",
+          "views": 10,
+          "baseline_mean": 10,
+          "baseline_std": 0.0,
+          "z_score": 0.0,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T08:00:00Z",
+          "views": 10,
+          "baseline_mean": 10,
+          "baseline_std": 0.0,
+          "z_score": 0.0,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T09:00:00Z",
+          "views": 10,
+          "baseline_mean": 10,
+          "baseline_std": 0.0,
+          "z_score": 0.0,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T10:00:00Z",
+          "views": 120,
+          "baseline_mean": 10,
+          "baseline_std": 0.0,
+          "z_score": 110.0,
+          "is_burst": true
+        },
+        {
+          "event_time": "2026-10-01T11:00:00Z",
+          "views": 10,
+          "baseline_mean": 10.654762,
+          "baseline_std": 8.461389,
+          "z_score": -0.077382,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T12:00:00Z",
+          "views": 10,
+          "baseline_mean": 10.654762,
+          "baseline_std": 8.461389,
+          "z_score": -0.077382,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T13:00:00Z",
+          "views": 10,
+          "baseline_mean": 10.654762,
+          "baseline_std": 8.461389,
+          "z_score": -0.077382,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T14:00:00Z",
+          "views": 10,
+          "baseline_mean": 10.654762,
+          "baseline_std": 8.461389,
+          "z_score": -0.077382,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T15:00:00Z",
+          "views": 10,
+          "baseline_mean": 10.654762,
+          "baseline_std": 8.461389,
+          "z_score": -0.077382,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T16:00:00Z",
+          "views": 10,
+          "baseline_mean": 10.654762,
+          "baseline_std": 8.461389,
+          "z_score": -0.077382,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T17:00:00Z",
+          "views": 10,
+          "baseline_mean": 10.654762,
+          "baseline_std": 8.461389,
+          "z_score": -0.077382,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T18:00:00Z",
+          "views": 10,
+          "baseline_mean": 10.654762,
+          "baseline_std": 8.461389,
+          "z_score": -0.077382,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T19:00:00Z",
+          "views": 10,
+          "baseline_mean": 10.654762,
+          "baseline_std": 8.461389,
+          "z_score": -0.077382,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T21:00:00Z",
+          "views": 10,
+          "baseline_mean": 10.595238,
+          "baseline_std": 8.500867,
+          "z_score": -0.070021,
+          "is_burst": false
+        },
+        {
+          "event_time": "2026-10-01T23:00:00Z",
+          "views": 10,
+          "baseline_mean": null,
+          "baseline_std": null,
+          "z_score": null,
+          "is_burst": false
+        }
+      ]
+    }
+  ]
+}

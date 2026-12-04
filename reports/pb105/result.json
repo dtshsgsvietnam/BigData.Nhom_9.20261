@@ -1,0 +1,45 @@
+{
+  "status": "PASS",
+  "scope": "local reference access model; S3/MinIO IAM not deployed or tested",
+  "layout_version": "1",
+  "contract_status": "pending-data-stream-platform-signoff",
+  "snapshot_id": "pb005-fixture-v1",
+  "run_id": "pb105-local-004",
+  "config_sha256": "0d0b05a06e3bc1e20191e24d39430e879122b8e08e0d31af2c1bc5a504b54c2c",
+  "paths": {
+    "raw": "s3://wao/raw/snapshots/pb005-fixture-v1/",
+    "curated_history": "s3://wao/curated/history/pb005-fixture-v1/pb105-local-004/",
+    "curated_replay": "s3://wao/curated/replay/pb005-fixture-v1/pb105-local-004/",
+    "aggregate_history": "s3://wao/outputs/history/pb005-fixture-v1/pb105-local-004/",
+    "aggregate_replay": "s3://wao/outputs/replay/pb005-fixture-v1/pb105-local-004/",
+    "checkpoint_history": "s3://wao/checkpoints/history/pb005-fixture-v1/pb105-local-004/",
+    "checkpoint_replay": "s3://wao/checkpoints/replay/pb005-fixture-v1/pb105-local-004/",
+    "evidence": "s3://wao/evidence/pb006/pb005-fixture-v1/pb105-local-004/"
+  },
+  "denied_operations": [
+    "history cannot write replay",
+    "history loader cannot mutate output",
+    "replay cannot write history",
+    "replay loader cannot mutate output",
+    "published raw overwrite",
+    "published raw append",
+    "raw delete",
+    "replay producer raw write"
+  ],
+  "raw_sha256_verified": true,
+  "policies_generated": 7,
+  "architecture_config_sha256": "b8a46a3a923dc93b0131044619c32e016db10d353f13ca0014cebe155b164a76",
+  "source_sha256": {
+    "storage/layout.py": "2a749cf9bba477327a7bc316f65efbea38484d8a179357f86e858ec0c26f1e96",
+    "scripts/verify_storage.py": "223fb902ecfbbd428a7697e19dc495238ccaaebb11e78e46f26e05d6d5367878"
+  },
+  "policy_sha256": {
+    "benchmark-recorder.json": "df5a6e1f2dad319a876e579018838d3c21971fa7ec3390cd25769c1e115d991b",
+    "history-loader.json": "c87ad886fa33faefaac04a1dde76b4e845d62ef45be2dbabaea02d5d99181d36",
+    "history-processor.json": "401ab8c3d74ef37dc266e50ed19d18aef9e758fa3c64f407f85aee3ce24d45bb",
+    "raw-publisher.json": "0f42cad3f7fe1b16e3c637ee86582c6cdb9516ecb2c5176e6c0ca6513a07894e",
+    "replay-loader.json": "cd70108f0a7aed7de1d0c08d60dd00f3319ac78be109d08074b59d189ff48700",
+    "replay-processor.json": "0996dd59514bf6d2883300356c8e6d18a1c28cde5081346df9e0b39601b502b7",
+    "replay-producer.json": "f0452e3eda8c13976faf06df77b19352398dbc9e915efd94c08b06741505ff8f"
+  }
+}

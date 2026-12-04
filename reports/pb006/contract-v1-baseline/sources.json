@@ -1,0 +1,10 @@
+{
+  "scripts/benchmark.py": "a9b32efa460ffc713ba461b342be147bc43c0995f112c460fc49d56ec834e506",
+  "experiments/protocol.py": "05b0f4f265ee68df9698ff09a9fbf59af8a4b1c5ed18c1a53be6e38579789f9c",
+  "scripts/verify_pb005.py": "c9f1bbbe33c0d69187c49997d228a70ecb4f28ab198c53ff27c35853323abef0",
+  "storage/layout.py": "2a749cf9bba477327a7bc316f65efbea38484d8a179357f86e858ec0c26f1e96",
+  "config/architecture.json": "116152127459924e555a7f5319668278e4ecf24d57f7312cd289286d2a6b3e31",
+  "processing/contracts.py": "fa753d02cfe3d75c6105c8056f782cea39ce0c45283c10192583286e14bcf3a1",
+  "config/data-contract.json": "bc59de5e4f2b79a8566a07f2c295adb2a7ad5887be2d901aaa1015ff76fb892e",
+  "config/data-scope.json": "572e2c3fb5e597499a7d54599a1fa531c99d7da7b21087ae65fbb4999cdfdb61"
+}

@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "snapshot_id": "wao-synth-192h-validation-v1",
+  "config": {
+    "metric_version": "attention-zscore-v1",
+    "schema_version": "pageviews-attention-v1",
+    "history_hours": 168,
+    "min_history_hours": 168,
+    "epsilon": 1.0,
+    "min_views": 50,
+    "z_threshold": 3.0,
+    "max_gap_hours": 1,
+    "sustained_min_hours": 4,
+    "tie_break_rule": "z_score DESC, views DESC, page_title ASC"
+  },
+  "counts": {
+    "total_evaluated_rows": 176,
+    "ready_rows": 168,
+    "cold_start_rows": 8,
+    "zero_variance_rows": 11,
+    "burst_rows": 14
+  }
+}

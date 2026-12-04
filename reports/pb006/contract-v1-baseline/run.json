@@ -1,0 +1,40 @@
+{
+  "format_version": "1",
+  "status": "COMPLETE",
+  "scope": "local-protocol-smoke",
+  "workload_id": "local-sql-raw-vs-aggregate-v1",
+  "run_id": "pb006-contract-v1-002",
+  "baseline_run_id": "pb006-contract-v1-002",
+  "snapshot_id": "pageviews-contract-fixture-v1",
+  "schema_version": "pageviews-event-v1",
+  "contract_status": "proposed-pending-stream-platform-review",
+  "fault_injection": false,
+  "started_at_utc": "2026-11-30T08:15:54.282250+00:00",
+  "command": [
+    "C:\\msys64\\mingw64\\bin\\python.exe",
+    "-X",
+    "utf8",
+    "scripts/benchmark.py",
+    "--workspace",
+    "data/pb006-contract-v1-002"
+  ],
+  "git": {
+    "commit": "9b404c9cfe7ba2ea8b0645be7900b024e5909198",
+    "working_tree_dirty": true
+  },
+  "config_sha256": "266e768dfd7b90772fc4fa5c11eba5653218997f81d4a3ac1aeb3a44dadae43d",
+  "queries": {
+    "raw": "SELECT event_time, project, SUM(views) FROM pageviews WHERE snapshot_id=? AND run_id=? GROUP BY event_time, project ORDER BY event_time, project",
+    "aggregate": "SELECT event_time, project, views FROM hourly WHERE snapshot_id=? AND run_id=? ORDER BY event_time, project"
+  },
+  "finished_at_utc": "2026-11-30T08:15:54.811058+00:00",
+  "artifacts": {
+    "protocol.json": "f64774abe6817f32bd971999b2d5909e98e89402df811fd9365036620f695be0",
+    "dataset.json": "cc82ada1308011d3df9fbb793211f3265865e29b647eb0d19b7027872f8fc7ea",
+    "machine.json": "c8e94a3725318ccd136c348fbcaa2c733700b6ff02e29ad33eb7ab1c70caceb8",
+    "measurements.csv": "2a0ed6f986d719ff2632a68feae7878a29e67a05f609cd1b129091feb7e76486",
+    "correctness.json": "7bcc7fc8823bfdb0a406d6b5a2050d8b7bf2712f31fefc8d650486a517997aa6",
+    "summary.json": "3344de4549cd2014c51b53b82169127f701da0cfc5f31c189d341ecff51b075d",
+    "sources.json": "4e83fdaa5aed766eb5d7b8ad2435da83ae86de46cec7426d5dd7307b3ef0bbc9"
+  }
+}

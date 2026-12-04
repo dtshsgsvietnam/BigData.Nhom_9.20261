@@ -1,0 +1,378 @@
+{
+  "status": "PASS",
+  "queries": {
+    "Q1_single_hour_project": {
+      "match": true,
+      "layout_a": [
+        {
+          "event_time": "2026-09-27T23:00:00Z",
+          "project": "en",
+          "rows": 6,
+          "views": 1195
+        }
+      ],
+      "layout_b": [
+        {
+          "event_time": "2026-09-27T23:00:00Z",
+          "project": "en",
+          "rows": 6,
+          "views": 1195
+        }
+      ]
+    },
+    "Q2_full_day_project_sum": {
+      "match": true,
+      "layout_a": [
+        {
+          "event_time": "2026-09-27T00:00:00Z",
+          "project": "en",
+          "views": 1082
+        },
+        {
+          "event_time": "2026-09-27T01:00:00Z",
+          "project": "en",
+          "views": 1107
+        },
+        {
+          "event_time": "2026-09-27T02:00:00Z",
+          "project": "en",
+          "views": 1132
+        },
+        {
+          "event_time": "2026-09-27T03:00:00Z",
+          "project": "en",
+          "views": 1149
+        },
+        {
+          "event_time": "2026-09-27T04:00:00Z",
+          "project": "en",
+          "views": 1170
+        },
+        {
+          "event_time": "2026-09-27T05:00:00Z",
+          "project": "en",
+          "views": 1195
+        },
+        {
+          "event_time": "2026-09-27T06:00:00Z",
+          "project": "en",
+          "views": 1085
+        },
+        {
+          "event_time": "2026-09-27T07:00:00Z",
+          "project": "en",
+          "views": 1110
+        },
+        {
+          "event_time": "2026-09-27T08:00:00Z",
+          "project": "en",
+          "views": 1126
+        },
+        {
+          "event_time": "2026-09-27T09:00:00Z",
+          "project": "en",
+          "views": 1148
+        },
+        {
+          "event_time": "2026-09-27T10:00:00Z",
+          "project": "en",
+          "views": 1173
+        },
+        {
+          "event_time": "2026-09-27T11:00:00Z",
+          "project": "en",
+          "views": 1198
+        },
+        {
+          "event_time": "2026-09-27T12:00:00Z",
+          "project": "en",
+          "views": 1084
+        },
+        {
+          "event_time": "2026-09-27T13:00:00Z",
+          "project": "en",
+          "views": 1104
+        },
+        {
+          "event_time": "2026-09-27T14:00:00Z",
+          "project": "en",
+          "views": 1129
+        },
+        {
+          "event_time": "2026-09-27T15:00:00Z",
+          "project": "en",
+          "views": 1151
+        },
+        {
+          "event_time": "2026-09-27T16:00:00Z",
+          "project": "en",
+          "views": 1172
+        },
+        {
+          "event_time": "2026-09-27T17:00:00Z",
+          "project": "en",
+          "views": 1197
+        },
+        {
+          "event_time": "2026-09-27T18:00:00Z",
+          "project": "en",
+          "views": 1082
+        },
+        {
+          "event_time": "2026-09-27T19:00:00Z",
+          "project": "en",
+          "views": 1107
+        },
+        {
+          "event_time": "2026-09-27T20:00:00Z",
+          "project": "en",
+          "views": 1128
+        },
+        {
+          "event_time": "2026-09-27T21:00:00Z",
+          "project": "en",
+          "views": 1150
+        },
+        {
+          "event_time": "2026-09-27T22:00:00Z",
+          "project": "en",
+          "views": 1175
+        },
+        {
+          "event_time": "2026-09-27T23:00:00Z",
+          "project": "en",
+          "views": 1195
+        }
+      ],
+      "layout_b": [
+        {
+          "event_time": "2026-09-27T00:00:00Z",
+          "project": "en",
+          "views": 1082
+        },
+        {
+          "event_time": "2026-09-27T01:00:00Z",
+          "project": "en",
+          "views": 1107
+        },
+        {
+          "event_time": "2026-09-27T02:00:00Z",
+          "project": "en",
+          "views": 1132
+        },
+        {
+          "event_time": "2026-09-27T03:00:00Z",
+          "project": "en",
+          "views": 1149
+        },
+        {
+          "event_time": "2026-09-27T04:00:00Z",
+          "project": "en",
+          "views": 1170
+        },
+        {
+          "event_time": "2026-09-27T05:00:00Z",
+          "project": "en",
+          "views": 1195
+        },
+        {
+          "event_time": "2026-09-27T06:00:00Z",
+          "project": "en",
+          "views": 1085
+        },
+        {
+          "event_time": "2026-09-27T07:00:00Z",
+          "project": "en",
+          "views": 1110
+        },
+        {
+          "event_time": "2026-09-27T08:00:00Z",
+          "project": "en",
+          "views": 1126
+        },
+        {
+          "event_time": "2026-09-27T09:00:00Z",
+          "project": "en",
+          "views": 1148
+        },
+        {
+          "event_time": "2026-09-27T10:00:00Z",
+          "project": "en",
+          "views": 1173
+        },
+        {
+          "event_time": "2026-09-27T11:00:00Z",
+          "project": "en",
+          "views": 1198
+        },
+        {
+          "event_time": "2026-09-27T12:00:00Z",
+          "project": "en",
+          "views": 1084
+        },
+        {
+          "event_time": "2026-09-27T13:00:00Z",
+          "project": "en",
+          "views": 1104
+        },
+        {
+          "event_time": "2026-09-27T14:00:00Z",
+          "project": "en",
+          "views": 1129
+        },
+        {
+          "event_time": "2026-09-27T15:00:00Z",
+          "project": "en",
+          "views": 1151
+        },
+        {
+          "event_time": "2026-09-27T16:00:00Z",
+          "project": "en",
+          "views": 1172
+        },
+        {
+          "event_time": "2026-09-27T17:00:00Z",
+          "project": "en",
+          "views": 1197
+        },
+        {
+          "event_time": "2026-09-27T18:00:00Z",
+          "project": "en",
+          "views": 1082
+        },
+        {
+          "event_time": "2026-09-27T19:00:00Z",
+          "project": "en",
+          "views": 1107
+        },
+        {
+          "event_time": "2026-09-27T20:00:00Z",
+          "project": "en",
+          "views": 1128
+        },
+        {
+          "event_time": "2026-09-27T21:00:00Z",
+          "project": "en",
+          "views": 1150
+        },
+        {
+          "event_time": "2026-09-27T22:00:00Z",
+          "project": "en",
+          "views": 1175
+        },
+        {
+          "event_time": "2026-09-27T23:00:00Z",
+          "project": "en",
+          "views": 1195
+        }
+      ]
+    },
+    "Q3_multi_day_topn": {
+      "match": true,
+      "layout_a": [
+        {
+          "rank": 1,
+          "page_title": "Steady_Main_Page",
+          "views": 206128
+        },
+        {
+          "rank": 2,
+          "page_title": "Major_Sustained_Topic",
+          "views": 9347
+        },
+        {
+          "rank": 3,
+          "page_title": "Breaking_Short_Event",
+          "views": 3342
+        },
+        {
+          "rank": 4,
+          "page_title": "Flat_Zero_Variance_Page",
+          "views": 2010
+        },
+        {
+          "rank": 5,
+          "page_title": "LongTail_Article_00",
+          "views": 36
+        },
+        {
+          "rank": 6,
+          "page_title": "LongTail_Article_01",
+          "views": 36
+        },
+        {
+          "rank": 7,
+          "page_title": "LongTail_Article_02",
+          "views": 36
+        },
+        {
+          "rank": 8,
+          "page_title": "LongTail_Article_03",
+          "views": 36
+        },
+        {
+          "rank": 9,
+          "page_title": "LongTail_Article_04",
+          "views": 36
+        },
+        {
+          "rank": 10,
+          "page_title": "LongTail_Article_05",
+          "views": 36
+        }
+      ],
+      "layout_b": [
+        {
+          "rank": 1,
+          "page_title": "Steady_Main_Page",
+          "views": 206128
+        },
+        {
+          "rank": 2,
+          "page_title": "Major_Sustained_Topic",
+          "views": 9347
+        },
+        {
+          "rank": 3,
+          "page_title": "Breaking_Short_Event",
+          "views": 3342
+        },
+        {
+          "rank": 4,
+          "page_title": "Flat_Zero_Variance_Page",
+          "views": 2010
+        },
+        {
+          "rank": 5,
+          "page_title": "LongTail_Article_00",
+          "views": 36
+        },
+        {
+          "rank": 6,
+          "page_title": "LongTail_Article_01",
+          "views": 36
+        },
+        {
+          "rank": 7,
+          "page_title": "LongTail_Article_02",
+          "views": 36
+        },
+        {
+          "rank": 8,
+          "page_title": "LongTail_Article_03",
+          "views": 36
+        },
+        {
+          "rank": 9,
+          "page_title": "LongTail_Article_04",
+          "views": 36
+        },
+        {
+          "rank": 10,
+          "page_title": "LongTail_Article_05",
+          "views": 36
+        }
+      ]
+    }
+  }
+}

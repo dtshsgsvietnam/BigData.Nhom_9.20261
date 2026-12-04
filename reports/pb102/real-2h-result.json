@@ -1,0 +1,124 @@
+{
+  "first_download": {
+    "schema_version": "downloader-report-v1",
+    "started_at_utc": "2026-12-02T12:01:27.804752+00:00",
+    "finished_at_utc": "2026-12-02T12:03:50.284472+00:00",
+    "duration_seconds": 142.479684,
+    "base_url": "https://dumps.wikimedia.org/other/pageviews",
+    "out_dir": "data\\pb102-live-2h",
+    "utc_window": {
+      "start_utc": "2026-09-30T23:00:00Z",
+      "end_utc_exclusive": "2026-10-01T01:00:00Z",
+      "expected_hours": 2
+    },
+    "max_retries": 2,
+    "counts": {
+      "expected": 2,
+      "downloaded": 2,
+      "already_present": 0,
+      "available_total": 2,
+      "missing": 0,
+      "failed": 0
+    },
+    "bytes_transferred": 73072629,
+    "total_local_bytes": 73072629,
+    "missing_hours": [],
+    "failed_hours": [],
+    "status": "COMPLETE",
+    "files": [
+      {
+        "name": "pageviews-20261001-000000.gz",
+        "event_time": "2026-09-30T23:00:00Z",
+        "event_end_time": "2026-10-01T00:00:00Z",
+        "source_url": "https://dumps.wikimedia.org/other/pageviews/2026/2026-10/pageviews-20261001-000000.gz",
+        "status": "downloaded",
+        "local_path": "data\\pb102-live-2h\\pageviews-20261001-000000.gz",
+        "attempts": 1,
+        "resumed": false,
+        "bytes_transferred": 36784758,
+        "duration_seconds": 10.518431,
+        "sha256": "9b1b44b97dc8891e0ad8dde5ff0eb37f470d7a155abfe22eaf3048d564ae063e",
+        "size_bytes": 36784758,
+        "decompressed_bytes": 130330970,
+        "gzip_crc_verified": true
+      },
+      {
+        "name": "pageviews-20261001-010000.gz",
+        "event_time": "2026-10-01T00:00:00Z",
+        "event_end_time": "2026-10-01T01:00:00Z",
+        "source_url": "https://dumps.wikimedia.org/other/pageviews/2026/2026-10/pageviews-20261001-010000.gz",
+        "status": "downloaded",
+        "local_path": "data\\pb102-live-2h\\pageviews-20261001-010000.gz",
+        "attempts": 1,
+        "resumed": false,
+        "bytes_transferred": 36287871,
+        "duration_seconds": 131.96053,
+        "sha256": "25290f53228a6b8dcc8fb6a1814b1537b72e40b8c5760822a3a1433a3f16ac10",
+        "size_bytes": 36287871,
+        "decompressed_bytes": 128028850,
+        "gzip_crc_verified": true
+      }
+    ]
+  },
+  "idempotent_rerun": {
+    "schema_version": "downloader-report-v1",
+    "started_at_utc": "2026-12-02T12:05:38.544386+00:00",
+    "finished_at_utc": "2026-12-02T12:05:39.640108+00:00",
+    "duration_seconds": 1.095673,
+    "base_url": "https://dumps.wikimedia.org/other/pageviews",
+    "out_dir": "data\\pb102-live-2h",
+    "utc_window": {
+      "start_utc": "2026-09-30T23:00:00Z",
+      "end_utc_exclusive": "2026-10-01T01:00:00Z",
+      "expected_hours": 2
+    },
+    "max_retries": 2,
+    "counts": {
+      "expected": 2,
+      "downloaded": 0,
+      "already_present": 2,
+      "available_total": 2,
+      "missing": 0,
+      "failed": 0
+    },
+    "bytes_transferred": 0,
+    "total_local_bytes": 73072629,
+    "missing_hours": [],
+    "failed_hours": [],
+    "status": "COMPLETE",
+    "files": [
+      {
+        "name": "pageviews-20261001-000000.gz",
+        "event_time": "2026-09-30T23:00:00Z",
+        "event_end_time": "2026-10-01T00:00:00Z",
+        "source_url": "https://dumps.wikimedia.org/other/pageviews/2026/2026-10/pageviews-20261001-000000.gz",
+        "status": "already_present",
+        "local_path": "data\\pb102-live-2h\\pageviews-20261001-000000.gz",
+        "attempts": 0,
+        "resumed": false,
+        "bytes_transferred": 0,
+        "duration_seconds": 0.576299,
+        "sha256": "9b1b44b97dc8891e0ad8dde5ff0eb37f470d7a155abfe22eaf3048d564ae063e",
+        "size_bytes": 36784758,
+        "decompressed_bytes": 130330970,
+        "gzip_crc_verified": true
+      },
+      {
+        "name": "pageviews-20261001-010000.gz",
+        "event_time": "2026-10-01T00:00:00Z",
+        "event_end_time": "2026-10-01T01:00:00Z",
+        "source_url": "https://dumps.wikimedia.org/other/pageviews/2026/2026-10/pageviews-20261001-010000.gz",
+        "status": "already_present",
+        "local_path": "data\\pb102-live-2h\\pageviews-20261001-010000.gz",
+        "attempts": 0,
+        "resumed": false,
+        "bytes_transferred": 0,
+        "duration_seconds": 0.51746,
+        "sha256": "25290f53228a6b8dcc8fb6a1814b1537b72e40b8c5760822a3a1433a3f16ac10",
+        "size_bytes": 36287871,
+        "decompressed_bytes": 128028850,
+        "gzip_crc_verified": true
+      }
+    ]
+  }
+}

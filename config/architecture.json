@@ -1,0 +1,21 @@
+{
+  "architecture_version": "2",
+  "contract_version": "pageviews-event-v1",
+  "contract_status": "proposed-pending-stream-platform-review",
+  "contract_file": "config/data-contract.json",
+  "fixture_dir": "tests/fixtures/pageviews-v1",
+  "snapshot_id": "pageviews-contract-fixture-v1",
+  "raw_uri": "s3://wao/raw/snapshots/{snapshot_id}/",
+  "branches": {
+    "history": {
+      "output_uri": "s3://wao/outputs/history/{snapshot_id}/{run_id}/",
+      "checkpoint_uri": "s3://wao/checkpoints/history/{snapshot_id}/{run_id}/",
+      "table": "pageviews_history"
+    },
+    "replay": {
+      "output_uri": "s3://wao/outputs/replay/{snapshot_id}/{run_id}/",
+      "checkpoint_uri": "s3://wao/checkpoints/replay/{snapshot_id}/{run_id}/",
+      "table": "pageviews_replay"
+    }
+  }
+}

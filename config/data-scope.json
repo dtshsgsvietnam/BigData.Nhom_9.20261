@@ -1,0 +1,21 @@
+{
+  "scope_version": "1",
+  "status": "proposed-pending-three-role-review",
+  "source": "wikimedia-hourly-pageviews",
+  "history_start_utc": "2026-09-24T00:00:00Z",
+  "analysis_start_utc": "2026-10-01T00:00:00Z",
+  "analysis_end_utc_exclusive": "2026-10-08T00:00:00Z",
+  "filename_timestamp": "interval-end-exclusive",
+  "project_access": {
+    "en": {"project": "en", "access": "desktop"},
+    "en.m": {"project": "en", "access": "mobile-web"},
+    "vi": {"project": "vi", "access": "desktop"},
+    "vi.m": {"project": "vi", "access": "mobile-web"}
+  },
+  "title_policy": "preserve-dump-token-no-second-url-decode-no-casefold-no-unicode-normalization",
+  "namespace_policy": "all-titles-except-placeholder-dash",
+  "attention_history_hours": 168,
+  "missing_hour_policy": "unknown-not-zero",
+  "sample_source_url": "https://dumps.wikimedia.org/other/pageviews/2026/2026-10/pageviews-20261001-000000.gz",
+  "reviews": {"DATA": null, "STREAM": null, "PLATFORM": null}
+}

@@ -1,0 +1,45 @@
+{
+  "status": "PASS",
+  "scope": "local reference access model; S3/MinIO IAM not deployed or tested",
+  "layout_version": "1",
+  "contract_status": "proposed-pending-stream-platform-review",
+  "snapshot_id": "pageviews-contract-fixture-v1",
+  "run_id": "pb105-contract-v1-001",
+  "config_sha256": "c35d5ac51cc0f967d6abc148cc1cebdb37dc814adab6359db382bf9ebd19421f",
+  "paths": {
+    "raw": "s3://wao/raw/snapshots/pageviews-contract-fixture-v1/",
+    "curated_history": "s3://wao/curated/history/pageviews-contract-fixture-v1/pb105-contract-v1-001/",
+    "curated_replay": "s3://wao/curated/replay/pageviews-contract-fixture-v1/pb105-contract-v1-001/",
+    "aggregate_history": "s3://wao/outputs/history/pageviews-contract-fixture-v1/pb105-contract-v1-001/",
+    "aggregate_replay": "s3://wao/outputs/replay/pageviews-contract-fixture-v1/pb105-contract-v1-001/",
+    "checkpoint_history": "s3://wao/checkpoints/history/pageviews-contract-fixture-v1/pb105-contract-v1-001/",
+    "checkpoint_replay": "s3://wao/checkpoints/replay/pageviews-contract-fixture-v1/pb105-contract-v1-001/",
+    "evidence": "s3://wao/evidence/pb006/pageviews-contract-fixture-v1/pb105-contract-v1-001/"
+  },
+  "denied_operations": [
+    "history cannot write replay",
+    "history loader cannot mutate output",
+    "replay cannot write history",
+    "replay loader cannot mutate output",
+    "published raw overwrite",
+    "published raw append",
+    "raw delete",
+    "replay producer raw write"
+  ],
+  "raw_sha256_verified": true,
+  "policies_generated": 7,
+  "architecture_config_sha256": "116152127459924e555a7f5319668278e4ecf24d57f7312cd289286d2a6b3e31",
+  "source_sha256": {
+    "storage/layout.py": "2a749cf9bba477327a7bc316f65efbea38484d8a179357f86e858ec0c26f1e96",
+    "scripts/verify_storage.py": "5abdf603d4d29c84ddb1bc2a05022c54f5d74c7ead10bf9df3bc3a7e4a4e42fb"
+  },
+  "policy_sha256": {
+    "benchmark-recorder.json": "92b0d25c4ecc91791bd924370db40b79c204fb3e464e7e879a61b9608cf52a98",
+    "history-loader.json": "af60cde5a9978512bf43cf398c9669ebac70a8f3bcdd4d4d4fb3ad48b0cd6d46",
+    "history-processor.json": "6d09051d9526b3068969202536747f049394db77359ede76c6b5ecb29802723b",
+    "raw-publisher.json": "d6b63ae262d8c3de9c2a5fe0fddc935378f86a608c8fe341c6e25faa587d2841",
+    "replay-loader.json": "023a8c69d05324d45a25d5891fecee1a3a3a4ef7ced60c02384edadfd0285f9c",
+    "replay-processor.json": "6c2babe2fadc5285a36a3fa8d906e49e4b6e63f66dd9f85cbded8557473e03f6",
+    "replay-producer.json": "d917797dc9616c411a64a0f124f4f19fa5cb377cadca881fd6d33b1f41413a20"
+  }
+}

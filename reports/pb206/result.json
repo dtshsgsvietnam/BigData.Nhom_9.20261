@@ -1,0 +1,4699 @@
+{
+  "fixture_run_1": {
+    "manifest_version": "curated-manifest-v1",
+    "status": "COMPLETE",
+    "started_at_utc": "2026-12-02T11:29:00.140378+00:00",
+    "finished_at_utc": "2026-12-02T11:29:00.257581+00:00",
+    "duration_seconds": 0.117158,
+    "snapshot_id": "pageviews-contract-fixture-v1",
+    "run_id": "curated-fixture-001",
+    "branch": "history",
+    "schema_version": "pageviews-event-v1",
+    "parser_version": "shared-parser-v1",
+    "layout": "date_hour_project",
+    "partition_columns": [
+      "event_date",
+      "event_hour",
+      "project"
+    ],
+    "compression": "snappy",
+    "engine_meta": {
+      "engine": "pyarrow",
+      "runtime_scope": "local-pyarrow-offline",
+      "pyarrow_version": "26.0.1"
+    },
+    "input_manifest": {
+      "path": "D:\\Big_da_ta_prj\\BigData.Nhom_9.20261\\data\\data-e2e-run-002\\store\\wao\\raw\\snapshots\\pageviews-contract-fixture-v1\\manifest.json",
+      "sha256": "02e49fc17919d836aaaf8a200c8197ebe80c0d404fd925792cc62c646410db00",
+      "synthetic": true,
+      "file_count": 2
+    },
+    "storage": {
+      "logical_uri": "s3://wao/curated/history/pageviews-contract-fixture-v1/curated-fixture-001/",
+      "local_dir": "data\\data-e2e-run-002\\store\\wao\\curated\\history\\pageviews-contract-fixture-v1\\curated-fixture-001",
+      "data_dir": "data\\data-e2e-run-002\\store\\wao\\curated\\history\\pageviews-contract-fixture-v1\\curated-fixture-001\\data",
+      "quarantine_dir": "data\\data-e2e-run-002\\store\\wao\\curated\\history\\pageviews-contract-fixture-v1\\curated-fixture-001\\quarantine"
+    },
+    "verification": {
+      "status": "PASS",
+      "schema_verified": true,
+      "unique_event_ids": 14,
+      "accepted_records": 14,
+      "rejected_records": 9,
+      "excluded_records": 4,
+      "total_views": 73,
+      "by_raw_project": {
+        "en": 34,
+        "en.m": 11,
+        "vi": 21,
+        "vi.m": 7
+      },
+      "records_by_project_access": {
+        "en:desktop": 7,
+        "en:mobile-web": 2,
+        "vi:desktop": 3,
+        "vi:mobile-web": 2
+      },
+      "views_by_project_access": {
+        "en:desktop": 34,
+        "en:mobile-web": 11,
+        "vi:desktop": 21,
+        "vi:mobile-web": 7
+      }
+    },
+    "parquet_stats": {
+      "file_count": 4,
+      "total_bytes": 22219,
+      "files": [
+        {
+          "path": "event_date=2026-09-30/event_hour=23/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-30",
+            "event_hour": "23",
+            "project": "en"
+          },
+          "rows": 5,
+          "size_bytes": 5685,
+          "sha256": "80ed9fa3f45c5c4e25e0bd9275c04142da55ec8783518ddb8c1492d597839f61"
+        },
+        {
+          "path": "event_date=2026-09-30/event_hour=23/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-30",
+            "event_hour": "23",
+            "project": "vi"
+          },
+          "rows": 2,
+          "size_bytes": 5421,
+          "sha256": "9eac34790854170225c3554b7ff7fbdd59380ca0c93ecb37c52e4eb2543ff338"
+        },
+        {
+          "path": "event_date=2026-10-01/event_hour=00/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-10-01",
+            "event_hour": "00",
+            "project": "en"
+          },
+          "rows": 4,
+          "size_bytes": 5587,
+          "sha256": "d2c0475f61898658e968ef8d6d1bf4b9ecd43c47ef1586cff602b61870eabe19"
+        },
+        {
+          "path": "event_date=2026-10-01/event_hour=00/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-10-01",
+            "event_hour": "00",
+            "project": "vi"
+          },
+          "rows": 3,
+          "size_bytes": 5526,
+          "sha256": "d7ed1107ef19418a7025e3199d079d74fc773b0f9577bcb65fd365ab314de60b"
+        }
+      ]
+    },
+    "schema_fields": [
+      {
+        "name": "schema_version",
+        "type": "string"
+      },
+      {
+        "name": "event_id",
+        "type": "string"
+      },
+      {
+        "name": "event_time",
+        "type": "string"
+      },
+      {
+        "name": "event_end_time",
+        "type": "string"
+      },
+      {
+        "name": "event_date",
+        "type": "string"
+      },
+      {
+        "name": "event_hour",
+        "type": "string"
+      },
+      {
+        "name": "project",
+        "type": "string"
+      },
+      {
+        "name": "raw_project",
+        "type": "string"
+      },
+      {
+        "name": "access",
+        "type": "string"
+      },
+      {
+        "name": "page_title",
+        "type": "string"
+      },
+      {
+        "name": "views",
+        "type": "int64"
+      },
+      {
+        "name": "content_size",
+        "type": "int64"
+      },
+      {
+        "name": "source_filename",
+        "type": "string"
+      },
+      {
+        "name": "source_sha256",
+        "type": "string"
+      },
+      {
+        "name": "source_line_number",
+        "type": "int64"
+      },
+      {
+        "name": "snapshot_id",
+        "type": "string"
+      },
+      {
+        "name": "run_id",
+        "type": "string"
+      },
+      {
+        "name": "branch",
+        "type": "string"
+      }
+    ]
+  },
+  "fixture_rerun_2": {
+    "manifest_version": "curated-manifest-v1",
+    "status": "COMPLETE",
+    "started_at_utc": "2026-12-02T11:29:00.261949+00:00",
+    "finished_at_utc": "2026-12-02T11:29:00.375594+00:00",
+    "duration_seconds": 0.11361,
+    "snapshot_id": "pageviews-contract-fixture-v1",
+    "run_id": "curated-fixture-002",
+    "branch": "history",
+    "schema_version": "pageviews-event-v1",
+    "parser_version": "shared-parser-v1",
+    "layout": "date_hour_project",
+    "partition_columns": [
+      "event_date",
+      "event_hour",
+      "project"
+    ],
+    "compression": "snappy",
+    "engine_meta": {
+      "engine": "pyarrow",
+      "runtime_scope": "local-pyarrow-offline",
+      "pyarrow_version": "26.0.1"
+    },
+    "input_manifest": {
+      "path": "D:\\Big_da_ta_prj\\BigData.Nhom_9.20261\\data\\data-e2e-run-002\\store\\wao\\raw\\snapshots\\pageviews-contract-fixture-v1\\manifest.json",
+      "sha256": "02e49fc17919d836aaaf8a200c8197ebe80c0d404fd925792cc62c646410db00",
+      "synthetic": true,
+      "file_count": 2
+    },
+    "storage": {
+      "logical_uri": "s3://wao/curated/history/pageviews-contract-fixture-v1/curated-fixture-002/",
+      "local_dir": "data\\data-e2e-run-002\\store\\wao\\curated\\history\\pageviews-contract-fixture-v1\\curated-fixture-002",
+      "data_dir": "data\\data-e2e-run-002\\store\\wao\\curated\\history\\pageviews-contract-fixture-v1\\curated-fixture-002\\data",
+      "quarantine_dir": "data\\data-e2e-run-002\\store\\wao\\curated\\history\\pageviews-contract-fixture-v1\\curated-fixture-002\\quarantine"
+    },
+    "verification": {
+      "status": "PASS",
+      "schema_verified": true,
+      "unique_event_ids": 14,
+      "accepted_records": 14,
+      "rejected_records": 9,
+      "excluded_records": 4,
+      "total_views": 73,
+      "by_raw_project": {
+        "en": 34,
+        "en.m": 11,
+        "vi": 21,
+        "vi.m": 7
+      },
+      "records_by_project_access": {
+        "en:desktop": 7,
+        "en:mobile-web": 2,
+        "vi:desktop": 3,
+        "vi:mobile-web": 2
+      },
+      "views_by_project_access": {
+        "en:desktop": 34,
+        "en:mobile-web": 11,
+        "vi:desktop": 21,
+        "vi:mobile-web": 7
+      }
+    },
+    "parquet_stats": {
+      "file_count": 4,
+      "total_bytes": 22219,
+      "files": [
+        {
+          "path": "event_date=2026-09-30/event_hour=23/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-30",
+            "event_hour": "23",
+            "project": "en"
+          },
+          "rows": 5,
+          "size_bytes": 5685,
+          "sha256": "d50696843cc9d120763379d060c791fc5f0b212e4852cabb36947307f259f3ab"
+        },
+        {
+          "path": "event_date=2026-09-30/event_hour=23/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-30",
+            "event_hour": "23",
+            "project": "vi"
+          },
+          "rows": 2,
+          "size_bytes": 5421,
+          "sha256": "43c16fc78f9f119ef731b108d5b7cd32c4125b56edbce1d130585f991787278c"
+        },
+        {
+          "path": "event_date=2026-10-01/event_hour=00/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-10-01",
+            "event_hour": "00",
+            "project": "en"
+          },
+          "rows": 4,
+          "size_bytes": 5587,
+          "sha256": "b826dd90341168c0b36d76e02dcc5405970de5c80b98819c602975d147ea7f7c"
+        },
+        {
+          "path": "event_date=2026-10-01/event_hour=00/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-10-01",
+            "event_hour": "00",
+            "project": "vi"
+          },
+          "rows": 3,
+          "size_bytes": 5526,
+          "sha256": "8c7bef2a6fa79040d19718eb03f10f80256a6a236dd8c9dbc05de6ee5a17f007"
+        }
+      ]
+    },
+    "schema_fields": [
+      {
+        "name": "schema_version",
+        "type": "string"
+      },
+      {
+        "name": "event_id",
+        "type": "string"
+      },
+      {
+        "name": "event_time",
+        "type": "string"
+      },
+      {
+        "name": "event_end_time",
+        "type": "string"
+      },
+      {
+        "name": "event_date",
+        "type": "string"
+      },
+      {
+        "name": "event_hour",
+        "type": "string"
+      },
+      {
+        "name": "project",
+        "type": "string"
+      },
+      {
+        "name": "raw_project",
+        "type": "string"
+      },
+      {
+        "name": "access",
+        "type": "string"
+      },
+      {
+        "name": "page_title",
+        "type": "string"
+      },
+      {
+        "name": "views",
+        "type": "int64"
+      },
+      {
+        "name": "content_size",
+        "type": "int64"
+      },
+      {
+        "name": "source_filename",
+        "type": "string"
+      },
+      {
+        "name": "source_sha256",
+        "type": "string"
+      },
+      {
+        "name": "source_line_number",
+        "type": "int64"
+      },
+      {
+        "name": "snapshot_id",
+        "type": "string"
+      },
+      {
+        "name": "run_id",
+        "type": "string"
+      },
+      {
+        "name": "branch",
+        "type": "string"
+      }
+    ]
+  },
+  "synth_192h": {
+    "manifest_version": "curated-manifest-v1",
+    "status": "COMPLETE",
+    "started_at_utc": "2026-12-02T11:29:05.136709+00:00",
+    "finished_at_utc": "2026-12-02T11:29:15.992900+00:00",
+    "duration_seconds": 10.856145,
+    "snapshot_id": "wao-synth-192h-validation-v1",
+    "run_id": "curated-synth-001",
+    "branch": "history",
+    "schema_version": "pageviews-event-v1",
+    "parser_version": "shared-parser-v1",
+    "layout": "date_hour_project",
+    "partition_columns": [
+      "event_date",
+      "event_hour",
+      "project"
+    ],
+    "compression": "snappy",
+    "engine_meta": {
+      "engine": "pyarrow",
+      "runtime_scope": "local-pyarrow-offline",
+      "pyarrow_version": "26.0.1"
+    },
+    "input_manifest": {
+      "path": "D:\\Big_da_ta_prj\\BigData.Nhom_9.20261\\data\\data-e2e-run-002\\store\\wao\\raw\\snapshots\\wao-synth-192h-validation-v1\\manifest.json",
+      "sha256": "892c15418d19e5b225591b489c2a06ff2022a1b1c5bf1030f9ffda95f960c978",
+      "synthetic": true,
+      "file_count": 191
+    },
+    "storage": {
+      "logical_uri": "s3://wao/curated/history/wao-synth-192h-validation-v1/curated-synth-001/",
+      "local_dir": "data\\data-e2e-run-002\\store\\wao\\curated\\history\\wao-synth-192h-validation-v1\\curated-synth-001",
+      "data_dir": "data\\data-e2e-run-002\\store\\wao\\curated\\history\\wao-synth-192h-validation-v1\\curated-synth-001\\data",
+      "quarantine_dir": "data\\data-e2e-run-002\\store\\wao\\curated\\history\\wao-synth-192h-validation-v1\\curated-synth-001\\quarantine"
+    },
+    "verification": {
+      "status": "PASS",
+      "schema_verified": true,
+      "unique_event_ids": 1900,
+      "accepted_records": 1900,
+      "rejected_records": 1,
+      "excluded_records": 192,
+      "total_views": 307113,
+      "by_raw_project": {
+        "en": 96448,
+        "en.m": 125235,
+        "vi": 31017,
+        "vi.m": 54413
+      },
+      "records_by_project_access": {
+        "en:desktop": 760,
+        "en:mobile-web": 380,
+        "vi:desktop": 380,
+        "vi:mobile-web": 380
+      },
+      "views_by_project_access": {
+        "en:desktop": 96448,
+        "en:mobile-web": 125235,
+        "vi:desktop": 31017,
+        "vi:mobile-web": 54413
+      }
+    },
+    "parquet_stats": {
+      "file_count": 380,
+      "total_bytes": 2193797,
+      "files": [
+        {
+          "path": "event_date=2026-09-24/event_hour=00/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-24",
+            "event_hour": "00",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "1dcf01d2a895904b14f1cacad977b493720125f8c5bec62184c87782f6123482"
+        },
+        {
+          "path": "event_date=2026-09-24/event_hour=00/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-24",
+            "event_hour": "00",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "b9e999f4c1bede8ca52494bc1991c1f212d88cc4478a9d6998dbc872e2a7e22d"
+        },
+        {
+          "path": "event_date=2026-09-24/event_hour=01/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-24",
+            "event_hour": "01",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "cbfab97e4b9f530215950ff42df429eab69a33bde0d104ea235fad5251f32160"
+        },
+        {
+          "path": "event_date=2026-09-24/event_hour=01/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-24",
+            "event_hour": "01",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "f822f610210eb20c33b3476c63ce074eeb0116a8067142414ac0b3b982bb9f83"
+        },
+        {
+          "path": "event_date=2026-09-24/event_hour=02/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-24",
+            "event_hour": "02",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "ac7f90066fa65503e2a4d0459442a12dc2a71b903a1f37dc01c908bc9a74e308"
+        },
+        {
+          "path": "event_date=2026-09-24/event_hour=02/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-24",
+            "event_hour": "02",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "a6ee90f29154d1a430b568ce4d60b89e853e84c1f7817a0d47068cc8bca8d91c"
+        },
+        {
+          "path": "event_date=2026-09-24/event_hour=03/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-24",
+            "event_hour": "03",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "3ecbb02aec12143042e35709ed9710373c0a04476cb5a90a70eec67fc4c9c974"
+        },
+        {
+          "path": "event_date=2026-09-24/event_hour=03/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-24",
+            "event_hour": "03",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "7f9a1f7db405949d8670cb43aa35491f4920de1a0871326ced7cfd29564499bc"
+        },
+        {
+          "path": "event_date=2026-09-24/event_hour=04/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-24",
+            "event_hour": "04",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "c560c46efe3639bc0b9f8799927ed3ccc34dd07adf5c048adbc28dc3e515cfc8"
+        },
+        {
+          "path": "event_date=2026-09-24/event_hour=04/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-24",
+            "event_hour": "04",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "da70b6f2db2e9794470b1c2fe953428b3c869a3eb4f142d802ccc1320d499d1d"
+        },
+        {
+          "path": "event_date=2026-09-24/event_hour=05/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-24",
+            "event_hour": "05",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "816a155c3e76adf2fb8b6d4cdc20d5b0385094f575cab1264074a7b27b87e274"
+        },
+        {
+          "path": "event_date=2026-09-24/event_hour=05/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-24",
+            "event_hour": "05",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "2fe891f9913f899ea404b9baa48203e779a311a4b4c72ceb49b2f34af15a6528"
+        },
+        {
+          "path": "event_date=2026-09-24/event_hour=06/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-24",
+            "event_hour": "06",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5875,
+          "sha256": "9f765955fc6becff03d12564f814c41f67b0ad432e4fb3d260cc1c902a7b7b20"
+        },
+        {
+          "path": "event_date=2026-09-24/event_hour=06/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-24",
+            "event_hour": "06",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "baa822b6fe2cf14f65d084a16a7d6c7a3adc365ec209221d0a3ecbb82c952355"
+        },
+        {
+          "path": "event_date=2026-09-24/event_hour=07/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-24",
+            "event_hour": "07",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "fc8771e7aab21b4132e4aa0c5172908a1b1af2ae2bbdb89fb65f8b52f2eb2560"
+        },
+        {
+          "path": "event_date=2026-09-24/event_hour=07/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-24",
+            "event_hour": "07",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "12786be9ea71dee8a2389328a14e7f0e096c3fc30c49d13bdce5a45cd95e406a"
+        },
+        {
+          "path": "event_date=2026-09-24/event_hour=08/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-24",
+            "event_hour": "08",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5874,
+          "sha256": "a93964976a365fb15e270c8524657c115d978d3032d415eb4598f32510557902"
+        },
+        {
+          "path": "event_date=2026-09-24/event_hour=08/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-24",
+            "event_hour": "08",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "e3d43df80366da759adb6266d232577af462404e411ed19b0d590a348b06ee6d"
+        },
+        {
+          "path": "event_date=2026-09-24/event_hour=09/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-24",
+            "event_hour": "09",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "14cc4cfd2cb8e4a23d75dc19d771c2e7ba9131882e7c14ac6b86a135c20d8283"
+        },
+        {
+          "path": "event_date=2026-09-24/event_hour=09/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-24",
+            "event_hour": "09",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5670,
+          "sha256": "3ceb4219ed34136f61ee34c21fbf8a96ca8fbbe52f24075394e1d80e76949f80"
+        },
+        {
+          "path": "event_date=2026-09-24/event_hour=10/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-24",
+            "event_hour": "10",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5875,
+          "sha256": "3654dc343cd0417d75f8914b5f2c493f98997d3031cc48cbf369efe898057ca7"
+        },
+        {
+          "path": "event_date=2026-09-24/event_hour=10/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-24",
+            "event_hour": "10",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "487d5c23a2920543af6f4e3128b35f7f0b44534a5fa35cf4bdcc1492d7de8040"
+        },
+        {
+          "path": "event_date=2026-09-24/event_hour=11/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-24",
+            "event_hour": "11",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "36cb93a8ae1a18b40cfa3e49d9cb5cf6011f852bd51d883d03f3599a7554fdd5"
+        },
+        {
+          "path": "event_date=2026-09-24/event_hour=11/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-24",
+            "event_hour": "11",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5668,
+          "sha256": "2340f6f9755486c7c977016f83e9f18fe9dbab1f8d8a918324fa3362ceaf23f3"
+        },
+        {
+          "path": "event_date=2026-09-24/event_hour=12/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-24",
+            "event_hour": "12",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "5e583ee583ad9bf7b3714d304e420f71c63c09b1b6fbf082675c426000368993"
+        },
+        {
+          "path": "event_date=2026-09-24/event_hour=12/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-24",
+            "event_hour": "12",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "95241564a5d036a6412aa0048928de866c4911db93b385a0199a24db523e13e8"
+        },
+        {
+          "path": "event_date=2026-09-24/event_hour=13/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-24",
+            "event_hour": "13",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "d6292b124c680e2f6fe74ac33e83b0271b68a68dcdb3ead557bfdc9623110612"
+        },
+        {
+          "path": "event_date=2026-09-24/event_hour=13/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-24",
+            "event_hour": "13",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5670,
+          "sha256": "31e299950a8399796bfee115cda8962b54cbfd3a1d427c26d18dccb8622d2b96"
+        },
+        {
+          "path": "event_date=2026-09-24/event_hour=14/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-24",
+            "event_hour": "14",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "efbd0090f609921ba9e06cf8bae47cb51039e8d16e2c8d4d5a736ea48ed4dd8b"
+        },
+        {
+          "path": "event_date=2026-09-24/event_hour=14/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-24",
+            "event_hour": "14",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "8f25f3a87e03600296d0769706d748c89a3bb71cfe4cdeeb1afee370bbd8d287"
+        },
+        {
+          "path": "event_date=2026-09-24/event_hour=15/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-24",
+            "event_hour": "15",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "bb5b2beceeb9c91eb2608d10d2edb35f36bf22020efc6fe8f7dd546128247e8d"
+        },
+        {
+          "path": "event_date=2026-09-24/event_hour=15/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-24",
+            "event_hour": "15",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "9c5175488ab8e5bb7bc9e08fa8007de5f6b986c5dfdd29861a6d21b518ae4bf4"
+        },
+        {
+          "path": "event_date=2026-09-24/event_hour=16/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-24",
+            "event_hour": "16",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5875,
+          "sha256": "391a00203549d3cce98d7e6e3747ff58e7d5649f61756bcb7853ec1348aea6c6"
+        },
+        {
+          "path": "event_date=2026-09-24/event_hour=16/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-24",
+            "event_hour": "16",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "4c623a79758f019cf14b9111db3d2e0496491f711b73d78181da071610551604"
+        },
+        {
+          "path": "event_date=2026-09-24/event_hour=17/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-24",
+            "event_hour": "17",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "c84e157ee06999b8560c774187f9daf2aca49da12ed2ee369f26130f904b38de"
+        },
+        {
+          "path": "event_date=2026-09-24/event_hour=17/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-24",
+            "event_hour": "17",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5670,
+          "sha256": "0f1bc310a079677fbcc88c2b649313497afcbf06145cbe8096907c92724c0d1e"
+        },
+        {
+          "path": "event_date=2026-09-24/event_hour=18/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-24",
+            "event_hour": "18",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "e5c7adc8298b36aeb0a385335012c03e8ba25e05a1f057798f1d3dd4b2f8861f"
+        },
+        {
+          "path": "event_date=2026-09-24/event_hour=18/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-24",
+            "event_hour": "18",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "fd430e81eb9a6b29f993058e002703539ca2e832fae265cc993e06c3c086cc1a"
+        },
+        {
+          "path": "event_date=2026-09-24/event_hour=19/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-24",
+            "event_hour": "19",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "136e8e47a5218ddac8231d7848a34f687cfa5a25e7beb1998c000c5821770b11"
+        },
+        {
+          "path": "event_date=2026-09-24/event_hour=19/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-24",
+            "event_hour": "19",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5670,
+          "sha256": "178ed66cf5140c995b0c285828eada8f7a5975fabb06c70fa3d0cc262322449b"
+        },
+        {
+          "path": "event_date=2026-09-24/event_hour=20/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-24",
+            "event_hour": "20",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "7ab9d79a7fb79a3353f4c45e7d5e69bd80c9dd62837c4244aaf83a632a0033ee"
+        },
+        {
+          "path": "event_date=2026-09-24/event_hour=20/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-24",
+            "event_hour": "20",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "963563460f75892a7130b008d4657db2dafa6cc5313240939440aa8d38af23ba"
+        },
+        {
+          "path": "event_date=2026-09-24/event_hour=21/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-24",
+            "event_hour": "21",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "142cdb0d759c3139bcff0f541bc60a1726cae6d6d1d1c1a8a34aaffc5178e383"
+        },
+        {
+          "path": "event_date=2026-09-24/event_hour=21/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-24",
+            "event_hour": "21",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5670,
+          "sha256": "ad5f7fa6cea605004db8176d2cf22159c4a2753526b743bc2bf3009e082bcd27"
+        },
+        {
+          "path": "event_date=2026-09-24/event_hour=22/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-24",
+            "event_hour": "22",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "30e46d8ecad961797b160db61a9b773bf8b7ac6f2f4b87f45f644e4c51a464e4"
+        },
+        {
+          "path": "event_date=2026-09-24/event_hour=22/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-24",
+            "event_hour": "22",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "00358b4c76bdc35e30eb1fd1528a5e31e6078023057d151811b32c1886f847ec"
+        },
+        {
+          "path": "event_date=2026-09-24/event_hour=23/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-24",
+            "event_hour": "23",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5874,
+          "sha256": "2f82ea9b1abba8ec3a5dca72610f09020d0d9a998c266cbe78a25b26435e9075"
+        },
+        {
+          "path": "event_date=2026-09-24/event_hour=23/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-24",
+            "event_hour": "23",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5672,
+          "sha256": "a4d35cfe5df1dfa417f0d15ba32fdc9de7bd5a3a618a643c818ce40cab58b7e3"
+        },
+        {
+          "path": "event_date=2026-09-25/event_hour=00/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-25",
+            "event_hour": "00",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "a886d3a7af8d434735faaee33a91873ed07d9c1c47c5253cf38fc7c61a3df011"
+        },
+        {
+          "path": "event_date=2026-09-25/event_hour=00/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-25",
+            "event_hour": "00",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "7b8397bee081904edc9acd6de4176cfdc40c2ebf18b41ca5735eaa57ed0ebda5"
+        },
+        {
+          "path": "event_date=2026-09-25/event_hour=01/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-25",
+            "event_hour": "01",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "cbe17006ba4e3fe6301bb1974b3a2358bc44ab1a7aa706dcac4d3db1170c2ea6"
+        },
+        {
+          "path": "event_date=2026-09-25/event_hour=01/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-25",
+            "event_hour": "01",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "37eeccc198bae51bf7a13886068d63e0cbe3bcbdb77fda332d2f9b98ada639ea"
+        },
+        {
+          "path": "event_date=2026-09-25/event_hour=02/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-25",
+            "event_hour": "02",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "bfca9bb381322832774d8c855b34946eab7af23492539ad806ea50b2196e425e"
+        },
+        {
+          "path": "event_date=2026-09-25/event_hour=02/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-25",
+            "event_hour": "02",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "51de36a949fb7bd59c125aac463d4bbd8a9820cf95051b0811c5e14e88e239e1"
+        },
+        {
+          "path": "event_date=2026-09-25/event_hour=03/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-25",
+            "event_hour": "03",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "ac3fdbd86af74b0950c6f05fbd48dd0fc2202e8371c21fdbd15031f5444c4a08"
+        },
+        {
+          "path": "event_date=2026-09-25/event_hour=03/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-25",
+            "event_hour": "03",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "8c4a453efb6ae45225f2a9e56e0bcce4e08f24d632c10ea9c4aa47289dc0ebe3"
+        },
+        {
+          "path": "event_date=2026-09-25/event_hour=04/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-25",
+            "event_hour": "04",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5875,
+          "sha256": "3979997915b1d296b8e93377ebe218d00a0e76021939bed5b3529c0f27c0741f"
+        },
+        {
+          "path": "event_date=2026-09-25/event_hour=04/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-25",
+            "event_hour": "04",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "60a3e2e425fd3c424d8e2ce24ca1e44611c2d902a9db5706b0af7cef6df632f5"
+        },
+        {
+          "path": "event_date=2026-09-25/event_hour=05/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-25",
+            "event_hour": "05",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "4edbe7adeddcc8523474e0aa78d104031b81a425a8d6ed7a075e9e99cbb45f0a"
+        },
+        {
+          "path": "event_date=2026-09-25/event_hour=05/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-25",
+            "event_hour": "05",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5672,
+          "sha256": "b036af85c2b7bccc76e4d3d005efdc2a8cd17fa4471fc59ac6bf1c89b9e82c81"
+        },
+        {
+          "path": "event_date=2026-09-25/event_hour=06/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-25",
+            "event_hour": "06",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "6b87e7145771c1d65f95b59d8ee6da568b7968d7b28103a331556daba540a198"
+        },
+        {
+          "path": "event_date=2026-09-25/event_hour=06/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-25",
+            "event_hour": "06",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5669,
+          "sha256": "6f5ed3e9c197e5c0fc1f230eb3b1d47b14af2b2a2d819b18a04a059522cbd45c"
+        },
+        {
+          "path": "event_date=2026-09-25/event_hour=07/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-25",
+            "event_hour": "07",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "e654c830459ee598284c8c4e8e71b2ee6496cd627a0430fa0fe7b1fda938bb2d"
+        },
+        {
+          "path": "event_date=2026-09-25/event_hour=07/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-25",
+            "event_hour": "07",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "2479e2317a5d8d5bad7981b09b8a2629f9aa9cf9583c9646e787b7a396c2d653"
+        },
+        {
+          "path": "event_date=2026-09-25/event_hour=08/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-25",
+            "event_hour": "08",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "20c13a998e33062ee36d690a2acc68afc03b46e5bce648a93340747b0cb97954"
+        },
+        {
+          "path": "event_date=2026-09-25/event_hour=08/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-25",
+            "event_hour": "08",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "c146c369ee730f91987fb1e2c47374302f43576086c24a770722379030105c36"
+        },
+        {
+          "path": "event_date=2026-09-25/event_hour=09/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-25",
+            "event_hour": "09",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "f298a7b602260654fc259cea54d774788b0e7cd0406be690c39929ee4c118438"
+        },
+        {
+          "path": "event_date=2026-09-25/event_hour=09/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-25",
+            "event_hour": "09",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "fe580a2615eb2771a44513eecdbeb446390f94b549e047e1e68d1cc2b09eaf84"
+        },
+        {
+          "path": "event_date=2026-09-25/event_hour=10/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-25",
+            "event_hour": "10",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "e35a0714106767eaf5959bb5ef3bbf9b62adc85122380b2eaf482b4173956f50"
+        },
+        {
+          "path": "event_date=2026-09-25/event_hour=10/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-25",
+            "event_hour": "10",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "7fbb6211e2e5cc6ab199439e0891cb6e096b5c16dae1f8386d1b5f07dc45503c"
+        },
+        {
+          "path": "event_date=2026-09-25/event_hour=11/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-25",
+            "event_hour": "11",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "4171c1cf7eb55c9b817f6f5ec83c4602fc566e53334626523692920c36d2fc70"
+        },
+        {
+          "path": "event_date=2026-09-25/event_hour=11/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-25",
+            "event_hour": "11",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "555960c7a3a312746859cf37b7110e2c54fe491b7d509d958596d5d9a84d8705"
+        },
+        {
+          "path": "event_date=2026-09-25/event_hour=12/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-25",
+            "event_hour": "12",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "9b769a5562a9ed9b9d460a9719bcc2889d3c5a2e8d205846f3e5fbde84da3fcc"
+        },
+        {
+          "path": "event_date=2026-09-25/event_hour=12/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-25",
+            "event_hour": "12",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5670,
+          "sha256": "0a137bf270eefa55ecd32365cc7603a5418d2ec4300c9e074b16e7bc724df8b4"
+        },
+        {
+          "path": "event_date=2026-09-25/event_hour=13/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-25",
+            "event_hour": "13",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "b95110b57e0bc759fee3643653f6c8e80e2eb7c2b96f4072e0c6c2396794d754"
+        },
+        {
+          "path": "event_date=2026-09-25/event_hour=13/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-25",
+            "event_hour": "13",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5669,
+          "sha256": "bae475368db59e78790d932c06091f4ca46f3c86634c3581daeb119e42de1f9a"
+        },
+        {
+          "path": "event_date=2026-09-25/event_hour=14/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-25",
+            "event_hour": "14",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "ea8dca989bebfdf9e49f3007521574208df2a5afa1f5bd36add2e9dfc7c4936f"
+        },
+        {
+          "path": "event_date=2026-09-25/event_hour=14/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-25",
+            "event_hour": "14",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "65d0f2a239ddf6d66dd6e50d55f92d2a6cecebb227bfb3938586422dc1c90834"
+        },
+        {
+          "path": "event_date=2026-09-25/event_hour=15/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-25",
+            "event_hour": "15",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5874,
+          "sha256": "eaad17336f9a0aa995e487cd0ce8524a6f240e996bec7dc0b48b8ff14156c449"
+        },
+        {
+          "path": "event_date=2026-09-25/event_hour=15/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-25",
+            "event_hour": "15",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "2bcc79cedb431038c21572ad2e1778839c61b9909543022d4de38487440473fb"
+        },
+        {
+          "path": "event_date=2026-09-25/event_hour=16/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-25",
+            "event_hour": "16",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5875,
+          "sha256": "194c1ad8614f0f3d4000ba251794f3e467c4c1c2727bd862bbc647d1fd68ddd7"
+        },
+        {
+          "path": "event_date=2026-09-25/event_hour=16/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-25",
+            "event_hour": "16",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "b66e5870e123d8c62647975eb0aa636864ac0b6ee8291b386ca78e6184c69cff"
+        },
+        {
+          "path": "event_date=2026-09-25/event_hour=17/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-25",
+            "event_hour": "17",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5873,
+          "sha256": "7493c2c62204c328d9b4c96b74183d812dc778f7ba0e2ef9d1b2d6daa72358f6"
+        },
+        {
+          "path": "event_date=2026-09-25/event_hour=17/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-25",
+            "event_hour": "17",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5669,
+          "sha256": "3c48ea2871724d236bb67363e43c8e02aafcff518933ca346fcfdd0082cf21e2"
+        },
+        {
+          "path": "event_date=2026-09-25/event_hour=18/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-25",
+            "event_hour": "18",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "8a108f7e2fc16ccdc65ec2fca0f552faf06e2e0ebcac0f3bb94d6cccfbc7b0ea"
+        },
+        {
+          "path": "event_date=2026-09-25/event_hour=18/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-25",
+            "event_hour": "18",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5672,
+          "sha256": "b79185241dd8d91041cab6a44591f24225dc2fd6a56eb1d53b024190bbcb8045"
+        },
+        {
+          "path": "event_date=2026-09-25/event_hour=19/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-25",
+            "event_hour": "19",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "1a7993df52a3dcf4c90658f6a8d66a4a7d7c3d929c1e14ba60a9c426c76c093b"
+        },
+        {
+          "path": "event_date=2026-09-25/event_hour=19/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-25",
+            "event_hour": "19",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "005c0e5917b9d5b55da8bd1a42545f3063ea8253a75c5b9a4c51f0f8cb901dc5"
+        },
+        {
+          "path": "event_date=2026-09-25/event_hour=20/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-25",
+            "event_hour": "20",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "d1b59d941be82aa141bc8813d7d07128c5ebae71e6a6db461f798ef6d866f72b"
+        },
+        {
+          "path": "event_date=2026-09-25/event_hour=20/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-25",
+            "event_hour": "20",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "470a0c6238232d71adfcca9e3c06068d15e854bcfe958f34d682b6115f9f7aa2"
+        },
+        {
+          "path": "event_date=2026-09-25/event_hour=21/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-25",
+            "event_hour": "21",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "0bce7179be73027d67d2751f1ea6d620b3410832307d359f649b98911f9b8fb6"
+        },
+        {
+          "path": "event_date=2026-09-25/event_hour=21/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-25",
+            "event_hour": "21",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "0244f78233dbbb8ddd2936bd22bbea3762a02b51b309ad53cb00b31579fffaed"
+        },
+        {
+          "path": "event_date=2026-09-25/event_hour=22/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-25",
+            "event_hour": "22",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "c877351bd1f0e3445795c3d17b460426c3a4acf7b2d1aa229ed5bdae1499a7de"
+        },
+        {
+          "path": "event_date=2026-09-25/event_hour=22/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-25",
+            "event_hour": "22",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "acd1a4f384d32eb9263e25effa5f1b08b6ce31989525a07d04e1e4adefef4ec5"
+        },
+        {
+          "path": "event_date=2026-09-25/event_hour=23/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-25",
+            "event_hour": "23",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5873,
+          "sha256": "053a49fb090646335dcf768c6089ad1602590d73f40a754150e53b2ab09b03d4"
+        },
+        {
+          "path": "event_date=2026-09-25/event_hour=23/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-25",
+            "event_hour": "23",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "cd77147094bd864c9e294ef7524ecfafd97290589ab4d6a91b3af5e34d7f6aa7"
+        },
+        {
+          "path": "event_date=2026-09-26/event_hour=00/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-26",
+            "event_hour": "00",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5875,
+          "sha256": "26660cb590bc88edc4d3c7a30dcbac14cb652c5994572c430a628ac2d99a576c"
+        },
+        {
+          "path": "event_date=2026-09-26/event_hour=00/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-26",
+            "event_hour": "00",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "2f843ad86043f4a77a3a41e785755260d786e0ef169da08e4147386fdc26468c"
+        },
+        {
+          "path": "event_date=2026-09-26/event_hour=01/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-26",
+            "event_hour": "01",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5875,
+          "sha256": "98c394f3651ba3a8f30e6efdf1c179e95a71f74e017d943e2d3bdb061f7bb22d"
+        },
+        {
+          "path": "event_date=2026-09-26/event_hour=01/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-26",
+            "event_hour": "01",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "3a1ba60610f86aeb1f53dbee32e7d06f77578429f2b5d2ac913bdc614fbad859"
+        },
+        {
+          "path": "event_date=2026-09-26/event_hour=02/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-26",
+            "event_hour": "02",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5872,
+          "sha256": "e7cf8661b3bacea654e4641c377a2afbe324756d7c934d0f76e8460b44a19499"
+        },
+        {
+          "path": "event_date=2026-09-26/event_hour=02/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-26",
+            "event_hour": "02",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "37ad05d1ef9d061e2cec7710b7eb4aeb1d71e4cdfd4513d94e2b27320190c498"
+        },
+        {
+          "path": "event_date=2026-09-26/event_hour=03/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-26",
+            "event_hour": "03",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "6e815fea888732254ad124097a8665139fb8bfcdce3421b30c6b9fc4f9d7fbb7"
+        },
+        {
+          "path": "event_date=2026-09-26/event_hour=03/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-26",
+            "event_hour": "03",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "2d58f0918f4b4bd9e358aa195ced9ec35c733478308ee83406fb9fcec367a5fb"
+        },
+        {
+          "path": "event_date=2026-09-26/event_hour=04/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-26",
+            "event_hour": "04",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "338be94481c2f36d5db0a60725ac1d12ae6335e5a2b8118c86174bb383f62558"
+        },
+        {
+          "path": "event_date=2026-09-26/event_hour=04/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-26",
+            "event_hour": "04",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "c4ddd024160855673f4dc64a837bd71bb8b97b35fda6b2e2b18f565e794a9407"
+        },
+        {
+          "path": "event_date=2026-09-26/event_hour=05/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-26",
+            "event_hour": "05",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "a5fb676f488c429610b22d4021000b2ce2e7571d10fea0a79a444292b6c98f3c"
+        },
+        {
+          "path": "event_date=2026-09-26/event_hour=05/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-26",
+            "event_hour": "05",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "b58b812664bf87c856c5beaf2db568bb257be5c5022c691878248ca98d7ba60a"
+        },
+        {
+          "path": "event_date=2026-09-26/event_hour=06/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-26",
+            "event_hour": "06",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "809da2e5bab679f8c3d6db4e7b1348db96ea71b146adc8365c5471a7ab9e11b4"
+        },
+        {
+          "path": "event_date=2026-09-26/event_hour=06/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-26",
+            "event_hour": "06",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "a1fb0941af861e9c2fee6a407782cdf784ab5366a942ca64080b040f2c8a7ef3"
+        },
+        {
+          "path": "event_date=2026-09-26/event_hour=07/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-26",
+            "event_hour": "07",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "b875686ee88bf387a0e63d5e899d91892d34ea80ed55d2b90b42079db0192bd5"
+        },
+        {
+          "path": "event_date=2026-09-26/event_hour=07/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-26",
+            "event_hour": "07",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "d32b5eedbc6708f4c9a9d4d42c18656d0555ec8e129cab787dd38865f325cb82"
+        },
+        {
+          "path": "event_date=2026-09-26/event_hour=08/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-26",
+            "event_hour": "08",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "22d05278121d1275079e9bed6690815dc93e53603516dd7b564f645e8f6817b3"
+        },
+        {
+          "path": "event_date=2026-09-26/event_hour=08/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-26",
+            "event_hour": "08",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "4c4a5360cea10609ac985501a2f4227cb6e38f0a259951992442b0455709ee1f"
+        },
+        {
+          "path": "event_date=2026-09-26/event_hour=09/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-26",
+            "event_hour": "09",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "55ee474c49c27a6e27e42471418ba436941d57671d70464c4cba89ae7dfffd59"
+        },
+        {
+          "path": "event_date=2026-09-26/event_hour=09/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-26",
+            "event_hour": "09",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "647cde9ac7a2abfad38d8477845c21f0728fbd59372730eecf8b61007d1592b6"
+        },
+        {
+          "path": "event_date=2026-09-26/event_hour=10/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-26",
+            "event_hour": "10",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "99657e9e0e8ea8870d2243d131caa3903acca9e13bd4942c6458931da686473f"
+        },
+        {
+          "path": "event_date=2026-09-26/event_hour=10/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-26",
+            "event_hour": "10",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "28ca3fd6210c94ebbb82f878300cf380c7a07ce9e9d25948507815390d5984b8"
+        },
+        {
+          "path": "event_date=2026-09-26/event_hour=11/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-26",
+            "event_hour": "11",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5872,
+          "sha256": "46110d22b7c208ad85d5a689e2177ccf6b738aef54d178385450632478eef7f8"
+        },
+        {
+          "path": "event_date=2026-09-26/event_hour=11/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-26",
+            "event_hour": "11",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "982d3e6fe0045314d0b09ee6fb165e5df25e4be58f73830cc7b8e3185d2b36a6"
+        },
+        {
+          "path": "event_date=2026-09-26/event_hour=12/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-26",
+            "event_hour": "12",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "263c386ba283b322ef8bdd23cfecd2aa9795ad84fbb739ea30f928160c0a9675"
+        },
+        {
+          "path": "event_date=2026-09-26/event_hour=12/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-26",
+            "event_hour": "12",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "f45a10a868ff63a2c2335b20c56ed2d2b646f14bc96806c0ddbfe0f769e69a37"
+        },
+        {
+          "path": "event_date=2026-09-26/event_hour=13/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-26",
+            "event_hour": "13",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "3cf4520201e6b92fb8ac4866ebd58f4c2f2e3350b8e268ddfe130a0cff7aa9d0"
+        },
+        {
+          "path": "event_date=2026-09-26/event_hour=13/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-26",
+            "event_hour": "13",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5669,
+          "sha256": "5f5075bd4e6dc287bba9312ae62857af2cb3072d518902686a1f6bcdff363790"
+        },
+        {
+          "path": "event_date=2026-09-26/event_hour=14/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-26",
+            "event_hour": "14",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "adfb0bd835b1e81c9510234d0c0206c346b71e97b0abf16ebb1ae673c3a05725"
+        },
+        {
+          "path": "event_date=2026-09-26/event_hour=14/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-26",
+            "event_hour": "14",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "304ac50e89060e11afcd8b81ab15d1b560c40050f0219728d3571b3da2e8a159"
+        },
+        {
+          "path": "event_date=2026-09-26/event_hour=15/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-26",
+            "event_hour": "15",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "85b6a3638857dc3ba764c938458971473ea3f61bc2908f91721de60fa37b28e3"
+        },
+        {
+          "path": "event_date=2026-09-26/event_hour=15/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-26",
+            "event_hour": "15",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "7f9ca7decff7cdb1604e4d81612da1f24f296a923797d9f66c2c0ee293544ac5"
+        },
+        {
+          "path": "event_date=2026-09-26/event_hour=16/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-26",
+            "event_hour": "16",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "dd809f65aa853861736d704de754502eb394ffdc14fa0e366cca1a24134dfee7"
+        },
+        {
+          "path": "event_date=2026-09-26/event_hour=16/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-26",
+            "event_hour": "16",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "19b8db0984cf328d3bfa69156ff6379093c2acc24509ca46dda66f6584c8e31a"
+        },
+        {
+          "path": "event_date=2026-09-26/event_hour=17/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-26",
+            "event_hour": "17",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "3d2e508074f553e7ccbc1f313bfc000f3dd4e635484bace4259fad20c0f2d7a6"
+        },
+        {
+          "path": "event_date=2026-09-26/event_hour=17/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-26",
+            "event_hour": "17",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "758773e85554a3db2d5589ee261469e409bf7cf986d1d4d6fd3b0a30e47cac77"
+        },
+        {
+          "path": "event_date=2026-09-26/event_hour=18/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-26",
+            "event_hour": "18",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "7ed5f575250610b3ea9d1b6ab580f00b956d1c4f38c84fd4920451964a69e95a"
+        },
+        {
+          "path": "event_date=2026-09-26/event_hour=18/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-26",
+            "event_hour": "18",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "0cc94999fe6061e24d000e54abd9d57a19bf3fcb013088a036332a78cd36b56f"
+        },
+        {
+          "path": "event_date=2026-09-26/event_hour=19/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-26",
+            "event_hour": "19",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5875,
+          "sha256": "bec42a33235016ce69499e34cdd8bb667c31e0445f23c7728e6e51a2352f89fc"
+        },
+        {
+          "path": "event_date=2026-09-26/event_hour=19/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-26",
+            "event_hour": "19",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "8b4d3fbe22cccc0636334b83d0420b0184629f1b65cd67fcd2c2ff6460ea0d98"
+        },
+        {
+          "path": "event_date=2026-09-26/event_hour=20/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-26",
+            "event_hour": "20",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "f980f3f2e5bc07bf94a95024948788a93a9d9f9284917a4fc295c9d97eab23b7"
+        },
+        {
+          "path": "event_date=2026-09-26/event_hour=20/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-26",
+            "event_hour": "20",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5670,
+          "sha256": "d7f674d86d97fa5919381611323c77fa12e500aad16ad4785716ab373a2711dc"
+        },
+        {
+          "path": "event_date=2026-09-26/event_hour=21/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-26",
+            "event_hour": "21",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5873,
+          "sha256": "9d00707af57079c4b96c1cc6f5daa4fdb2896eb67691b3d91c63c8d53603a374"
+        },
+        {
+          "path": "event_date=2026-09-26/event_hour=21/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-26",
+            "event_hour": "21",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "22b265900abf4b19f1b5b70bdfa823271d23e8b5d9d1ccad973e9435509f6ea3"
+        },
+        {
+          "path": "event_date=2026-09-26/event_hour=22/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-26",
+            "event_hour": "22",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5869,
+          "sha256": "f505cc3e2d5b5854bad76dd7a2799ac90923a934c7ceaa535250c415eb78a016"
+        },
+        {
+          "path": "event_date=2026-09-26/event_hour=22/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-26",
+            "event_hour": "22",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5669,
+          "sha256": "2abb5a2170d480e08fd193292d11d6f7acb98cf7e07ff79bc3f832d7001d2436"
+        },
+        {
+          "path": "event_date=2026-09-26/event_hour=23/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-26",
+            "event_hour": "23",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5874,
+          "sha256": "3a6464a1c7b658ee153369fa775a323e7083ecb71ac2e4f53b4fee76f6000a54"
+        },
+        {
+          "path": "event_date=2026-09-26/event_hour=23/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-26",
+            "event_hour": "23",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "b74ec650f1144563ff01289d830662d9aa483cfe808b3bd7d3400872ef9390dd"
+        },
+        {
+          "path": "event_date=2026-09-27/event_hour=00/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-27",
+            "event_hour": "00",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "20a8ee7670966d5348aad4486e6351c5137282da01236a798f216b5a2171f225"
+        },
+        {
+          "path": "event_date=2026-09-27/event_hour=00/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-27",
+            "event_hour": "00",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "98ae4e87261cdb03b5691f1eb7385f4a9930560a81975bca3ea7c4d8b3c1d414"
+        },
+        {
+          "path": "event_date=2026-09-27/event_hour=01/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-27",
+            "event_hour": "01",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "049543ea113f6a8db9c07d1d2076c4ecad5199f0a4f19fc617b92313a1fef70e"
+        },
+        {
+          "path": "event_date=2026-09-27/event_hour=01/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-27",
+            "event_hour": "01",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "115a2cc81f57d8568c375ea7b6649c404f166a92d9bc754e212a865ac2dc00bd"
+        },
+        {
+          "path": "event_date=2026-09-27/event_hour=02/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-27",
+            "event_hour": "02",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "1c79f90f5bac834afdd72cf9634e85ea41eff61e5d42f727cd991eedbfb1ddac"
+        },
+        {
+          "path": "event_date=2026-09-27/event_hour=02/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-27",
+            "event_hour": "02",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "02927db24221614fda055708618a7c762372102a7edc6b35a42facc0c5bcc00e"
+        },
+        {
+          "path": "event_date=2026-09-27/event_hour=03/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-27",
+            "event_hour": "03",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "6bdba10bdd1560a183f40f9e92cca927f02eb3eb91eb8cd2cdffc734bded2fc5"
+        },
+        {
+          "path": "event_date=2026-09-27/event_hour=03/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-27",
+            "event_hour": "03",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "283b63af2e0623246db659edc5210378039dfba9fd240f3f9ca35a58e3c3e251"
+        },
+        {
+          "path": "event_date=2026-09-27/event_hour=04/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-27",
+            "event_hour": "04",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "33512084c9044d0c62bf824237438a41e3618da130f802658a33fde9269b472b"
+        },
+        {
+          "path": "event_date=2026-09-27/event_hour=04/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-27",
+            "event_hour": "04",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "b6921bd255a918614d37260a75381242e0611a59c93d9f7b36f1a784037ff386"
+        },
+        {
+          "path": "event_date=2026-09-27/event_hour=05/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-27",
+            "event_hour": "05",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "4d60feca465cdc8526a556cf10ef1f55cffd9c1adbed07c20ca73142e672761d"
+        },
+        {
+          "path": "event_date=2026-09-27/event_hour=05/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-27",
+            "event_hour": "05",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "723f656439d38145977f30b144113a1aa67fe97afd7001817f9ff39e824b0d46"
+        },
+        {
+          "path": "event_date=2026-09-27/event_hour=06/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-27",
+            "event_hour": "06",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5872,
+          "sha256": "480bf8e641c2f45f8ab1573b9b3d33eafa3126221f878dcbb16f0a6ba92bccff"
+        },
+        {
+          "path": "event_date=2026-09-27/event_hour=06/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-27",
+            "event_hour": "06",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5669,
+          "sha256": "fcfd691d1ae49569a66a270935ffa0ea345d3dd258ea45d70d95d005f6e6a6a0"
+        },
+        {
+          "path": "event_date=2026-09-27/event_hour=07/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-27",
+            "event_hour": "07",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "092b8ac88232a45cce95260cc8ceeb55819efb48ff6df49644887b7a0bd4f94e"
+        },
+        {
+          "path": "event_date=2026-09-27/event_hour=07/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-27",
+            "event_hour": "07",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "2afa1b2f9386ba44cfad09c8cea668b48854b83395308e256799f145cfabec52"
+        },
+        {
+          "path": "event_date=2026-09-27/event_hour=08/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-27",
+            "event_hour": "08",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "965b34d55a1b31674134ed732bd3a342b17a2b6c87d94b903209d1867e2c7be3"
+        },
+        {
+          "path": "event_date=2026-09-27/event_hour=08/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-27",
+            "event_hour": "08",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "5fc9c5edb92d45631295420aa9b953d9e105114cff7e8f5dcfed9313909c9a10"
+        },
+        {
+          "path": "event_date=2026-09-27/event_hour=09/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-27",
+            "event_hour": "09",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "369a3a7153032cc32cf5351fead4a21c38d9fc1d7fc31e83dad7903eef1817b4"
+        },
+        {
+          "path": "event_date=2026-09-27/event_hour=09/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-27",
+            "event_hour": "09",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "04630af0f51986da2ad7b644748cb3da2c7d3fb09a0f4e3c370d071c21c940db"
+        },
+        {
+          "path": "event_date=2026-09-27/event_hour=10/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-27",
+            "event_hour": "10",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "21025eee66958ebf8ea932134474f45e3ecfda74c7c987c5945a2a185b0468a2"
+        },
+        {
+          "path": "event_date=2026-09-27/event_hour=10/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-27",
+            "event_hour": "10",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5672,
+          "sha256": "8da7886fb7a283be63e9738d48fa77fcd7bf81a6ebfaf0703c368a5a63dac73e"
+        },
+        {
+          "path": "event_date=2026-09-27/event_hour=11/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-27",
+            "event_hour": "11",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "3f8efa4b42d2efcaf78721dd4ea4f57b0943c9014dbefbba9902d682d2810672"
+        },
+        {
+          "path": "event_date=2026-09-27/event_hour=11/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-27",
+            "event_hour": "11",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5670,
+          "sha256": "4d18852888145ebb4c115e60b6cc96b369bf644e6fd32ada5285696e9fcffca7"
+        },
+        {
+          "path": "event_date=2026-09-27/event_hour=12/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-27",
+            "event_hour": "12",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "9e7d8034fa7ca540d023109498a085662ebf77869254bb32e06d58b4bea945fc"
+        },
+        {
+          "path": "event_date=2026-09-27/event_hour=12/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-27",
+            "event_hour": "12",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "f5780613e44055d0732785ba93a982ec104abcc10e81ae121a1c1f7b1c5f601d"
+        },
+        {
+          "path": "event_date=2026-09-27/event_hour=13/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-27",
+            "event_hour": "13",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "0f4af41419154075a3564a1e65b848b2fd433ef05c54362f132ea744ae6dc393"
+        },
+        {
+          "path": "event_date=2026-09-27/event_hour=13/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-27",
+            "event_hour": "13",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5672,
+          "sha256": "4e6187451afc6ecc33e78ff87b45f155284bb7b287ec8b8267f4b5f8ff6e0b7f"
+        },
+        {
+          "path": "event_date=2026-09-27/event_hour=14/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-27",
+            "event_hour": "14",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "0cfc37a170bb564cd0276e70358690a915239cac1d4364a340f63066bb16c836"
+        },
+        {
+          "path": "event_date=2026-09-27/event_hour=14/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-27",
+            "event_hour": "14",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5672,
+          "sha256": "419096e055b1e487c8c7ba7f0d072fcc020aa4ffb1aa3aa31be4e305ff24f284"
+        },
+        {
+          "path": "event_date=2026-09-27/event_hour=15/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-27",
+            "event_hour": "15",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "e35868979ae5c2a9afcf0b67962a3511545d99be28daeb9c0914e706d75b0af8"
+        },
+        {
+          "path": "event_date=2026-09-27/event_hour=15/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-27",
+            "event_hour": "15",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "f6532b9ba3bbc9754aaba47e6e89f35e55b134e710264056d8824fbd38e67245"
+        },
+        {
+          "path": "event_date=2026-09-27/event_hour=16/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-27",
+            "event_hour": "16",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "8975ce85d02a5c5a1b47d17da2e55f8e2995a74d35df3c7f20f04d863fdce5bc"
+        },
+        {
+          "path": "event_date=2026-09-27/event_hour=16/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-27",
+            "event_hour": "16",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "5e9b0eddf05befea5f4c76fbced9ad630fd90d46b7026cbb94b364eaf5e1f480"
+        },
+        {
+          "path": "event_date=2026-09-27/event_hour=17/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-27",
+            "event_hour": "17",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "94df222352e5fb75e899b8cf78c939c4e5d9072478f2aa02c9aa24f642aa3791"
+        },
+        {
+          "path": "event_date=2026-09-27/event_hour=17/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-27",
+            "event_hour": "17",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5670,
+          "sha256": "7216a5d887b0ce38218ef10ecdb55ea4d669755f504c97edaf4666e327d50510"
+        },
+        {
+          "path": "event_date=2026-09-27/event_hour=18/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-27",
+            "event_hour": "18",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5874,
+          "sha256": "b5ebec8e65690ba0a23c0c31f3330071a946927cb67eddfa31f97a772a2c1890"
+        },
+        {
+          "path": "event_date=2026-09-27/event_hour=18/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-27",
+            "event_hour": "18",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "1b6154e20a38b9f2f78e970f0fdd1fd2b71b57c913427b0597cbca3636721a60"
+        },
+        {
+          "path": "event_date=2026-09-27/event_hour=19/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-27",
+            "event_hour": "19",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "f3e39e08fee03de8b95d9e8947a7fa7d024b69e398ec5987ce82e6e81da367c7"
+        },
+        {
+          "path": "event_date=2026-09-27/event_hour=19/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-27",
+            "event_hour": "19",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "de9fbe24465a8ee5108602371fc6381951a1a679f4e61af0226425762368e923"
+        },
+        {
+          "path": "event_date=2026-09-27/event_hour=20/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-27",
+            "event_hour": "20",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5875,
+          "sha256": "bc35b5ca829334b9c418775b7837e12d374c03730361994814ecd39d1bc2ec9a"
+        },
+        {
+          "path": "event_date=2026-09-27/event_hour=20/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-27",
+            "event_hour": "20",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "5e5cd000a996f55ed5b1044e6a185352bf171d68ac5855f2e1185f2835fd800b"
+        },
+        {
+          "path": "event_date=2026-09-27/event_hour=21/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-27",
+            "event_hour": "21",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "48175cfc75d7989e31e07f18b130732c4228695e6dac9526ff879a012aa9c4b9"
+        },
+        {
+          "path": "event_date=2026-09-27/event_hour=21/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-27",
+            "event_hour": "21",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "7e8cb0dd2cada80889961213b2d8d00a9231570d42d4b34b27613e67b36617d2"
+        },
+        {
+          "path": "event_date=2026-09-27/event_hour=22/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-27",
+            "event_hour": "22",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "33ede7fc2190ed41897f9fbcb841011afe9846fc79cb5ec88c00b689496f9b3b"
+        },
+        {
+          "path": "event_date=2026-09-27/event_hour=22/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-27",
+            "event_hour": "22",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "f3f4920d059759913f92c32783bfdaf374d4db6acaf967aa7338f993c294225d"
+        },
+        {
+          "path": "event_date=2026-09-27/event_hour=23/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-27",
+            "event_hour": "23",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "4fa9ace570a0d8f38d27de25d719582a0c792af1708cc6601f8c58e4a9f3b3cf"
+        },
+        {
+          "path": "event_date=2026-09-27/event_hour=23/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-27",
+            "event_hour": "23",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5668,
+          "sha256": "9286210115b14ceda50a1e35f7511e8fd18f663dc377a73f26da6d83c0427abd"
+        },
+        {
+          "path": "event_date=2026-09-28/event_hour=00/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-28",
+            "event_hour": "00",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "1d8a1c80fe2e8affb6e81b2788ac9ee69c0c2b09b953714affdfa56032d1f10d"
+        },
+        {
+          "path": "event_date=2026-09-28/event_hour=00/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-28",
+            "event_hour": "00",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "8c2cafda431beeb297a849715a5f100473a9cb9c978f6da0b66045101c66aa6a"
+        },
+        {
+          "path": "event_date=2026-09-28/event_hour=01/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-28",
+            "event_hour": "01",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5874,
+          "sha256": "b41f83607f58b2a7b9bb0dec06b1bb77e57e59c2d85790a1dce60bef5a430b0e"
+        },
+        {
+          "path": "event_date=2026-09-28/event_hour=01/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-28",
+            "event_hour": "01",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5670,
+          "sha256": "40dd8455e21abfebd66c0f3a3cdcb1dad70a283e9e6eafb88031d4a9b3067e0d"
+        },
+        {
+          "path": "event_date=2026-09-28/event_hour=02/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-28",
+            "event_hour": "02",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "daa712084227b3cdda7cdb148f67baeed56b5edb6136acc90480cf00e61f1eb0"
+        },
+        {
+          "path": "event_date=2026-09-28/event_hour=02/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-28",
+            "event_hour": "02",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "1345dda5ca129bee428cbaaab61eb131782880cf55f89c6c8a236558de0dc999"
+        },
+        {
+          "path": "event_date=2026-09-28/event_hour=03/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-28",
+            "event_hour": "03",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "57e6956659481e270907f2ab51e05d02621e98f469e852724b2210323a56dcc7"
+        },
+        {
+          "path": "event_date=2026-09-28/event_hour=03/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-28",
+            "event_hour": "03",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "3aed51a196894187e82a86858144d5425a63ff58524139598bcac13206e66c3b"
+        },
+        {
+          "path": "event_date=2026-09-28/event_hour=04/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-28",
+            "event_hour": "04",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "996a27722fde4eec6da89dd6c1cf72be1e3c6a700de5cd3da76a0eda327d89fd"
+        },
+        {
+          "path": "event_date=2026-09-28/event_hour=04/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-28",
+            "event_hour": "04",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "ac77eedacf60386a969a2eebb534e99b5fdc979291abb933f12b224754469164"
+        },
+        {
+          "path": "event_date=2026-09-28/event_hour=05/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-28",
+            "event_hour": "05",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5875,
+          "sha256": "c7623259b585dad8aad125ae080a69f0d634778a5297d2f8c132c85c6c13b9fb"
+        },
+        {
+          "path": "event_date=2026-09-28/event_hour=05/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-28",
+            "event_hour": "05",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "cc518982df884572f7598aa38a0d66a6cb00ef4c7754f4d964db159af464cd28"
+        },
+        {
+          "path": "event_date=2026-09-28/event_hour=06/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-28",
+            "event_hour": "06",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "43e12dd9fd931c317fcb725e27161e2e0661adcb3522c1fe4286a2566ac012bd"
+        },
+        {
+          "path": "event_date=2026-09-28/event_hour=06/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-28",
+            "event_hour": "06",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "0ae15c3267733e7ca0c498a757218899359bf0e175f891866c4cf1fb711686f8"
+        },
+        {
+          "path": "event_date=2026-09-28/event_hour=07/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-28",
+            "event_hour": "07",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "cd5594352751995cb5fdc44bf4e7decbf9e9cc337fcab6dd120ac825039cb14b"
+        },
+        {
+          "path": "event_date=2026-09-28/event_hour=07/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-28",
+            "event_hour": "07",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "b433aff4a6d13ea5811bf7fe4add12ec1d60f6e7ec096741ad2b1d45cd40ada8"
+        },
+        {
+          "path": "event_date=2026-09-28/event_hour=08/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-28",
+            "event_hour": "08",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "9aacd68f109a1d6deae01ca29b7bf7ac2763f50aa0a1f9b4b466fda628a45823"
+        },
+        {
+          "path": "event_date=2026-09-28/event_hour=08/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-28",
+            "event_hour": "08",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "f9f4ea783a65fcf6d5f9247036ab3e3816d7b0629ae92391ad58988f120fe69b"
+        },
+        {
+          "path": "event_date=2026-09-28/event_hour=09/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-28",
+            "event_hour": "09",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "4110c8c8e9f55cdf1599c6f42f593537be3c8116f584c7ee1bd4c3450da6fe38"
+        },
+        {
+          "path": "event_date=2026-09-28/event_hour=09/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-28",
+            "event_hour": "09",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5670,
+          "sha256": "adaae9ddb6e67fe485c94a38e8b64341cc3c95cc7ad913beeca4deae08e3dc2d"
+        },
+        {
+          "path": "event_date=2026-09-28/event_hour=10/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-28",
+            "event_hour": "10",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "c45176f7c9211dd68152570aaf26e757e9e5b82f42f0138dc5beb175f3e6ea6c"
+        },
+        {
+          "path": "event_date=2026-09-28/event_hour=10/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-28",
+            "event_hour": "10",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5670,
+          "sha256": "9d723bba2fbb5d44a6a73c06203c45e6041e9604dc57f18cc25d074dcf2946ea"
+        },
+        {
+          "path": "event_date=2026-09-28/event_hour=11/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-28",
+            "event_hour": "11",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "2d2a539149ce709bbefe277d07a71cde612ab0058659d5db045bc5540c23d5f2"
+        },
+        {
+          "path": "event_date=2026-09-28/event_hour=11/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-28",
+            "event_hour": "11",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5672,
+          "sha256": "4df3621495e7118c65bff232be1874a89716dfd8d4feea6a107f80240532f313"
+        },
+        {
+          "path": "event_date=2026-09-28/event_hour=12/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-28",
+            "event_hour": "12",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5874,
+          "sha256": "01389640f9194d59bbd2d40286421f5ca760904f4c292a26e0fb72b7870f651b"
+        },
+        {
+          "path": "event_date=2026-09-28/event_hour=12/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-28",
+            "event_hour": "12",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5669,
+          "sha256": "2613a1e3e4b7d4e5dd4a4728e4ec271a3068379411457b0a54691e1e975128d4"
+        },
+        {
+          "path": "event_date=2026-09-28/event_hour=13/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-28",
+            "event_hour": "13",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "bcd75e1629319a23cbf7ae2f773d39a82272e7887d4e383eea37c23e4cd3f39f"
+        },
+        {
+          "path": "event_date=2026-09-28/event_hour=13/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-28",
+            "event_hour": "13",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "95f5594118fb78c1f5fcbf87fbf984780319281f3cd09fafd5798a9474daeb52"
+        },
+        {
+          "path": "event_date=2026-09-28/event_hour=14/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-28",
+            "event_hour": "14",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "1c9b80935836709259b2120c78c8952b41a72800e7c8b08a089f98d4f8da9440"
+        },
+        {
+          "path": "event_date=2026-09-28/event_hour=14/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-28",
+            "event_hour": "14",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "a0de64421ec6a078808c78131828f8874a57f9cb124a63e3b6ea808e3913909d"
+        },
+        {
+          "path": "event_date=2026-09-28/event_hour=15/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-28",
+            "event_hour": "15",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "030374bac57dbb0b3ecb90275c6fc632760096c7a544d88f60d222039abe240e"
+        },
+        {
+          "path": "event_date=2026-09-28/event_hour=15/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-28",
+            "event_hour": "15",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "f53677b9b91a6eea1444d5bd1c8c3e5185696761de7d52c4b8c232932a881c80"
+        },
+        {
+          "path": "event_date=2026-09-28/event_hour=16/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-28",
+            "event_hour": "16",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "fe9f1fb54105d1076c2a79c75c573db393f9cd7ae7ead9b2e56a70d09235d555"
+        },
+        {
+          "path": "event_date=2026-09-28/event_hour=16/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-28",
+            "event_hour": "16",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "accc860a7d1c34c76240d5fd41cb8093191b478a40123d043a25960da122f5e8"
+        },
+        {
+          "path": "event_date=2026-09-28/event_hour=17/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-28",
+            "event_hour": "17",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "c6a1d06c68e669b4cd1915abe22a5e368f6267dd10bb95b905f136a9c070a9ce"
+        },
+        {
+          "path": "event_date=2026-09-28/event_hour=17/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-28",
+            "event_hour": "17",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "e2015069eb48f79088f751880cb9adb05f0041baa46f1b2921316eb11d157ae1"
+        },
+        {
+          "path": "event_date=2026-09-28/event_hour=18/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-28",
+            "event_hour": "18",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "1b837aaeeb73847c8d154f644653113dc07c7f31b210a02d6a2af4050d8fb35e"
+        },
+        {
+          "path": "event_date=2026-09-28/event_hour=18/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-28",
+            "event_hour": "18",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "c9d988d7715f955909ef01e62a656c95d91e10d9b5beb0f5f43b5df506e17fca"
+        },
+        {
+          "path": "event_date=2026-09-28/event_hour=19/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-28",
+            "event_hour": "19",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "7167c2180355c525643a154df4a8390325b4b53fd6157d7c0af4e970feba6f33"
+        },
+        {
+          "path": "event_date=2026-09-28/event_hour=19/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-28",
+            "event_hour": "19",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5670,
+          "sha256": "eb944268fa758729ee6eef30646b01b165870a1f70ecef44512c5c29eb500861"
+        },
+        {
+          "path": "event_date=2026-09-28/event_hour=20/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-28",
+            "event_hour": "20",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "e8c04d8c9ac65acb33c4484a415aaed90ce5b1b55c2feaf4c1db72672dfe6a90"
+        },
+        {
+          "path": "event_date=2026-09-28/event_hour=20/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-28",
+            "event_hour": "20",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "bae75b3a8d12742d7f87c26c273dd8000c3e893ea86e4880bec415d3bef6b06d"
+        },
+        {
+          "path": "event_date=2026-09-28/event_hour=21/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-28",
+            "event_hour": "21",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "93f915b51aa59eaa9ce96c3b10116ec4c685ca04769b5443b5224a4980c2763a"
+        },
+        {
+          "path": "event_date=2026-09-28/event_hour=21/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-28",
+            "event_hour": "21",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "97f72c95d330a399d44aade8df344f4da223fcb629b49ac34cfb2fec43b48193"
+        },
+        {
+          "path": "event_date=2026-09-28/event_hour=22/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-28",
+            "event_hour": "22",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "6d830d3e80aec8fb0679a89ec2e05e66b54e8c76c889fbc22615da5cdda5c061"
+        },
+        {
+          "path": "event_date=2026-09-28/event_hour=22/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-28",
+            "event_hour": "22",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "8ad65ac10f63a6a04b5a9a9839c8bfdbd7be9417d6c55d162493e41dbca1a231"
+        },
+        {
+          "path": "event_date=2026-09-28/event_hour=23/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-28",
+            "event_hour": "23",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "efc54aa4a84ec33c9b46f495ae0a25a895b5bb86966ed8bfa6bf73c8ac29e4e2"
+        },
+        {
+          "path": "event_date=2026-09-28/event_hour=23/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-28",
+            "event_hour": "23",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "d43bc91ed47326db1edeccfbb4735807d2d0a7eb6b3eb1520a3116e89ae38012"
+        },
+        {
+          "path": "event_date=2026-09-29/event_hour=00/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-29",
+            "event_hour": "00",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "27b35501a04dedf034e658de3133a1150db9641204c14ef4af69264f780aad3e"
+        },
+        {
+          "path": "event_date=2026-09-29/event_hour=00/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-29",
+            "event_hour": "00",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "de0693e8bf6530c9831f2b1f12dde5296d217da81ea72e0eeb0260add602c0c5"
+        },
+        {
+          "path": "event_date=2026-09-29/event_hour=01/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-29",
+            "event_hour": "01",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5874,
+          "sha256": "4f6e32a1a6fec93afde60cbbd3ed6de97c0d2282c7d8210f5293eb32e125e6a3"
+        },
+        {
+          "path": "event_date=2026-09-29/event_hour=01/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-29",
+            "event_hour": "01",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "4ba8c8a696a3b0683190ec69e3d478355347b67b0eab351a3198357c727282ff"
+        },
+        {
+          "path": "event_date=2026-09-29/event_hour=02/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-29",
+            "event_hour": "02",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "9c5eba5f62023f30a14bf1d6fe867050d8c4281a9142c6095af4cd1e83e8273d"
+        },
+        {
+          "path": "event_date=2026-09-29/event_hour=02/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-29",
+            "event_hour": "02",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "30d035f9b85e6a607ab6d20e387e5d8d941768599ae5d8f31d1f0b7277e7c1ef"
+        },
+        {
+          "path": "event_date=2026-09-29/event_hour=03/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-29",
+            "event_hour": "03",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "18e2cb04ced600a7cbc3248469432753fabdc92efebc95c5434ce783ff78510e"
+        },
+        {
+          "path": "event_date=2026-09-29/event_hour=03/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-29",
+            "event_hour": "03",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "36a8567f98be1366874827e92d3eafc2025bbce9332a33763ada3522a02022ac"
+        },
+        {
+          "path": "event_date=2026-09-29/event_hour=04/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-29",
+            "event_hour": "04",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "aea83a102455b247595c08b17ca975b6db016e4a5f607e7fd3f2131c4f759844"
+        },
+        {
+          "path": "event_date=2026-09-29/event_hour=04/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-29",
+            "event_hour": "04",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "6c949d50922789b7758ac38753689436bb7f0aa5ec85f842ee20485115b3698f"
+        },
+        {
+          "path": "event_date=2026-09-29/event_hour=05/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-29",
+            "event_hour": "05",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "35c072600895da0e47a710fb432864a3703ff7b33c6f806587e038bdf1deeb9f"
+        },
+        {
+          "path": "event_date=2026-09-29/event_hour=05/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-29",
+            "event_hour": "05",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "70f99b886ec00968ac0495d373dd5869252b0e39d7ee35f94568cdc0b0a5afe7"
+        },
+        {
+          "path": "event_date=2026-09-29/event_hour=06/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-29",
+            "event_hour": "06",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "d6e22a63570d7d0d56e6c6badc6cc185c1d42f4c57074b4747660d9400709560"
+        },
+        {
+          "path": "event_date=2026-09-29/event_hour=06/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-29",
+            "event_hour": "06",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5672,
+          "sha256": "8d9aa84b3c77a9faccf6421d4dc97c02725678babe73acae9adc3c2859081a63"
+        },
+        {
+          "path": "event_date=2026-09-29/event_hour=07/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-29",
+            "event_hour": "07",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "a2898d6b1b890b14b1d25c1948c58c41e8b8dca17d5006cb6a611b1b580c9f28"
+        },
+        {
+          "path": "event_date=2026-09-29/event_hour=07/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-29",
+            "event_hour": "07",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "7fb36bc597162b4b5eede2a2c57dcd8925ef1d1d73aef031518e2330a72221f0"
+        },
+        {
+          "path": "event_date=2026-09-29/event_hour=08/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-29",
+            "event_hour": "08",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5874,
+          "sha256": "a205d8bb076c8b31855120722329ad03132d711f8ec095fade26697f63b3768a"
+        },
+        {
+          "path": "event_date=2026-09-29/event_hour=08/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-29",
+            "event_hour": "08",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5672,
+          "sha256": "73bd3f13fdaf1981bb7288f46217da3152cc4f272aa30b25513313a7924fc01a"
+        },
+        {
+          "path": "event_date=2026-09-29/event_hour=09/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-29",
+            "event_hour": "09",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "8a5ba8375ebbe506bdcad517aa31a3dc94dec8994cc34d0d625cd9325ce96dac"
+        },
+        {
+          "path": "event_date=2026-09-29/event_hour=09/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-29",
+            "event_hour": "09",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5670,
+          "sha256": "14cea0b10011e85739f79b1266a04a826c4a7762d7ce83da83ce99afbbe6f407"
+        },
+        {
+          "path": "event_date=2026-09-29/event_hour=10/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-29",
+            "event_hour": "10",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "7a277c7b5496b1e031ce7ca568e2ec80fd67c9d24a114b1a8ef469e9a8007b59"
+        },
+        {
+          "path": "event_date=2026-09-29/event_hour=10/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-29",
+            "event_hour": "10",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "73e153df432a0621e007281dd9b15b402a6e46520eaac5286df607e800d7488d"
+        },
+        {
+          "path": "event_date=2026-09-29/event_hour=11/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-29",
+            "event_hour": "11",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "2217ba000387c2bcaa75bd4fa1577328f7d8d32fba6a08b2fe5c50f0824f54ea"
+        },
+        {
+          "path": "event_date=2026-09-29/event_hour=11/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-29",
+            "event_hour": "11",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "eb934c8c979c09f19f7fd9a80befe2e43843c7e2715cb7e048f7016a23838ae4"
+        },
+        {
+          "path": "event_date=2026-09-29/event_hour=12/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-29",
+            "event_hour": "12",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "aed0a2d46f1652640a9d5387136b3f2e63fc0b429719e5fe30a35bd450f65864"
+        },
+        {
+          "path": "event_date=2026-09-29/event_hour=12/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-29",
+            "event_hour": "12",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "14715b2eb82983831960ebbd4c690454e53c4ea6c51d2f700854d591010265a4"
+        },
+        {
+          "path": "event_date=2026-09-29/event_hour=13/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-29",
+            "event_hour": "13",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "84c1f681bd9bce565b2626d76e752a2f3bfa391dce8715874465fe26aa6777bb"
+        },
+        {
+          "path": "event_date=2026-09-29/event_hour=13/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-29",
+            "event_hour": "13",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "268a0cba472607ccb8d8d5a27f46b3e7bbe774680e2eb8ecf7f5f386712042fb"
+        },
+        {
+          "path": "event_date=2026-09-29/event_hour=14/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-29",
+            "event_hour": "14",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "483ad3db96244e16d475aff85e14e11a80ca65ae2a82ad814d094820e7b0de4c"
+        },
+        {
+          "path": "event_date=2026-09-29/event_hour=14/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-29",
+            "event_hour": "14",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5670,
+          "sha256": "a812dc362d40e3166e4204959deb6e713c7f55e855147f217c70b1112ccb84ae"
+        },
+        {
+          "path": "event_date=2026-09-29/event_hour=15/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-29",
+            "event_hour": "15",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "6fd11084b063895bf091d0a5fa6e0830e442b40db10db490677b1510e6efecb0"
+        },
+        {
+          "path": "event_date=2026-09-29/event_hour=15/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-29",
+            "event_hour": "15",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "3692b2cf0cca528391d6b37977013fe2fe0484fc893353b739d02f4998de7101"
+        },
+        {
+          "path": "event_date=2026-09-29/event_hour=16/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-29",
+            "event_hour": "16",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "3276bba53f24cd9eb5e5b648bac3274b0a8c2955bb882bfdd172704013bfddc5"
+        },
+        {
+          "path": "event_date=2026-09-29/event_hour=16/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-29",
+            "event_hour": "16",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "813b5e560a28ed055889d09c643a8978f14825edaa887fa99afe789ee6145b26"
+        },
+        {
+          "path": "event_date=2026-09-29/event_hour=17/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-29",
+            "event_hour": "17",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "1d6c4685d0285bbddcea89f6588a63bb4ce36cfe68ca93ceb53ef31c34f6bac8"
+        },
+        {
+          "path": "event_date=2026-09-29/event_hour=17/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-29",
+            "event_hour": "17",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "a9cff20f3655bacbf36bba6e3080c5740fa241b4b6775a9df0e3b043751d39ed"
+        },
+        {
+          "path": "event_date=2026-09-29/event_hour=18/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-29",
+            "event_hour": "18",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5874,
+          "sha256": "0b97f9a1f131727d407b436a6f4ce219dbaf12dc8330d1b7210ea484098f299e"
+        },
+        {
+          "path": "event_date=2026-09-29/event_hour=18/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-29",
+            "event_hour": "18",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "1429a7b7dc6d61636002b0db9756c0953421e619d24a1f0718916f210190fb84"
+        },
+        {
+          "path": "event_date=2026-09-29/event_hour=19/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-29",
+            "event_hour": "19",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "f210e05be344358776b2d7aaf87c966d414acb1e1e409f386261b96709025789"
+        },
+        {
+          "path": "event_date=2026-09-29/event_hour=19/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-29",
+            "event_hour": "19",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "d34488527161c39e33a18f2ec46ac834037b4ff809b6cc183fe96b7d83189594"
+        },
+        {
+          "path": "event_date=2026-09-29/event_hour=20/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-29",
+            "event_hour": "20",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "cccf8e8204d82c40c68f80023f5836f88e3ef4ea39f8ca004d8cf28687803b54"
+        },
+        {
+          "path": "event_date=2026-09-29/event_hour=20/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-29",
+            "event_hour": "20",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "2feea52944c4a9b5ec710f1b52439a814cc977b996d4bf2e7f22c6e489a44489"
+        },
+        {
+          "path": "event_date=2026-09-29/event_hour=21/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-29",
+            "event_hour": "21",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "ef5a2c24159eab11c1565834160e812e3c9048f2896d4649924347ee6970cd40"
+        },
+        {
+          "path": "event_date=2026-09-29/event_hour=21/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-29",
+            "event_hour": "21",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "581f370a638395fcdcbd7fbb7424d0b3765f32eb61365c6a474ecca891b8fc39"
+        },
+        {
+          "path": "event_date=2026-09-29/event_hour=22/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-29",
+            "event_hour": "22",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "7cf230a231cb9db422810a2806c01f0b58b23e561f58fd7c829fe1fac42773f1"
+        },
+        {
+          "path": "event_date=2026-09-29/event_hour=22/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-29",
+            "event_hour": "22",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "ea3b9ca1c66a8c024f37489827e553212c0f8e6a97130c3437915e6ec7dd178e"
+        },
+        {
+          "path": "event_date=2026-09-29/event_hour=23/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-29",
+            "event_hour": "23",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5875,
+          "sha256": "8d8868434a7cd604891141935435b507b25becef324606ed4d112a7cb9d962e5"
+        },
+        {
+          "path": "event_date=2026-09-29/event_hour=23/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-29",
+            "event_hour": "23",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5672,
+          "sha256": "ce09806f61859e0ad8ffb124c29f962ffe1fea47bafdbaabddaad8619562cf37"
+        },
+        {
+          "path": "event_date=2026-09-30/event_hour=00/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-30",
+            "event_hour": "00",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5875,
+          "sha256": "cac3e8d590b01ac114cd828eda4d5398e59de8e377ec0df2c778cc2625cd5f50"
+        },
+        {
+          "path": "event_date=2026-09-30/event_hour=00/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-30",
+            "event_hour": "00",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5669,
+          "sha256": "d659e876bef34e50284cd0670c7530b7d70b6af22aa1ff1ef9527c477d8b45e1"
+        },
+        {
+          "path": "event_date=2026-09-30/event_hour=01/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-30",
+            "event_hour": "01",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "a8b729af727d787cc96ed0af1cac27298e6666a3a3bf80c2f88e652579e57cf1"
+        },
+        {
+          "path": "event_date=2026-09-30/event_hour=01/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-30",
+            "event_hour": "01",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "18ddf7b0dcc36a21dbeccb52e8bad45d9ce4f7bd93f675de0529eb3ac0167bf3"
+        },
+        {
+          "path": "event_date=2026-09-30/event_hour=02/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-30",
+            "event_hour": "02",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "74dcc58492797ce58acb37350973897e446fa02953d46f15cab9a4bd9ed64d34"
+        },
+        {
+          "path": "event_date=2026-09-30/event_hour=02/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-30",
+            "event_hour": "02",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "a057ebc925eda01fdc6b61e3c05d7553219687313bd41fb0734fe741474fe7b5"
+        },
+        {
+          "path": "event_date=2026-09-30/event_hour=03/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-30",
+            "event_hour": "03",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "0035a0f1af9037a40f5719c30d9317ecb091036a613720a54ed3553af1abfd7a"
+        },
+        {
+          "path": "event_date=2026-09-30/event_hour=03/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-30",
+            "event_hour": "03",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5669,
+          "sha256": "17d611e4c2210963b4b390fb40feb911fbfc09f112d51ccc29e1e46325e2bf65"
+        },
+        {
+          "path": "event_date=2026-09-30/event_hour=04/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-30",
+            "event_hour": "04",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "d6666557d369b37af93e02a844b15244ac0fe744e0d49664a2a805967dc08824"
+        },
+        {
+          "path": "event_date=2026-09-30/event_hour=04/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-30",
+            "event_hour": "04",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "77747c5c112c52355ca56aaf76775c5338417e82e189293128f0f601e7976022"
+        },
+        {
+          "path": "event_date=2026-09-30/event_hour=05/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-30",
+            "event_hour": "05",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "964365ee4765ccc0cee9f32995e9f66e8299239002ce6d8c6393430172c15abe"
+        },
+        {
+          "path": "event_date=2026-09-30/event_hour=05/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-30",
+            "event_hour": "05",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5672,
+          "sha256": "283ab143465f839d9c3388450938ab53739fdab5b93015ecf771638e5a572605"
+        },
+        {
+          "path": "event_date=2026-09-30/event_hour=06/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-30",
+            "event_hour": "06",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "e810eef7e68ef99df9ad5f67078891ac361bfdde9599cdd854b015cbacd099b0"
+        },
+        {
+          "path": "event_date=2026-09-30/event_hour=06/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-30",
+            "event_hour": "06",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "3e1992295f06fb64113dc634b4f93b36efe7b5bfec1edee1ce8352d6b5083a88"
+        },
+        {
+          "path": "event_date=2026-09-30/event_hour=07/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-30",
+            "event_hour": "07",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "6320f3c5fff9db7b679731f173dbbbe81c3e1af87de87b3aede2267000de0a69"
+        },
+        {
+          "path": "event_date=2026-09-30/event_hour=07/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-30",
+            "event_hour": "07",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "65111015233c2da184f336f651c12660c4a7c91017a84fcf5b16a620dc930a0c"
+        },
+        {
+          "path": "event_date=2026-09-30/event_hour=08/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-30",
+            "event_hour": "08",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5875,
+          "sha256": "5c56c34df4ab8fb3b59ca60950e60d11ac01e60f7f2387c68c6d583fac2cf3d0"
+        },
+        {
+          "path": "event_date=2026-09-30/event_hour=08/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-30",
+            "event_hour": "08",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "9072b49eba8ab0cb61784d36cb474f99b2b6aff32e4ce006dbdd5ff31391ecd4"
+        },
+        {
+          "path": "event_date=2026-09-30/event_hour=09/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-30",
+            "event_hour": "09",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5871,
+          "sha256": "61368d0d1606a7a84ef3347b52f48a5da7068bbc535b26d5b1a43a25e7af9035"
+        },
+        {
+          "path": "event_date=2026-09-30/event_hour=09/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-30",
+            "event_hour": "09",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "83ad350b3c7801867db0710f96a84ec0d59915b4e9c80a8445c599428787632b"
+        },
+        {
+          "path": "event_date=2026-09-30/event_hour=10/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-30",
+            "event_hour": "10",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "0d6a92abdceb818bd1bfe4a04da75705658e0135bbef0914eed1d51031ae897c"
+        },
+        {
+          "path": "event_date=2026-09-30/event_hour=10/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-30",
+            "event_hour": "10",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "57d4be4c3b6f967179cc3108b43719c5cbc465f4902b3d1071e0781c06f2473c"
+        },
+        {
+          "path": "event_date=2026-09-30/event_hour=11/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-30",
+            "event_hour": "11",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "3387a70aa0f0e46cb73b345f4a8c8bf59d62462b59ccea571db482674c7efab3"
+        },
+        {
+          "path": "event_date=2026-09-30/event_hour=11/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-30",
+            "event_hour": "11",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5672,
+          "sha256": "ce3002512cc9cb8c2a5dc878f342a1a2e1e6c1355a3e3b7f0c6fc3f5a8217e09"
+        },
+        {
+          "path": "event_date=2026-09-30/event_hour=12/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-30",
+            "event_hour": "12",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5873,
+          "sha256": "92d8f3e6f3393d8ae4d078d4c18be00e2f5c83e4d8a4ff839bebcca36165f7f0"
+        },
+        {
+          "path": "event_date=2026-09-30/event_hour=12/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-30",
+            "event_hour": "12",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "9f2ecff1cf6991d250df2bb072d0cc10ba367f96fa2935e5d1e175e956eeb7ca"
+        },
+        {
+          "path": "event_date=2026-09-30/event_hour=13/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-30",
+            "event_hour": "13",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "2dc4ff8463583e486fe7de34fe4d413cc285bcca37e0756e92ea3b22971a4b63"
+        },
+        {
+          "path": "event_date=2026-09-30/event_hour=13/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-30",
+            "event_hour": "13",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5669,
+          "sha256": "639d333b35ffd5fb441db2387b320c7deff1ea481c7456d939c65712491e179e"
+        },
+        {
+          "path": "event_date=2026-09-30/event_hour=14/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-30",
+            "event_hour": "14",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "8ee612fa2df3880f709f8cf04c6c27c19d048e898ef1c50251cb61532f64dc23"
+        },
+        {
+          "path": "event_date=2026-09-30/event_hour=14/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-30",
+            "event_hour": "14",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "1460e4abd1d4626577c79d497736ba4f86d2d15a5bb798fbfaf7e423d4ecc4f2"
+        },
+        {
+          "path": "event_date=2026-09-30/event_hour=15/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-30",
+            "event_hour": "15",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "425020201e423b4ab906219d4489d820d807a0acc9931a734eb31daa027aa442"
+        },
+        {
+          "path": "event_date=2026-09-30/event_hour=15/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-30",
+            "event_hour": "15",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "60b10e964dcdd1fe25abcc25c2b6abda80a4025cadbc2490d098e345f7fecb86"
+        },
+        {
+          "path": "event_date=2026-09-30/event_hour=16/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-30",
+            "event_hour": "16",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5872,
+          "sha256": "0c6d509191bc042486d6c6657379baf3f1fa1511c7bdbe83f45c77e3853d99bd"
+        },
+        {
+          "path": "event_date=2026-09-30/event_hour=16/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-30",
+            "event_hour": "16",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "069f7d6d460d4b5405cb265da8527d1c545b88b96bd116135fc0ca8f9337c4fd"
+        },
+        {
+          "path": "event_date=2026-09-30/event_hour=17/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-30",
+            "event_hour": "17",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "5529a920778614e355a4df783cdadb1237d390d975181896b91c81d515fed85a"
+        },
+        {
+          "path": "event_date=2026-09-30/event_hour=17/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-30",
+            "event_hour": "17",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5669,
+          "sha256": "4cf4d1fe330b1c011117b24241432e67d40f535f5f3f6624955612e82cc83bbb"
+        },
+        {
+          "path": "event_date=2026-09-30/event_hour=18/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-30",
+            "event_hour": "18",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "01319c5407ab7e67912a17dad3f55ad98208aca1c0b4c70d386f83bf70e6f594"
+        },
+        {
+          "path": "event_date=2026-09-30/event_hour=18/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-30",
+            "event_hour": "18",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "f9ef74f6d681793ac5f478a5607188e03d990839183a94dd4e9c9645fff40d68"
+        },
+        {
+          "path": "event_date=2026-09-30/event_hour=19/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-30",
+            "event_hour": "19",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "b3bea6d4ae6a3ba5a4a32e18b8ccfb89f0aac1f3f1d7b73911d99149f0cee4b5"
+        },
+        {
+          "path": "event_date=2026-09-30/event_hour=19/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-30",
+            "event_hour": "19",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "57fee74bed1cf73b3a7422eb91d8a18d97532a5292132184d5e64ad159d04f0b"
+        },
+        {
+          "path": "event_date=2026-09-30/event_hour=20/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-30",
+            "event_hour": "20",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5874,
+          "sha256": "1afeb8fa1410e42f1dc323037747a66f3edb25047d063a50fcd44f25c04b0113"
+        },
+        {
+          "path": "event_date=2026-09-30/event_hour=20/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-30",
+            "event_hour": "20",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "6ecaafc0e054b5eb3ecd2e23fb08432ffc8e6eb8ea4be5cdded8ef350f0e7902"
+        },
+        {
+          "path": "event_date=2026-09-30/event_hour=21/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-30",
+            "event_hour": "21",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5871,
+          "sha256": "ce8a4f6431d6aad47d854a85b6c293262bf654d8ba1e5899bb7d24a6eb7242fe"
+        },
+        {
+          "path": "event_date=2026-09-30/event_hour=21/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-30",
+            "event_hour": "21",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "ef4894e9db0fc8e2d198a5a9696aacc3ae3d965d441c104d4cbc62e83eec828f"
+        },
+        {
+          "path": "event_date=2026-09-30/event_hour=22/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-30",
+            "event_hour": "22",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "9849542d61cd4bc781e0f789506c99f03275c4599c62f00f267f4c2ae481b5da"
+        },
+        {
+          "path": "event_date=2026-09-30/event_hour=22/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-30",
+            "event_hour": "22",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5670,
+          "sha256": "36f69364b8ed5a967b38a5defc31b80033f49020b238de15d3ee9e585eab37a4"
+        },
+        {
+          "path": "event_date=2026-09-30/event_hour=23/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-30",
+            "event_hour": "23",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5874,
+          "sha256": "794bc8e792fa23fdf8a1df2feab096bda12b8c6feac059eaaf5babd1bbcdd0d1"
+        },
+        {
+          "path": "event_date=2026-09-30/event_hour=23/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-09-30",
+            "event_hour": "23",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "6c056ea08962f1ab0ae55cdcd57c9f93dd299bd068689a95a9be7bfca1bb6e6c"
+        },
+        {
+          "path": "event_date=2026-10-01/event_hour=00/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-10-01",
+            "event_hour": "00",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "85c1542ba4bd274057ec4275f62b8ef79ba1cfa2de98e9f81cbdbd17df0dbac3"
+        },
+        {
+          "path": "event_date=2026-10-01/event_hour=00/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-10-01",
+            "event_hour": "00",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "1c90ccaa16189653de50cdd149fb6b93aee94b3bff712fcce1af5c2e631985a1"
+        },
+        {
+          "path": "event_date=2026-10-01/event_hour=01/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-10-01",
+            "event_hour": "01",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5874,
+          "sha256": "bdd2066a6f28d418f7169993f692d1029ac356e042beeb121f4bd0ea6425b9a3"
+        },
+        {
+          "path": "event_date=2026-10-01/event_hour=01/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-10-01",
+            "event_hour": "01",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5670,
+          "sha256": "16665ae88111fae59939c3fc54adeea1cd4b3ca6a7db5236d96eeee6a5615714"
+        },
+        {
+          "path": "event_date=2026-10-01/event_hour=02/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-10-01",
+            "event_hour": "02",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "1d4e8ce925291bc6791bc28c3422b59abbbe4d3a4498e9a69ca5c19fcae8b26b"
+        },
+        {
+          "path": "event_date=2026-10-01/event_hour=02/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-10-01",
+            "event_hour": "02",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "f218d00fd72d7025dce779876d20065ee7e2c2903f32920d4a72333d7ef7f474"
+        },
+        {
+          "path": "event_date=2026-10-01/event_hour=03/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-10-01",
+            "event_hour": "03",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "5e6be1c5e648508d1b2dfa39ade5dcb1f1669be20cd27e0000bf3232742ce52f"
+        },
+        {
+          "path": "event_date=2026-10-01/event_hour=03/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-10-01",
+            "event_hour": "03",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "66477f35dd6d804812e070043da43fad095ba15111c8189b228c63ebbe403d0a"
+        },
+        {
+          "path": "event_date=2026-10-01/event_hour=04/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-10-01",
+            "event_hour": "04",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5877,
+          "sha256": "85453620c078687a9b723a2c4a5d9fd33da247f614bcd14e6381a371dade44cf"
+        },
+        {
+          "path": "event_date=2026-10-01/event_hour=04/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-10-01",
+            "event_hour": "04",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "534c239751ef5bb6177558a1d6ab47b2a7ffc18a80a36a85e99b2d7ea168bcbd"
+        },
+        {
+          "path": "event_date=2026-10-01/event_hour=05/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-10-01",
+            "event_hour": "05",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5878,
+          "sha256": "096bc2462d700020241a512f0bacd7672cde7d02f860dcc3e0d83e42ec8373fb"
+        },
+        {
+          "path": "event_date=2026-10-01/event_hour=05/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-10-01",
+            "event_hour": "05",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "5c4156093b47a502d18f42b8d8f1d193b42c6a6f0ae1eca51f3f6a352dbc7342"
+        },
+        {
+          "path": "event_date=2026-10-01/event_hour=06/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-10-01",
+            "event_hour": "06",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "8eacad038f0c1204933e1d9e507a8748bc18d9697039478e13063f561a0cab7e"
+        },
+        {
+          "path": "event_date=2026-10-01/event_hour=06/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-10-01",
+            "event_hour": "06",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "79d2083640907add19fb943e5aaceda73ed4801524502ced979d18e7e73f2c17"
+        },
+        {
+          "path": "event_date=2026-10-01/event_hour=07/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-10-01",
+            "event_hour": "07",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "c81e5771424223f9d3fcb9ebd291a280024fe6617a7535cc472fe018350678df"
+        },
+        {
+          "path": "event_date=2026-10-01/event_hour=07/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-10-01",
+            "event_hour": "07",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5668,
+          "sha256": "dd3a369bab8a5f56fcda661de83f3fed5138488d1fdbc18f7acc1218d7ddc266"
+        },
+        {
+          "path": "event_date=2026-10-01/event_hour=08/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-10-01",
+            "event_hour": "08",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "00f5df140243d208ecacf9361fb38a2616b6096484ab625908be9d5132f67c0e"
+        },
+        {
+          "path": "event_date=2026-10-01/event_hour=08/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-10-01",
+            "event_hour": "08",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "0f71c45da56d271f1f1e5b67b8e78fa3d6b23ee8585c76f27f19278813a6a7fc"
+        },
+        {
+          "path": "event_date=2026-10-01/event_hour=09/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-10-01",
+            "event_hour": "09",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "c88e3b1723b36a185ef4471e6914f587e5843206fc0b62359175353554d04f2f"
+        },
+        {
+          "path": "event_date=2026-10-01/event_hour=09/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-10-01",
+            "event_hour": "09",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5670,
+          "sha256": "9b4d0882ee5bf48d5e5e72c5bf37acf702367a313d775695f5b3ed4d1010a206"
+        },
+        {
+          "path": "event_date=2026-10-01/event_hour=10/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-10-01",
+            "event_hour": "10",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "61e3c4d59c844a740694fa26642ccaeb9ea73619616249827b55f970167049c5"
+        },
+        {
+          "path": "event_date=2026-10-01/event_hour=10/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-10-01",
+            "event_hour": "10",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "ce876a06e3454bd2fc3e55d47512f5b94de802871290efcb6750e7f9095de014"
+        },
+        {
+          "path": "event_date=2026-10-01/event_hour=11/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-10-01",
+            "event_hour": "11",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5868,
+          "sha256": "e19eb4035138c25d19d6a8087762e9ac760e9ee2ec9efcb835c7318d028693e6"
+        },
+        {
+          "path": "event_date=2026-10-01/event_hour=11/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-10-01",
+            "event_hour": "11",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "cbae946ae326283b225a10192a4a08dbde8a044cd432c4d3bc364503d01f1b9e"
+        },
+        {
+          "path": "event_date=2026-10-01/event_hour=12/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-10-01",
+            "event_hour": "12",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "fe1294cdcb4102e3baf1780b06880b5b2ac3daedab7a524c3d750e6a2e68818c"
+        },
+        {
+          "path": "event_date=2026-10-01/event_hour=12/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-10-01",
+            "event_hour": "12",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5670,
+          "sha256": "0c9b1106525ac01a2fd909f5ee4d19a30d00223351e5b808d6d1aadd1508e1f2"
+        },
+        {
+          "path": "event_date=2026-10-01/event_hour=13/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-10-01",
+            "event_hour": "13",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "236263566dda4e74501cb1454884f1e4ae47ebfab4232cc17718db1aa174a090"
+        },
+        {
+          "path": "event_date=2026-10-01/event_hour=13/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-10-01",
+            "event_hour": "13",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "6c1065a40db438c28870e5370997d738389207314a18de64ca2774a6c8bd2699"
+        },
+        {
+          "path": "event_date=2026-10-01/event_hour=14/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-10-01",
+            "event_hour": "14",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "3c61690a19fec3796230e30a3bd3477674a5b22be9c03b91e218d4017232ede0"
+        },
+        {
+          "path": "event_date=2026-10-01/event_hour=14/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-10-01",
+            "event_hour": "14",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "4ec59f3a8dc89737615bf01b0e54cd1b117541b53be35c82880bc1d5cf81a87f"
+        },
+        {
+          "path": "event_date=2026-10-01/event_hour=15/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-10-01",
+            "event_hour": "15",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "ab0e4dc29dde6fb325a05065ec68e6ec94bdabcf204f7fe0c8a4b4a193baf4ad"
+        },
+        {
+          "path": "event_date=2026-10-01/event_hour=15/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-10-01",
+            "event_hour": "15",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5670,
+          "sha256": "91439b0384ba7a0bcfbebb719c38568de0a1668595c99bfffb57920dadd0a152"
+        },
+        {
+          "path": "event_date=2026-10-01/event_hour=16/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-10-01",
+            "event_hour": "16",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "82a3ed6611d1831b9e164dedad2e1d0a94e64de6cf326a3d14055d8ecbb41438"
+        },
+        {
+          "path": "event_date=2026-10-01/event_hour=16/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-10-01",
+            "event_hour": "16",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5672,
+          "sha256": "498b0a55420f399b4d73cf720e1db7533de2d21a5a3178e6313f0852cd46d5db"
+        },
+        {
+          "path": "event_date=2026-10-01/event_hour=17/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-10-01",
+            "event_hour": "17",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5875,
+          "sha256": "6447619e477821ebdd4365e45edfb56379ebc56849572cbf64afe990d6ed7ec3"
+        },
+        {
+          "path": "event_date=2026-10-01/event_hour=17/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-10-01",
+            "event_hour": "17",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "7ae753f21ad5969993dc1b8f92111252a39e0f59b6efe32b0f8876ffcde4d652"
+        },
+        {
+          "path": "event_date=2026-10-01/event_hour=18/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-10-01",
+            "event_hour": "18",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "514ba89f7cb1e5d3684914fa48d6daf43bd63483cafe1cb1ab7c24f10dd32864"
+        },
+        {
+          "path": "event_date=2026-10-01/event_hour=18/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-10-01",
+            "event_hour": "18",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "d04e2a08c4f8053894ac09c02ed551967ce9afc407085be1ba5cf45619e98251"
+        },
+        {
+          "path": "event_date=2026-10-01/event_hour=19/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-10-01",
+            "event_hour": "19",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "6ddf4eab0bc205123516ec30fbe000ac8fc490cb2b1e8df6382ae819ffd2bd2d"
+        },
+        {
+          "path": "event_date=2026-10-01/event_hour=19/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-10-01",
+            "event_hour": "19",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "cd4fe5a3021f8c43f3687b55397e21cd677d50dafcfa6dd1d7bf08ba2259a3fd"
+        },
+        {
+          "path": "event_date=2026-10-01/event_hour=21/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-10-01",
+            "event_hour": "21",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5872,
+          "sha256": "ff85191e78d1cd945f6a1085292df5d8531b04fa52de6b2894abf49be451b3aa"
+        },
+        {
+          "path": "event_date=2026-10-01/event_hour=21/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-10-01",
+            "event_hour": "21",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5670,
+          "sha256": "93c13f5d7fbf8fa7378426798369b1e3b068d67937c479a3f96ed77946d94758"
+        },
+        {
+          "path": "event_date=2026-10-01/event_hour=23/project=en/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-10-01",
+            "event_hour": "23",
+            "project": "en"
+          },
+          "rows": 6,
+          "size_bytes": 5876,
+          "sha256": "ce6e269c660fa129c2f8e031a0d335856718006e535ecf3b1ca8f5f140ea1861"
+        },
+        {
+          "path": "event_date=2026-10-01/event_hour=23/project=vi/part-00000.parquet",
+          "partition": {
+            "event_date": "2026-10-01",
+            "event_hour": "23",
+            "project": "vi"
+          },
+          "rows": 4,
+          "size_bytes": 5671,
+          "sha256": "a93276e8c3f10084230151f7aa6f597dcc6f7a73c5519add300cfd53e3033d5e"
+        }
+      ]
+    },
+    "schema_fields": [
+      {
+        "name": "schema_version",
+        "type": "string"
+      },
+      {
+        "name": "event_id",
+        "type": "string"
+      },
+      {
+        "name": "event_time",
+        "type": "string"
+      },
+      {
+        "name": "event_end_time",
+        "type": "string"
+      },
+      {
+        "name": "event_date",
+        "type": "string"
+      },
+      {
+        "name": "event_hour",
+        "type": "string"
+      },
+      {
+        "name": "project",
+        "type": "string"
+      },
+      {
+        "name": "raw_project",
+        "type": "string"
+      },
+      {
+        "name": "access",
+        "type": "string"
+      },
+      {
+        "name": "page_title",
+        "type": "string"
+      },
+      {
+        "name": "views",
+        "type": "int64"
+      },
+      {
+        "name": "content_size",
+        "type": "int64"
+      },
+      {
+        "name": "source_filename",
+        "type": "string"
+      },
+      {
+        "name": "source_sha256",
+        "type": "string"
+      },
+      {
+        "name": "source_line_number",
+        "type": "int64"
+      },
+      {
+        "name": "snapshot_id",
+        "type": "string"
+      },
+      {
+        "name": "run_id",
+        "type": "string"
+      },
+      {
+        "name": "branch",
+        "type": "string"
+      }
+    ]
+  }
+}
