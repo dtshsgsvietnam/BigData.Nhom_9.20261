@@ -1,0 +1,24 @@
+# Use only for an isolated PLATFORM integration run. Workers share the run's
+# scratch output because the DATA command writes to a local filesystem.
+services:
+  spark-worker-a:
+    volumes:
+      - "${WAO_BATCH_WORKSPACE:?Set WAO_BATCH_WORKSPACE}:/batch"
+  spark-worker-b:
+    volumes:
+      - "${WAO_BATCH_WORKSPACE:?Set WAO_BATCH_WORKSPACE}:/batch"
+  spark-data-client:
+    build:
+      context: ./spark
+      dockerfile: Dockerfile.batch
+    image: wao-spark-data-check:3.5.7
+    profiles: [tools]
+    hostname: spark-data-client
+    entrypoint: ["/opt/spark/bin/spark-submit"]
+    environment:
+      PYTHONPATH: /data-handoff
+    volumes:
+      - "${WAO_DATA_CHECKOUT:?Set WAO_DATA_CHECKOUT}:/data-handoff:ro"
+      - "${WAO_BATCH_WORKSPACE:?Set WAO_BATCH_WORKSPACE}:/batch"
+      - ./spark/batch_entry.py:/platform/batch_entry.py:ro
+    mem_limit: 2560m

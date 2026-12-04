@@ -39,6 +39,10 @@ Nếu dùng một prompt, nối hai prompt và yêu cầu agent làm tới mốc
 
 Mốc đợt 1 là chart batch với dữ liệu thật từ một snapshot mẫu. PB-501 đi song song. Đường batch có thể nghiệm thu trước khi STREAM có producer/consumer.
 
+Lab ngày 03/12/2026 đã chạy đường batch này từ MinIO tới Superset bằng DATA
+PB-301 trên PR #146, có phép thử lỗi trước publish và chạy lại. Xem
+[kết quả từng issue](../reports/platform-lab/evidence.md) và các phụ thuộc nghiệm thu.
+
 ## Đợt 2 — replay, benchmark và bàn giao
 
 | Issue | Phụ thuộc trong issue | Việc làm và bằng chứng nghiệm thu |
@@ -64,7 +68,7 @@ Mốc đợt 1 là chart batch với dữ liệu thật từ một snapshot mẫ
 | Fault và benchmark | Cung cấp tài nguyên/metrics và thao tác hạ tầng cho bài lab; PB-701/PB-703 đo batch/serving | STREAM sở hữu replay-rate và fault PB-707/PB-801/PB-802/PB-804/PB-806, gồm kịch bản, thực thi, offsets, recovery và kết luận. |
 | Hướng dẫn và trình bày | PB-901, PB-902, PB-903, PB-906 | STREAM cung cấp lệnh replay, kết quả thí nghiệm và semantics; dùng các artifact liên quan cho PB-905/PB-907. |
 
-**Khởi động ngay** PB-201/202/203/601/602 và phần hạ tầng PB-501. PB-603/609 đợi DATA PB-301 để kiểm chứng đường batch thật. Các mốc cần STREAM là config cuối PB-501, kiểm chứng thật PB-604, phần replay của PB-605/PB-902 và kết quả thí nghiệm trong PB-903. PB-906 nhận phụ thuộc STREAM gián tiếp qua PB-903/PB-904.
+Các mốc cần STREAM là config cuối PB-501, kiểm chứng thật PB-604, phần replay của PB-605/PB-902 và kết quả thí nghiệm trong PB-903. PB-906 nhận phụ thuộc STREAM gián tiếp qua PB-903/PB-904.
 
 ## Cách bàn giao từng issue
 

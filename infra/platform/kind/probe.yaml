@@ -1,0 +1,43 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: wao-platform-check
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: worker-storage
+  namespace: wao-platform-check
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: standard
+  resources:
+    requests:
+      storage: 128Mi
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: storage-probe
+  namespace: wao-platform-check
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      nodeSelector:
+        kubernetes.io/hostname: wao-platform-worker
+      containers:
+        - name: probe
+          image: busybox:1.37.0
+          command: ["/bin/sh", "-ec", "echo wao-platform > /volume/probe; test \"$(cat /volume/probe)\" = wao-platform; echo 'PASS worker PVC readback'"]
+          resources:
+            requests: { cpu: 25m, memory: 16Mi }
+            limits: { cpu: 100m, memory: 32Mi }
+          volumeMounts:
+            - name: storage
+              mountPath: /volume
+      volumes:
+        - name: storage
+          persistentVolumeClaim:
+            claimName: worker-storage
