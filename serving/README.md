@@ -9,7 +9,7 @@ batch, STREAM quyết định khi nào window replay finalized.
 | Bảng | Grain / khóa logic | Trạng thái |
 |---|---|---|
 | `wao.history_hourly` | Snapshot/run/branch/hour/project/metric/access | Loader đã triển khai, all-access, finalized |
-| `wao.replay_hourly` | Cùng shape với history, bảng riêng | DDL đã có, tích hợp PB-604 sau PB-505/PB-506 |
+| `wao.replay_hourly` | Cùng grain với history, bảng riêng | Loader đã kiểm trên fixture PB-007, chờ artifact PB-505/PB-506 |
 | `wao.pageview_detail` | Snapshot/run/branch/event_id, giữ source provenance | DDL cho `pageviews-event-v1`. Loader detail thuộc các bước serving tiếp theo |
 | `wao.attention_scores` | Snapshot/run/branch/metric_version/hour/project/page | Projection cho `pageviews-attention-v1` và `attention-zscore-v1`, chờ DATA xác nhận |
 
@@ -24,8 +24,11 @@ Scope loader hiện là hourly project. Daily/page/topN và các biến thể at
   Giữ nguyên raw title, project chuẩn hóa và `access` theo PB-007.
 - History/replay hourly cùng nhận `pageviews-hourly-v1`, metric
   `hourly_project_views` và `access=all`. Một row là một UTC hour và project
-  trong đúng một snapshot/run. Metadata dự kiến cho replay phải được STREAM
-  xác nhận tại PB-506 trước khi tích hợp PB-604.
+  trong đúng một snapshot/run. Loader replay hiện nhận
+  `aggregate-manifest-v1`, `branch=replay`, `status=FINALIZED` và marker
+  `_SUCCESS` với dataset `metric=hourly_project_views/part-00000.parquet`.
+  Mọi row mang đúng branch, run và snapshot trong manifest. STREAM cần xác
+  nhận mapping này hoặc cung cấp artifact tương thích khi output PB-506 sẵn sàng.
 - Attention nhận `z_score` từ DATA vào cột `score`, giữ giá trị NULL khi
   DATA chưa đủ baseline. `baseline_mean` và `baseline_std` đến từ cùng output
   attention. Bảng này chỉ phục vụ điểm theo page/hour. Dữ liệu episode và
@@ -51,9 +54,19 @@ hai bảng có cấu trúc tương thích. [Tài liệu ClickHouse](https://clic
 lại bằng manifest cũ để đối chiếu trạng thái. Nếu tiến trình bị kill trước khi
 dọn staging, bảng staging có thể còn lại và cần người vận hành kiểm tra.
 ClickHouse user quản trị của lab thực hiện load. Superset dùng user chỉ có SELECT
-trên history. Khi đưa vào môi trường dùng chung, cấp user loader riêng với các
+trên các bảng hourly được dùng. Khi đưa vào môi trường dùng chung, cấp user loader riêng với các
 quyền staging và publish cần thiết.
 
-Các truy vấn đặt rõ snapshot, run, branch, access và metric. History/replay là
-hai nguồn đối chiếu riêng. Biểu đồ smoke chỉ đọc một history run, sau khi
-kiểm đối chiếu được count và SUM qua Superset API.
+Các truy vấn đặt rõ snapshot, run, branch, access và metric. Dashboard tạo hai
+chart riêng cho hai run đã chọn và kiểm count, SUM và views theo project qua
+Superset API.
+
+```powershell
+python -m serving.load_replay --manifest <replay-dir>/aggregate_manifest.json --env-file data/platform-lab/.env
+python -m serving.compare_hourly --snapshot <snapshot> --history-run <history> --replay-run <replay>
+python -m dashboard.create_run_dashboard --snapshot <snapshot> --history-run <history> --replay-run <replay>
+```
+
+`compare_hourly` yêu cầu cả hai run đã có dữ liệu và trả exit code 1 khi có
+khác biệt. Dashboard giữ riêng dữ liệu của mỗi nhánh để so sánh. Biểu đồ TopN,
+page detail và attention sẽ dùng thêm các artifact đã bàn giao và run đã nạp.

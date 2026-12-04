@@ -77,6 +77,23 @@ lab. Chia sẻ credential của issuer hoặc URL trong log sẽ mở rộng quy
 giao diện upload dự kiến. Luồng PB-106 dùng chung cần DATA/PLATFORM duyệt cách
 bàn giao hoặc chọn backend hỗ trợ enforcement ở policy.
 
+Để người vận hành publish **manifest do DATA PB-106 tạo**, dùng lệnh dưới đây.
+Thư mục chứa manifest cần có các file raw đúng tên và checksum. Dùng lại cùng
+scope/snapshot/run khi retry. Bắt đầu từ lab MinIO đã dựng và đã cài
+`infra/platform/requirements.txt`.
+
+```powershell
+./infra/platform/publish-data-snapshot.ps1 -Manifest <raw-dir>/manifest.json -Scope scope-data-001 -RunId data-run-001
+$env:PYTHONPATH = 'data/platform-lab/python'
+python -X utf8 infra/platform/minio/raw_handoff.py data/platform-lab/scope-data-001 fetch data/platform-lab/data-reader-check
+python -X utf8 infra/platform/minio/raw_handoff.py data/platform-lab/scope-data-001 fetch data/platform-lab/replay-reader-check --role REPLAY
+```
+
+Scope tạo riêng quyền history-processor, replay-producer và replay-processor.
+Chia quyền theo từng role. Giữ file thông tin tài khoản tổng hợp trong máy lab
+của người vận hành. Script thu hồi issuer khi publish kết thúc. Dùng path tải
+về mới cho từng lượt kiểm checksum.
+
 ## Kafka lab
 
 ```powershell
@@ -141,6 +158,27 @@ artifact đã tải về từ object storage mà không sửa manifest.
 ```powershell
 python -X utf8 -m serving.load_history --manifest <output-dir>/aggregate_manifest.json --env-file data/platform-lab/.env
 python -X utf8 -m dashboard.create_batch_chart --snapshot <snapshot-id> --run-id <run-id>
+```
+
+## Replay serving, so sánh và benchmark
+
+Trên lab đang chạy, dùng một workspace và run ID mới. Lệnh dưới sinh hai artifact
+replay và một artifact history từ PB-007, tiêm lỗi trước publish, tiếp tục nạp
+và kiểm cô lập bảng/run. Đây là fixture serving của PLATFORM. Khi STREAM bàn
+giao PB-506, dùng đúng manifest của run để nạp và đối chiếu.
+
+```powershell
+python -X utf8 -m serving.verify_replay_loader --workspace data/platform-lab/replay-check-002 --run-id replay-check-002
+python -X utf8 -m dashboard.create_run_dashboard --snapshot pageviews-contract-fixture-v1 --history-run replay-check-002 --replay-run replay-check-002-second
+```
+
+PB-701 so truy vấn hourly project trên ClickHouse detail và aggregate. Hai
+manifest phải đến từ cùng một snapshot và aggregate phải tham chiếu checksum
+của curated manifest. Lệnh ghi bằng chứng gồm 2 vòng warm-up, 5 cặp đo theo
+thứ tự luân phiên, median, scan metrics và thời gian precompute riêng.
+
+```powershell
+python -X utf8 -m experiments.serving_benchmark --curated-manifest <curated>/output_manifest.json --aggregate-manifest <history>/aggregate_manifest.json --start 2026-09-30T23:00:00Z --end 2026-10-01T00:00:00Z --report data/platform-lab/pb701-check.json
 ```
 
 Chi tiết khóa, công bố và phạm vi loader ở [serving contract](../../serving/README.md).

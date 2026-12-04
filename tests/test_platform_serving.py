@@ -7,6 +7,7 @@ import tempfile
 import unittest
 
 from serving.load_history import DATA_FILE, KEYS, METRIC, VERSION, load, manifest_input
+from serving.compare_hourly import compare
 
 
 class ServingManifestTests(unittest.TestCase):
@@ -44,3 +45,23 @@ class ServingManifestTests(unittest.TestCase):
             self.manifest.write_text(json.dumps({**self.payload, **override}), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, error):
                 manifest_input(self.manifest)
+
+    def test_replay_manifest_is_accepted_only_by_replay_entry_point(self):
+        def no_database(*args, **kwargs):
+            self.fail("loader contacted database before checking the branch")
+
+        with self.assertRaisesRegex(ValueError, "replay manifest"):
+            load(no_database, self.manifest, branch="replay")
+        self.manifest.write_text(json.dumps({**self.payload, "branch": "replay"}), encoding="utf-8")
+        self.assertEqual(manifest_input(self.manifest, "replay")[:2], ("sample", "run-001"))
+        with self.assertRaisesRegex(ValueError, "history manifest"):
+            load(no_database, self.manifest)
+
+    def test_compare_refuses_to_report_a_match_when_a_run_is_absent(self):
+        def client(sql, params):
+            self.assertNotIn("UNION ALL", sql)
+            rows = 1 if params["run"] == "history-run" else 0
+            return json.dumps({"rows": rows, "views": rows, "keys": rows, "hashes": []})
+
+        with self.assertRaisesRegex(ValueError, "Both runs must be published"):
+            compare(client, "sample", "history-run", "absent")

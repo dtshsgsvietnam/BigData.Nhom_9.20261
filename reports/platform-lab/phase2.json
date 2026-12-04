@@ -1,0 +1,232 @@
+{
+  "date": "2026-12-04",
+  "runtime": {
+    "deployment": "Docker Desktop Linux/amd64, one host",
+    "docker_engine": "29.3.1",
+    "docker_logical_cpus": 22,
+    "docker_memory_bytes": 16561889280
+  },
+  "base_commit": "2fa928329ee5453c468b8fa502e83e93ed6a1ee8",
+  "raw_handoff": {
+    "source": {
+      "name": "pageviews-20261001-000000.gz",
+      "source_url": "https://dumps.wikimedia.org/other/pageviews/2026/2026-10/pageviews-20261001-000000.gz",
+      "sha256": "9b1b44b97dc8891e0ad8dde5ff0eb37f470d7a155abfe22eaf3048d564ae063e",
+      "size_bytes": 36784758,
+      "event_time": "2026-09-30T23:00:00Z",
+      "event_end_time": "2026-10-01T00:00:00Z",
+      "gzip_crc_verified": true,
+      "status": "present"
+    },
+    "initial_publish": {
+      "status": "PASS",
+      "manifest_uri": "s3://wao/raw/snapshots/platform-data-sample-v1/manifest.json",
+      "manifest_sha256": "decef3936c710c467d4cd1729a954e514bfb9d2b68340f7793fb03b3e99a6a31",
+      "guards": {},
+      "put_statuses": {
+        "pageviews-20261001-000000.gz": 200,
+        "manifest.json": 200
+      }
+    },
+    "retry": {
+      "status": "PASS",
+      "manifest_uri": "s3://wao/raw/snapshots/platform-data-sample-v1/manifest.json",
+      "manifest_sha256": "decef3936c710c467d4cd1729a954e514bfb9d2b68340f7793fb03b3e99a6a31",
+      "guards": {},
+      "put_statuses": {},
+      "verified_existing": [
+        "pageviews-20261001-000000.gz",
+        "manifest.json"
+      ]
+    },
+    "issuer_revocation_after_retry": {
+      "status": "PASS",
+      "revoked_write": 403
+    },
+    "history_read": {
+      "status": "PASS",
+      "reader": "PROCESSOR",
+      "files": 1,
+      "manifest_sha256": "decef3936c710c467d4cd1729a954e514bfb9d2b68340f7793fb03b3e99a6a31"
+    },
+    "replay_read": {
+      "status": "PASS",
+      "reader": "REPLAY",
+      "files": 1,
+      "manifest_sha256": "decef3936c710c467d4cd1729a954e514bfb9d2b68340f7793fb03b3e99a6a31"
+    }
+  },
+  "replay_loader": {
+    "status": "PASS",
+    "source": "reports/pb007/hourly.json",
+    "scope": "synthetic serving fixture",
+    "history": {
+      "rows": 4,
+      "views": 73,
+      "keys": 4,
+      "hashes": [
+        "ec22dd502ad96802ee0eab9077033aa0732bfcd0872a4a3030212bfb30df4675"
+      ],
+      "status": "PUBLISHED",
+      "snapshot_id": "pageviews-contract-fixture-v1",
+      "run_id": "platform-replay-check-001"
+    },
+    "replay": {
+      "status": "PASS",
+      "failure_before_publish": "no partial rows visible",
+      "after_failure": {
+        "rows": 0,
+        "views": 0,
+        "keys": 0,
+        "hashes": []
+      },
+      "publish": {
+        "rows": 4,
+        "views": 73,
+        "keys": 4,
+        "hashes": [
+          "b4c23dea97f008d7d45486232f86e03449876f0e70e0a441f1984c19d3fba506"
+        ],
+        "status": "PUBLISHED",
+        "snapshot_id": "pageviews-contract-fixture-v1",
+        "run_id": "platform-replay-check-001"
+      },
+      "retry": {
+        "rows": 4,
+        "views": 73,
+        "keys": 4,
+        "hashes": [
+          "b4c23dea97f008d7d45486232f86e03449876f0e70e0a441f1984c19d3fba506"
+        ],
+        "status": "ALREADY_PUBLISHED",
+        "snapshot_id": "pageviews-contract-fixture-v1",
+        "run_id": "platform-replay-check-001"
+      }
+    },
+    "second_replay": {
+      "rows": 4,
+      "views": 73,
+      "keys": 4,
+      "hashes": [
+        "3b22b9e3e63ab91d9e0f8e374c9555e551fbcaa956321a00ca879bbbad274598"
+      ],
+      "status": "PUBLISHED",
+      "snapshot_id": "pageviews-contract-fixture-v1",
+      "run_id": "platform-replay-check-001-second"
+    },
+    "comparison": {
+      "snapshot": "pageviews-contract-fixture-v1",
+      "history_run": "platform-replay-check-001",
+      "replay_run": "platform-replay-check-001-second",
+      "status": "MATCH",
+      "history": {
+        "rows": 4,
+        "views": 73,
+        "keys": 4,
+        "hashes": [
+          "ec22dd502ad96802ee0eab9077033aa0732bfcd0872a4a3030212bfb30df4675"
+        ]
+      },
+      "replay": {
+        "rows": 4,
+        "views": 73,
+        "keys": 4,
+        "hashes": [
+          "3b22b9e3e63ab91d9e0f8e374c9555e551fbcaa956321a00ca879bbbad274598"
+        ]
+      },
+      "differences": []
+    }
+  },
+  "replay_reload_after_clickhouse_restart": {
+    "rows": 4,
+    "views": 73,
+    "keys": 4,
+    "hashes": [
+      "b4c23dea97f008d7d45486232f86e03449876f0e70e0a441f1984c19d3fba506"
+    ],
+    "status": "ALREADY_PUBLISHED",
+    "snapshot_id": "pageviews-contract-fixture-v1",
+    "run_id": "platform-replay-check-001"
+  },
+  "comparison_after_clickhouse_restart": {
+    "snapshot": "pageviews-contract-fixture-v1",
+    "history_run": "platform-replay-check-001",
+    "replay_run": "platform-replay-check-001",
+    "status": "MATCH",
+    "history": {
+      "rows": 4,
+      "views": 73,
+      "keys": 4,
+      "hashes": [
+        "ec22dd502ad96802ee0eab9077033aa0732bfcd0872a4a3030212bfb30df4675"
+      ]
+    },
+    "replay": {
+      "rows": 4,
+      "views": 73,
+      "keys": 4,
+      "hashes": [
+        "b4c23dea97f008d7d45486232f86e03449876f0e70e0a441f1984c19d3fba506"
+      ]
+    },
+    "differences": []
+  },
+  "dashboard": {
+    "dashboard_id": 1,
+    "dashboard_url": "http://127.0.0.1:18088/superset/dashboard/1/",
+    "comparison_status": "MATCH",
+    "charts": [
+      {
+        "snapshot_id": "pageviews-contract-fixture-v1",
+        "run_id": "platform-replay-check-001",
+        "count": 4,
+        "sum_views": 73,
+        "views_by_project": {
+          "vi": 28,
+          "en": 45
+        },
+        "branch": "history",
+        "chart_title": "Hourly batch views · pageviews-contract-fixture-v1 · platform-replay-check-001",
+        "chart_id": 5,
+        "chart_url": "http://127.0.0.1:18088/explore/?slice_id=5",
+        "sql": "SELECT event_time, project, views FROM wao.history_hourly WHERE snapshot_id = 'pageviews-contract-fixture-v1' AND run_id = 'platform-replay-check-001' AND branch = 'history' AND status = 'finalized' AND schema_version = 'pageviews-hourly-v1' AND metric = 'hourly_project_views' AND access = 'all'",
+        "chart_data_check": "PASS"
+      },
+      {
+        "snapshot_id": "pageviews-contract-fixture-v1",
+        "run_id": "platform-replay-check-001-second",
+        "count": 4,
+        "sum_views": 73,
+        "views_by_project": {
+          "vi": 28,
+          "en": 45
+        },
+        "branch": "replay",
+        "chart_title": "Hourly replay views · pageviews-contract-fixture-v1 · platform-replay-check-001-second",
+        "chart_id": 6,
+        "chart_url": "http://127.0.0.1:18088/explore/?slice_id=6",
+        "sql": "SELECT event_time, project, views FROM wao.replay_hourly WHERE snapshot_id = 'pageviews-contract-fixture-v1' AND run_id = 'platform-replay-check-001-second' AND branch = 'replay' AND status = 'finalized' AND schema_version = 'pageviews-hourly-v1' AND metric = 'hourly_project_views' AND access = 'all'",
+        "chart_data_check": "PASS"
+      }
+    ],
+    "stable_ids_after_rerun": true,
+    "source_scope": "PB-007 synthetic fixture"
+  },
+  "history_chart_regression": {
+    "snapshot_id": "platform-data-sample-v1",
+    "run_id": "agg-platform-001",
+    "count": 2,
+    "sum_views": 7818116,
+    "views_by_project": {
+      "vi": 22452,
+      "en": 7795664
+    },
+    "branch": "history",
+    "chart_title": "Hourly batch views · platform-data-sample-v1 · agg-platform-001",
+    "chart_id": 2,
+    "chart_url": "http://127.0.0.1:18088/explore/?slice_id=2",
+    "sql": "SELECT event_time, project, views FROM wao.history_hourly WHERE snapshot_id = 'platform-data-sample-v1' AND run_id = 'agg-platform-001' AND branch = 'history' AND status = 'finalized' AND schema_version = 'pageviews-hourly-v1' AND metric = 'hourly_project_views' AND access = 'all'",
+    "chart_data_check": "PASS"
+  }
+}

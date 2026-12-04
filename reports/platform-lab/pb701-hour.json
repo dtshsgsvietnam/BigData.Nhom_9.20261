@@ -1,0 +1,186 @@
+{
+  "run_id": "pb701-hour-check",
+  "docker_runtime": {
+    "deployment": "Docker Desktop Linux/amd64, one host",
+    "docker_engine": "29.3.1",
+    "docker_logical_cpus": 22,
+    "docker_memory_bytes": 16561889280
+  },
+  "git": {
+    "commit": "2fa928329ee5453c468b8fa502e83e93ed6a1ee8",
+    "working_tree_dirty": true
+  },
+  "status": "PASS",
+  "scope": "ClickHouse lab comparison",
+  "snapshot_id": "platform-data-sample-v1",
+  "utc_bounds": [
+    "2026-09-30T23:00:00Z",
+    "2026-10-01T00:00:00Z"
+  ],
+  "dataset": {
+    "detail_run": "curated-platform-001",
+    "aggregate_run": "agg-platform-001",
+    "detail": {
+      "rows": 1946543,
+      "views": 7818116,
+      "unique_ids": 1946543
+    },
+    "raw_manifest_sha256": "decef3936c710c467d4cd1729a954e514bfb9d2b68340f7793fb03b3e99a6a31",
+    "curated_manifest_sha256": "f34a028839423954bfa5d46a670644b7f1b86b2b81ebc37347f1f9800cadfe98",
+    "aggregate_manifest_sha256": "907d4805e782e17b9bd8f3956b938ce398e8ecd513a9332b1677e23e21f46319",
+    "aggregate": {
+      "rows": 2,
+      "views": 7818116,
+      "keys": 2,
+      "hashes": [
+        "1e75437881f2fc4f8d2109ae14bfe0501c661b48cb288495d3ca56f0a32d521b"
+      ],
+      "status": "ALREADY_PUBLISHED",
+      "snapshot_id": "platform-data-sample-v1",
+      "run_id": "agg-platform-001"
+    }
+  },
+  "engine": "25.8.1.5101",
+  "machine": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "architecture": "AMD64",
+    "logical_cpu_count": 22,
+    "total_ram_bytes": 33945935872,
+    "clock": {
+      "name": "perf_counter_ns",
+      "monotonic": true,
+      "resolution_seconds": 1e-07,
+      "implementation": "QueryPerformanceCounter()"
+    }
+  },
+  "config": {
+    "threads": 2,
+    "query_cache": false,
+    "warmup_pairs": 2,
+    "measured_pairs": 5
+  },
+  "correctness": [
+    {
+      "event_time": "2026-09-30 23:00:00",
+      "project": "en",
+      "views": 7795664
+    },
+    {
+      "event_time": "2026-09-30 23:00:00",
+      "project": "vi",
+      "views": 22452
+    }
+  ],
+  "measurements": {
+    "detail": [
+      {
+        "phase": "warmup",
+        "pair": 1,
+        "duration_ns": 109339400,
+        "read_rows": 1946543,
+        "read_bytes": 142097680
+      },
+      {
+        "phase": "warmup",
+        "pair": 2,
+        "duration_ns": 88019900,
+        "read_rows": 1946543,
+        "read_bytes": 142097680
+      },
+      {
+        "phase": "measured",
+        "pair": 3,
+        "duration_ns": 88552800,
+        "read_rows": 1946543,
+        "read_bytes": 142097680
+      },
+      {
+        "phase": "measured",
+        "pair": 4,
+        "duration_ns": 89631200,
+        "read_rows": 1946543,
+        "read_bytes": 142097680
+      },
+      {
+        "phase": "measured",
+        "pair": 5,
+        "duration_ns": 91116100,
+        "read_rows": 1946543,
+        "read_bytes": 142097680
+      },
+      {
+        "phase": "measured",
+        "pair": 6,
+        "duration_ns": 92415600,
+        "read_rows": 1946543,
+        "read_bytes": 142097680
+      },
+      {
+        "phase": "measured",
+        "pair": 7,
+        "duration_ns": 91866500,
+        "read_rows": 1946543,
+        "read_bytes": 142097680
+      }
+    ],
+    "aggregate": [
+      {
+        "phase": "warmup",
+        "pair": 1,
+        "duration_ns": 12265000,
+        "read_rows": 2,
+        "read_bytes": 312
+      },
+      {
+        "phase": "warmup",
+        "pair": 2,
+        "duration_ns": 28584100,
+        "read_rows": 2,
+        "read_bytes": 312
+      },
+      {
+        "phase": "measured",
+        "pair": 3,
+        "duration_ns": 23116500,
+        "read_rows": 2,
+        "read_bytes": 312
+      },
+      {
+        "phase": "measured",
+        "pair": 4,
+        "duration_ns": 13090100,
+        "read_rows": 2,
+        "read_bytes": 312
+      },
+      {
+        "phase": "measured",
+        "pair": 5,
+        "duration_ns": 14587300,
+        "read_rows": 2,
+        "read_bytes": 312
+      },
+      {
+        "phase": "measured",
+        "pair": 6,
+        "duration_ns": 16406900,
+        "read_rows": 2,
+        "read_bytes": 312
+      },
+      {
+        "phase": "measured",
+        "pair": 7,
+        "duration_ns": 13474300,
+        "read_rows": 2,
+        "read_bytes": 312
+      }
+    ]
+  },
+  "median_ns": {
+    "detail": 91116100,
+    "aggregate": 14587300
+  },
+  "preparation": {
+    "aggregate_compute_seconds": 13.993773,
+    "detail_stage_seconds": 9.6791675
+  }
+}

@@ -6,7 +6,7 @@ Wikipedia bằng dữ liệu pageview theo giờ, với batch và streaming repl
 
 ## Trạng thái đã kiểm chứng
 
-Kiểm chứng local gần nhất: **03/12/2026**. Trạng thái triển khai được xác định
+Kiểm chứng local gần nhất **04/12/2026**. Trạng thái triển khai được xác định
 bằng code và bằng chứng chạy; trạng thái Closed trên GitHub được ghi riêng.
 
 | Nội dung | Hiện trạng | Bằng chứng |
@@ -19,7 +19,9 @@ bằng code và bằng chứng chạy; trạng thái Closed trên GitHub đượ
 | Scope và khảo sát dump | Range UTC v1; đã khảo sát một gzip thật, có excerpt và checksum | [PB-004](reports/pb004/evidence.md), [PB-101](reports/pb101/evidence.md) |
 | Spark, Kafka, MinIO, ClickHouse, Superset | Lab Docker Compose đã chạy. Hai Spark worker cùng host đã đọc/ghi MinIO qua S3A. Kafka lab đã kiểm cả host listener và Spark consumer | [Hướng dẫn dựng lab](infra/platform/README.md) |
 | Serving history | MinIO → Spark → ClickHouse → Superset khớp 13 views trên mẫu 12 dòng Wikimedia. Run PyArrow riêng đã kiểm 7.818.116 views của một giờ đầy đủ | [Bằng chứng PLATFORM](reports/platform-lab/evidence.md) |
-| Benchmark hiệu năng, dashboard tổng hợp và replay pipeline | Dự kiến | [Backlog](PRODUCT_BACKLOG.md) |
+| Serving replay và dashboard hai nhánh | Loader/retry và hai chart tách riêng đã kiểm với fixture PB-007. Run STREAM thật chờ PB-505/PB-506 | [Bằng chứng serving](reports/platform-lab/phase2.md) |
+| Benchmark detail/aggregate | PB-701 đã đo lặp trên cùng một giờ Wikimedia tại ClickHouse lab. Lần đo cuối chờ snapshot benchmark PB-109 | [Kết quả đo](reports/platform-lab/pb701-hour.json) |
+| Dashboard tổng hợp, replay pipeline và các phép đo còn lại | Dự kiến | [Backlog](PRODUCT_BACKLOG.md) |
 | PB-001 / PB-005 | GitHub Closed; không đồng nghĩa toàn bộ pipeline đã chạy | [Issue snapshot](reports/pb003/issues-before.json) |
 
 Proof PB-005 dùng JSON/SQLite. Lab PLATFORM có bằng chứng Spark hai worker và
