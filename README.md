@@ -1,226 +1,212 @@
 # Wikipedia Attention Observatory
 
-Học phần **Big Data Storage and Processing — Project 5**, Hanoi University of
-Science and Technology. Mục tiêu là phân tích sự thay đổi mức chú ý trên
-Wikipedia bằng dữ liệu pageview theo giờ, với batch và streaming replay.
+> Big Data Storage and Processing - Project 5 | Nhóm 3 người | Kế hoạch 12 tuần
 
-## Trạng thái đã kiểm chứng
+Phân tích cách mức độ chú ý trên Wikipedia thay đổi theo thời gian bằng dữ liệu pageview theo giờ, đồng thời đánh giá hệ thống batch/stream về tính đúng, tốc độ, khả năng mở rộng và phục hồi sau lỗi.
 
-Kiểm chứng local gần nhất: **03/12/2026**. Trạng thái triển khai được xác định
-bằng code và bằng chứng chạy; trạng thái Closed trên GitHub được ghi riêng.
+**Tình trạng tài liệu:** bản thiết kế và kế hoạch cập nhật ngày 10/11/2026. Các công nghệ, đường dữ liệu và checklist dưới đây là mục tiêu triển khai; chưa xác nhận chúng đã hoạt động trong repository hiện tại. Tiến độ thực tế được cập nhật trên issue board.
 
-| Nội dung | Hiện trạng | Bằng chứng |
+- Quản lý công việc: [PRODUCT_BACKLOG.md](./PRODUCT_BACKLOG.md).
+- Nguồn yêu cầu: đề Project Topics 2026, Common Requirements và Project 5.
+- Nhóm triển khai theo các mốc chạy được, tích hợp sớm và tăng dữ liệu dần.
+
+## 1. Mục tiêu và phạm vi
+
+Câu hỏi chính: **Làm thế nào xử lý pageviews quy mô lớn để phát hiện tăng trưởng nhanh, attention burst, sự chú ý ngắn hạn, kéo dài và lặp lại?**
+
+Phạm vi cốt lõi:
+
+1. Tự động tải hourly dumps, giữ nguyên file nguồn và metadata.
+2. Lọc/chuẩn hóa Wikipedia tiếng Anh và tiếng Việt; tạo dữ liệu cột hiệu quả.
+3. Spark Batch phân tích lịch sử; Kafka Replay + Spark Structured Streaming xử lý phát lại lịch sử.
+4. Aggregate giờ/ngày, attention metric minh bạch và dashboard tương tác.
+5. Đủ năm nhóm thí nghiệm: chi tiết vs aggregate, storage layout, batch scale-out, replay rate và failure/recovery.
+6. Triển khai cuối trên Kubernetes hoặc cloud. Docker Compose cục bộ chỉ dùng phát triển; không thay yêu cầu triển khai cuối.
+
+ML/AI, Airflow, Recent Changes và hệ monitoring đầy đủ là phần mở rộng. Nhóm ưu tiên tính đúng và thí nghiệm hệ thống trước khi thêm công nghệ.
+
+## 2. Dữ liệu và quy tắc đọc
+
+Nguồn: [Wikimedia hourly pageview dumps](https://dumps.wikimedia.org/other/pageviews/) và [mô tả chính thức](https://wikitech.wikimedia.org/wiki/Analytics/Data/Pageviews).
+
+- Bắt đầu với 1-3 ngày để kiểm tra pipeline. Chọn thêm dữ liệu nền đủ dài trước khi đánh giá attention hoặc mẫu theo tuần.
+- Khoảng 1-3 năm là phạm vi tham khảo theo đề, không phải khối lượng đã tải hoặc cam kết cố định.
+- Đề khuyến nghị khoảng 20-100 GB dữ liệu xử lý; ghi riêng dung lượng nén gốc, curated, số dòng và phạm vi sau lọc. Chốt dataset bằng phép đo capacity, không chỉ bằng số năm.
+- Cùng một manifest đầu vào được dùng cho batch và replay. Báo rõ giờ nguồn thiếu hoặc hỏng; không tự coi giờ thiếu file là 0 views.
+
+**Ý nghĩa bản ghi:** một dòng là pageviews đã tổng hợp theo trang/project trong một giờ, không phải một click cá nhân. Các tổng views phải dùng `SUM(views)`, không dùng số dòng thay số lượt xem.
+
+**Schema nguồn:** giữ `domain_code`, `page_title`, `count_views` và trường thứ tư nếu có. Trường legacy `total_response_size` không phải kích thước nội dung bài viết; thông tin byte đã bị bỏ/không còn đáng tin trong pageviews hiện đại, nên không dùng làm metric chính.
+
+**Thời gian:** chuẩn hóa UTC. Tài liệu nguồn quy định timestamp trong tên file là cuối kỳ tổng hợp; parser phải có fixture qua biên giờ/ngày, định nghĩa rõ `hour_start`/`hour_end` và kiểm chứng trên file mẫu.
+
+**Project:** mã nguồn có thể là `en`, `en.m`, `vi`, `vi.m`; không lọc bằng chuỗi `enwiki`/`viwiki` nếu chưa ánh xạ. Dùng whitelist và giữ `domain_code`/`access_variant` để phân biệt trước khi chủ động cộng desktop/mobile.
+
+## 3. Pipeline
+
+```mermaid
+flowchart TD
+    A["Wikimedia hourly dumps"] --> B["Downloader"]
+    B --> C["MinIO: raw + manifest"]
+    C --> D["Spark Batch"]
+    C --> E["Replay Producer"]
+    E --> F["Kafka"]
+    F --> G["Spark Structured Streaming"]
+    D --> H["Parquet: curated và history aggregate"]
+    G --> I["Parquet: replay aggregate"]
+    H --> J["Loader có kiểm soát chạy lại"]
+    I --> J
+    J --> K["ClickHouse: history / replay"]
+    K --> L["Superset dashboard"]
+```
+
+### Nhánh batch
+
+Downloader lưu file nén nguyên gốc vào MinIO. Spark dùng parser chung để chuẩn hóa, tạo curated detail, aggregate và attention output. Dữ liệu lịch sử là kết quả phân tích và là mốc đối chiếu cho replay.
+
+### Nhánh replay
+
+Producer đọc cùng raw snapshot, dùng cùng quy tắc parse/filter và phát theo đồng hồ replay. Kafka chuyển bản ghi cho Spark Structured Streaming; ứng dụng tính kết quả theo **event time lịch sử**, không đổi event time thành thời điểm gửi.
+
+Checkpoint đặt ở storage bền vững, tách khỏi output. Cùng một lần chạy tiếp tục thì dùng lại checkpoint; lần thí nghiệm độc lập phải có `run_id`, output và checkpoint riêng.
+
+MVP ghi Parquet cho các window đã chốt, dùng chế độ Append phù hợp file sink. Cần xác định cách chốt các window cuối khi replay hữu hạn kết thúc và đo riêng độ trễ chốt window. Dashboard phải nói rõ đang hiển thị kết quả đã chốt hay tạm thời. Đường cập nhật tạm thời vào serving chỉ thêm sau khi có quy tắc upsert/retry được kiểm chứng.
+
+### Serving và kiểm chứng
+
+Loader nạp output đã hoàn tất vào ClickHouse. Bảng lịch sử và bảng replay tách riêng; replay có `run_id`, bảng attention có `metric_version`. Dashboard chọn rõ nhánh/lần chạy, không cộng hai kết quả của cùng dữ liệu lịch sử.
+
+Loader phải được thử cả chạy lại và lỗi giữa lúc ghi/đánh dấu hoàn tất. Chốt chiến lược theo partition, deterministic batch hoặc staging/replacement trong tài liệu; không mặc định append hoặc MergeTree tự bảo đảm duy nhất. Checkpoint Spark không tự bảo đảm exactly-once cho mọi sink ngoài.
+
+## 4. Các lớp dữ liệu và hợp đồng chung
+
+| Lớp | Nội dung | Nguyên tắc |
 |---|---|---|
-| Hai nhánh đọc cùng raw snapshot | Đã chạy local với shared contract v1 | [Proof hiện tại](reports/pb007/proof.json) |
-| Output/checkpoint riêng, replay tiếp tục, loader nạp lại | Đã kiểm chứng JSON/SQLite | [PB-005 proof](scripts/verify_pb005.py) |
-| Layout và service permissions | MinIO lab đã kiểm quyền theo prefix, persistence và publish create-only qua URL ký. Tích hợp publisher PB-106 cần DATA/PLATFORM review | [PB-105](reports/pb105/evidence.md), [lab PLATFORM](reports/platform-lab/evidence.md) |
-| Protocol/evidence benchmark và no-fault baseline | Đã chạy workload SQLite nhỏ; không đại diện hiệu năng cluster | [PB-006](reports/pb006/evidence.md) |
-| Schema/identity chung | Candidate v1 đã có parser/schema/envelope/output; chờ ký nhận STREAM/PLATFORM | [Contract](docs/data-contract.md) |
-| Scope và khảo sát dump | Range UTC v1; đã khảo sát một gzip thật, có excerpt và checksum | [PB-004](reports/pb004/evidence.md), [PB-101](reports/pb101/evidence.md) |
-| Spark, Kafka, MinIO, ClickHouse, Superset | Lab Docker Compose đã chạy. Hai Spark worker cùng host đã đọc/ghi MinIO qua S3A. Kafka lab đã kiểm cả host listener và Spark consumer | [Hướng dẫn dựng lab](infra/platform/README.md) |
-| Serving history | MinIO → Spark → ClickHouse → Superset khớp 13 views trên mẫu 12 dòng Wikimedia. Run PyArrow riêng đã kiểm 7.818.116 views của một giờ đầy đủ | [Bằng chứng PLATFORM](reports/platform-lab/evidence.md) |
-| Benchmark hiệu năng, dashboard tổng hợp và replay pipeline | Dự kiến | [Backlog](PRODUCT_BACKLOG.md) |
-| PB-001 / PB-005 | GitHub Closed; không đồng nghĩa toàn bộ pipeline đã chạy | [Issue snapshot](reports/pb003/issues-before.json) |
+| Raw | File nguồn nén và manifest | Giữ nguyên; có source URL, checksum, giờ nguồn, trạng thái tải |
+| Curated | Chi tiết đã parse/filter | Có schema version, lineage, quy tắc UTC/project/title |
+| History aggregate | Tổng hợp lịch sử | Giờ/ngày, traffic, top pages, attention |
+| Replay aggregate | Output streaming | Tách theo run_id; chỉ đối chiếu window cùng phạm vi đã chốt |
+| Serving | Bảng ClickHouse | Detail/aggregate/history/replay có khóa và chính sách nạp rõ ràng |
+| Checkpoint | Offset/state/progress streaming | Storage bền vững; đường dẫn riêng theo ứng dụng/lần chạy |
 
-Proof PB-005 dùng JSON/SQLite. Lab PLATFORM có bằng chứng Spark hai worker và
-Kafka broker trên cùng một host. Kafka replay, Spark Structured Streaming và
-benchmark cluster nằm trong các issue triển khai tiếp theo.
+Các trường đề xuất để chốt ở PB-007:
 
-## Chạy phần đã có
-
-Yêu cầu: Python **3.10 trở lên** và thư viện chuẩn. Môi trường đã chạy là
-Python 3.12.11 trên Windows; chưa kiểm chứng các phiên bản/nền tảng khác.
-Chạy từ thư mục root của repo, không cần tải package hoặc dump Wikimedia:
-
-```powershell
-python -X utf8 scripts/verify_pb005.py --workspace data/pageviews-v1-demo-001
-python -X utf8 -m unittest discover -s tests -p "test_*.py" -v
-```
-
-`--workspace` phải là đường dẫn **chưa tồn tại**. Đổi hậu tố cho lần chạy mới;
-script từ chối ghi đè bằng chứng. Output dữ liệu trong `data/` được Git bỏ qua.
-
-Kết quả mong đợi: `status: PASS`; `pageviews_history` và `pageviews_replay` đều
-có **14 bản ghi, tổng 73 views**. Mỗi loader nạp hai lần vẫn giữ nguyên kết quả.
-Replay mô phỏng dừng sau hai events rồi tiếp tục từ checkpoint của nhánh mình.
-
-Output nằm trong workspace:
-
-```text
-outputs/history/*.json       outputs/replay/*.json
-checkpoints/history/        checkpoints/replay/
-serving.sqlite              result.json
-```
-
-Chi tiết lệnh, giới hạn, kết quả mới và checklist review:
-[PB-002 evidence](reports/pb002/evidence.md). Bằng chứng PB-005 ngày 11/11/2026
-được giữ tại [reports/pb005/](reports/pb005/evidence.md).
-Các bằng chứng cũ dùng contract draft được giữ để truy vết; kết quả v1 nằm trong
-[PB-007](reports/pb007/evidence.md), không diễn giải lại fixture cũ bằng quy tắc mới.
-
-Kiểm chứng scope/fixture/contract và excerpt thật, không cần mạng:
-
-```powershell
-python -X utf8 scripts/verify_data_contract.py --workspace data/contract-v1-demo-001
-python -X utf8 scripts/survey_pageviews.py --validate-excerpt tests/fixtures/wikimedia-observed
-```
-
-Kiểm chứng PB-006/PB-105 (mỗi workspace phải mới):
-
-```powershell
-python -X utf8 scripts/verify_storage.py --workspace data/layout-v1-demo-001
-python -X utf8 scripts/benchmark.py --workspace data/benchmark-v1-demo-001
-python -X utf8 scripts/benchmark.py --validate data/benchmark-v1-demo-001
-```
-
-[Protocol](docs/benchmark-protocol.md) quy định workload, warm-up/lặp, endpoints,
-machine/run manifest và baseline không lỗi. [Layout](docs/storage-layout.md)
-quy định bucket/prefix, raw bất biến và quyền riêng từng service. Output local
-không xác nhận quyền IAM hay throughput của cluster.
-
-## Dữ liệu và schema hiện dùng
-
-Nguồn là Wikimedia hourly pageview dumps. [Scope v1](docs/data-scope.md) chọn
-history `[2026-09-24T00:00:00Z,2026-10-01T00:00:00Z)` và analysis
-`[2026-10-01T00:00:00Z,2026-10-08T00:00:00Z)`: 336 giờ mục tiêu, chưa tải đủ.
-Chỉ nhận `en`, `en.m`, `vi`, `vi.m`, tách raw project và access. Attention cần
-168 giờ history đã xác nhận hoàn chỉnh; thiếu giờ là unknown, chưa đủ thì score null.
-
-Fixture biên hiện tại gồm hai file raw **tổng hợp** cho hai giờ UTC, 27 dòng,
-định dạng `project page_title views content_size`. Manifest chứa `snapshot_id`,
-tên file, interval và SHA-256: [fixture](tests/fixtures/pageviews-v1/manifest.json).
-Có 14 records hợp lệ, 9 rejected, 4 excluded; SUM(views)=73. Bản riêng
-[excerpt dump thật](tests/fixtures/wikimedia-observed/provenance.json) có 12 dòng,
-SUM(views)=13, giữ line number và source checksum gốc. File gzip đầy đủ 35 MB
-được khảo sát và giữ trong `data/`, không commit.
-
-Nguồn mô tả schema đang dùng là [shared contract v1](docs/data-contract.md),
-khớp [config](config/architecture.json) và [proof](scripts/verify_pb005.py):
-
-| Trường | Ý nghĩa trong proof |
+| Trường | Ý nghĩa |
 |---|---|
-| `schema_version` | `pageviews-event-v1`; candidate chờ STREAM/PLATFORM ký nhận |
-| `snapshot_id`, `run_id` | Bộ raw cố định và lần chạy hiện tại |
-| `event_id` | Hash của source filename/checksum/physical line; không phụ thuộc snapshot/run/branch |
-| `event_time`, `event_end_time` | UTC `[filename_time-1h,filename_time)`; qua nửa đêm có thể thuộc ngày trước |
-| `project`, `raw_project`, `access` | Project `en`/`vi`, giữ raw code và phân biệt desktop/mobile-web |
-| `page_title` | Giữ nguyên token raw UTF-8 |
-| `views`, `content_size` | Số nguyên từ fixture |
-| `branch` | `history` hoặc `replay` |
-| `source` | Filename, SHA-256 byte nguồn, physical line number |
+| `hour_start`, `hour_end` | Khoảng giờ dữ liệu, UTC |
+| `domain_code`, `project`, `access_variant` | Mã nguồn và project chuẩn hóa; biến thể truy cập |
+| `page_title`, `views` | Trang và số lượt xem trong kỳ; views dùng kiểu số nguyên đủ lớn |
+| `source_file`, `source_line`, `event_id` | Lineage và định danh ổn định từ nguồn |
+| `schema_version` | Phiên bản quy tắc parse/schema |
+| `run_id`, `produced_at` | Lần replay và thời điểm producer phát; chỉ có ở envelope replay |
+| `metric_version` | Phiên bản công thức/ngưỡng attention |
 
-Proof không có trường `timestamp` riêng. Các cột partition như `year/month/day/hour`
-thuộc thiết kế storage tiếp theo, chưa phải output hiện tại. Quy tắc parser
-production bổ sung ở PB-103 dùng chung parser. Envelope là `pageviews-envelope-v1`,
-hourly project aggregate là `pageviews-hourly-v1`; xem [JSON Schema](config/schemas/pageviews-v1.schema.json).
+`event_id` ổn định với cùng snapshot và dòng nguồn; định danh trong replay là `(run_id, event_id)`. Khóa aggregate gồm run/dataset, project, trang nếu có, window và phiên bản metric tương ứng. Dòng raw khác nhau được gộp theo quy tắc phân tích, không bị xóa chỉ vì cùng tên trang.
 
-## Kiến trúc đã thiết kế, triển khai phân tán dự kiến
+Ba người cùng chốt: schema/envelope, API parser, bảng output, quy tắc missing vs zero, phạm vi mobile/desktop, metric, key và chính sách chạy lại. Bất kỳ thay đổi nào phải cập nhật fixture và người dùng đầu ra.
 
-```text
-Wikimedia → Downloader → MinIO raw snapshot + manifest + checksums
-                                  │
-                  ┌───────────────┴─────────────────┐
-                  ↓                                 ↓
-             Spark Batch                    Replay producer → Kafka
-                  │                                 ↓
-                  │                      Spark Structured Streaming
-                  ↓                                 ↓
-          History output                      Replay output
-          Batch progress                  Streaming checkpoint
-                  ↓                                 ↓
-          History loader                      Replay loader
-                  ↓                                 ↓
-    ClickHouse pageviews_history       ClickHouse pageviews_replay
-                  └───────────────┬─────────────────┘
-                                  ↓
-                     Compare selected runs / Superset
-```
+## 5. Phân công nhóm
 
-Một snapshot dùng chung, output/checkpoint và bảng serving tách riêng.
-Parquet là baseline lưu trữ dự kiến; Iceberg là mở rộng sau. Bản local mô phỏng
-các ranh giới bằng file JSON/SQLite. Namespace S3 trong config là địa chỉ logic,
-không xác nhận bucket hay cluster đã tồn tại.
+Tên vai trò dưới đây thay cho A/B/C cũ để tránh nhầm khi chuyển assignee. Điền tên người thật trên board; mỗi issue chỉ có một owner chính.
 
-Quyết định, ownership và điều kiện tích hợp nằm trong
-[docs/architecture.md](docs/architecture.md). Chọn rõ nhánh/run khi truy vấn;
-không cộng kết quả history và replay của cùng dữ liệu.
+| Vai trò | Sở hữu chính | Đầu ra nghiệm thu | Hướng tự đề xuất |
+|---|---|---|---|
+| DATA - Người 1 | Downloader, parser chung, curated, Spark Batch, attention | Sample tái lập được; bảng detail/aggregate; metric spec và một case burst | Baseline, long-tail, partition layout, xử lý trang ít views |
+| STREAM - Người 2 | Replay, topic/key, Structured Streaming, checkpoint, consistency/recovery | Stream khớp batch trên sample; đổi tốc độ; restart và báo thiếu/trùng | Replay scheduling, partition/key, trigger, thử late data |
+| PLATFORM - Người 3 | Kubernetes/cloud, MinIO, Spark/Kafka runtime, ClickHouse, loader, Superset | Môi trường tái lập; job nhiều worker; serving/dashboard cho cả hai nhánh | Table/query layout, deployment, dashboard, tài nguyên |
 
-## Ba role và cách quản lý công việc
+- DATA tự đóng gói/cấu hình job batch; STREAM tự đóng gói/cấu hình producer/stream job. PLATFORM cung cấp hạ tầng và review kết nối/tài nguyên.
+- DATA và STREAM cung cấp schema/output mẫu để PLATFORM xây serving sớm; không chờ tới cuối kỳ mới tích hợp.
+- Mỗi owner viết phần thí nghiệm/kết quả của mình; cả ba review report, hiểu pipeline và tham gia demo.
+- Mỗi người chọn một cải tiến có giả thuyết và phép đo sau khi baseline chạy đúng. Không bắt buộc dùng cùng một giải pháp tối ưu.
 
-| Role | Trách nhiệm theo backlog mới |
+## 6. Phân tích và attention metric
+
+Bắt buộc có top pages theo giờ/ngày, traffic ngày/tuần, long-tail, tăng trưởng nhanh, burst duration và phân loại short-lived/sustained/recurring. So sánh tiếng Anh/Việt bằng thống kê có ý nghĩa; hai title khác ngôn ngữ không tự được xem là cùng một chủ đề.
+
+Baseline khởi đầu: so `views` hiện tại với mean/std của các giờ **trước đó** của cùng trang/project:
+
+`score = (current_views - historical_mean) / max(historical_std, epsilon)`
+
+PB-401/PB-402 phải chốt độ dài lịch sử, minimum history/views, epsilon, threshold và xử lý std bằng 0. Không đưa giờ hiện tại hoặc tương lai vào baseline. Có thể so thêm relative growth hoặc baseline theo giờ/ngày trong tuần khi có đủ dữ liệu.
+
+PB-405 định nghĩa bằng tham số: burst bắt đầu/kết thúc, gộp khoảng gián đoạn, short-lived/sustained và các burst lặp lại. Nhãn là quy tắc phân tích có lý giải, chưa phải ground truth. Case study phải có đường views, baseline, score và đoạn burst.
+
+## 7. Năm nhóm thí nghiệm bắt buộc
+
+| Thí nghiệm | Owner | Thiết kế tối thiểu | Bằng chứng |
+|---|---|---|---|
+| Chi tiết vs aggregate | PLATFORM | Cùng engine, cùng phạm vi/filters và câu hỏi; đối chiếu kết quả. Đổi định dạng/engine thì báo là phép đo khác | Latency lặp lại + median, rows/bytes scanned nếu có, CPU/RAM |
+| Storage layout | DATA | Hai layout trên cùng dữ liệu/nội dung và workload | Runtime, số/kích thước file, scan/pruning và small-file effect |
+| Batch scale-out | PLATFORM | Cùng input/code/config nền, thay worker counts khả thi; mục tiêu 1/2/4 | Runtime, throughput, speedup, executor placement và tài nguyên |
+| Replay rate | STREAM | Nhiều speed factors, định nghĩa 1x rõ; ghi tốc độ thực và thời lượng | Input/processing rate, backlog/lag, latency theo thời gian |
+| Failure/recovery | STREAM | Baseline không lỗi; dừng consumer hoặc worker khi đang chạy; restart | Thời điểm lỗi/phục hồi, checkpoint, offset, missing/duplicate và đối chiếu window |
+
+Đo `produced_at -> persisted/visible_at` để đánh giá độ trễ vận hành khi replay lịch sử; không lấy thời gian hiện tại trừ timestamp lịch sử làm processing latency. Ghi rõ mốc dừng đồng hồ.
+
+Mỗi kết quả cần commit, manifest/dataset ID, run_id, cấu hình, máy/node/CPU/RAM, số executor, cache policy và log. Chốt warm-up/lặp lại trước khi đo; chưa đạt saturation thì báo chưa quan sát được, không tự đặt ngưỡng. Nhiều worker cùng một máy phải được mô tả đúng giới hạn, không gọi là bằng chứng scale-out nhiều máy vật lý.
+
+## 8. Công nghệ và các quyết định cần chốt
+
+| Thành phần | Baseline đề xuất |
 |---|---|
-| PLATFORM | Hạ tầng, storage layout, serving/loader, Superset, benchmark nền tảng, tài liệu và board |
-| DATA | Khảo sát dữ liệu, downloader, parser/schema, curated/batch, attention và chất lượng dữ liệu |
-| STREAM | Replay producer, Kafka envelope, streaming/window/checkpoint, so khớp và fault recovery |
+| Ingestion/replay | Python, downloader và replay tách module |
+| Raw storage | MinIO/S3-compatible |
+| Curated/output | Parquet trước; Iceberg khi có nhu cầu rõ về table/snapshot/schema |
+| Batch/stream | Apache Spark và Structured Streaming |
+| Message broker | Apache Kafka |
+| Serving/dashboard | ClickHouse và Apache Superset |
+| Triển khai cuối | Kubernetes hoặc cloud |
 
-Role không thay thế assignee. [config/owners.json](config/owners.json) ghi owner
-mặc định: PLATFORM là `dtshsgsvietnam`; DATA/STREAM còn chờ xác nhận username.
-Assignee đã có được giữ nguyên khi đồng bộ. Tất cả thành viên cùng review,
-tích hợp, thí nghiệm và trình bày.
+Pin phiên bản dependency/image sau smoke test chung; không dùng tag `latest` trong cấu hình tái lập. Không có yêu cầu thêm MongoDB, Presto hay HDFS chỉ vì HW3 đã dùng chúng.
 
-- [Backlog hiện tại theo GitHub](PRODUCT_BACKLOG.md).
-- [Workflow, owner và cách đồng bộ PB-003](docs/workflow.md).
-- [Snapshot và phần còn thiếu của PB-003](reports/pb003/evidence.md).
+## 9. Các mốc triển khai
 
-Kiểm tra offline và tạo báo cáo xem trước, không thay đổi GitHub:
+| Mốc | Khoảng tuần tham khảo | Hoàn thành khi |
+|---|---|---|
+| M0 - Contracts và sample | W1-W2 | Manifest mẫu, parser fixture, schema/output contract và kế hoạch benchmark |
+| M1 - Batch xuyên suốt | W3-W5 | Raw trên MinIO -> Spark -> Parquet -> ClickHouse -> một biểu đồ; local trước rồi kiểm chứng trên môi trường cuối |
+| M2 - Hai nhánh đúng | W5-W8 | Batch analytics/attention; replay/stream; checkpoint; loader chạy lại; bảng so khớp và dashboard chọn run |
+| M3 - Tăng quy mô | W9-W10 | Dataset cuối, ba benchmark layout/query/worker và replay rate có số đo |
+| M4 - Recovery và bàn giao | W11-W12 | Fault experiment, diễn giải semantics, report và demo tái lập |
 
-```powershell
-python -X utf8 scripts/sync_backlog.py --snapshot reports/pb003/issues-before.json --out data/pb003-preview-001
-```
+STREAM nghiên cứu/prototype từ W2-W3 với sample; PLATFORM dựng ClickHouse/chart mẫu từ W3-W4. Không đợi batch hoàn chỉnh hoặc tới W8-W9 mới bắt đầu toàn bộ phần của hai người này. Các tuần là mốc tương đối, không xác nhận tiến độ hiện tại.
 
-Đọc live cần GitHub CLI đã đăng nhập, quyền repo và quyền đọc Projects.
-Đồng bộ chỉ điền giá trị thiếu; giữ nguyên trạng thái và assignee hiện có.
-Không chạy lại script import cũ để tạo thêm issue từ backlog A/B/C.
+## 10. Cấu trúc repository và tài liệu cần bổ sung
 
-## Cấu trúc repository hiện tại
+Giữ cấu trúc thư mục hiện có. Bảng sau là nơi đặt các phần tương ứng; không có nghĩa mọi file đã tồn tại.
 
-```text
-config/          architecture.json, owners.json, benchmark.json, storage-layout.json
-docs/            architecture, workflow, benchmark protocol, evidence format, storage layout
-scripts/         verify_pb005.py, sync_backlog.py, verify_storage.py, benchmark.py
-tests/           fixture và kiểm thử
-reports/         bằng chứng PB-002/PB-003/PB-005
-data/            output local, không commit
-infra/           lab PLATFORM Docker Compose và lệnh kiểm chứng
-ingestion/       khung downloader/replay producer
-processing/      contracts.py: parser, event/envelope/output validation; jobs chưa triển khai
-storage/         layout.py: render path/policy và local access model; Parquet chưa triển khai
-serving/         DDL ClickHouse, loader history và thử retry
-dashboard/       chart Superset cho một history run
-experiments/     protocol.py: manifest/statistics validator; cluster experiments chưa chạy
-```
-
-Reference loader SQLite PB-005 nằm trong `scripts/verify_pb005.py`. Loader
-ClickHouse nhận PB-301 hourly Parquet theo [giao diện serving](serving/README.md).
-
-## Phân tích và roadmap dự kiến
-
-Câu hỏi nghiên cứu: xử lý pageview quy mô lớn để phát hiện thay đổi nhanh,
-burst ngắn hạn, chú ý kéo dài và mẫu lặp lại theo thời gian như thế nào?
-Phân tích dự kiến gồm top pages, traffic giờ/ngày/tuần, long-tail, so ngôn ngữ,
-historical baseline và burst duration. Attention score sẽ được DATA kiểm chứng;
-chưa có metric production hoặc kết quả phân tích trong repo.
-
-| Giai đoạn dự kiến | Mục tiêu |
+| Đường dẫn | Nội dung |
 |---|---|
-| W1–W2 | Scope, fixture thực tế, contract, architecture, board và protocol benchmark |
-| W3–W5 | Runtime phân tán, raw ingestion, curated Parquet và storage layouts |
-| W6–W7 | Batch analytics và attention metrics |
-| W8–W9 | Replay/streaming, checkpoint, serving, dashboard history/replay |
-| W10–W11 | Raw vs aggregate, partitioning, 1/2/4 workers, replay-rate và fault recovery |
-| W12 | Tái lập, report, demo và presentation 15–20 phút |
+| `docs/` | Architecture, data model, attention metric, experiment protocol, decisions, setup |
+| `infra/` | Kubernetes/cloud manifests; MinIO, Kafka, Spark, ClickHouse, Superset |
+| `ingestion/downloader/`, `ingestion/replay/` | Tải nguồn và producer |
+| `processing/common/` | Parser, schema, normalization, identity dùng chung |
+| `processing/batch/`, `processing/streaming/` | Các ứng dụng Spark |
+| `sql/ddl/`, `sql/analytics/`, `sql/experiments/` | Schema serving, truy vấn và benchmark |
+| `dashboard/` | Dashboard exports, cấu hình tái lập không chứa secret |
+| `experiments/` | Kịch bản benchmark, fault injection và chạy thí nghiệm |
+| `tests/` | Fixture nhỏ, kiểm tra semantics và integration có giá trị |
+| `scripts/`, `config/` | Entry points, cấu hình mẫu và tham số |
+| `reports/results/` | Manifest run, bảng số đo, log/ảnh chọn lọc và báo cáo |
 
-MVP dự kiến: raw snapshot → batch → Parquet → ClickHouse → Superset, sau đó
-tích hợp replay trên cùng snapshot. Mỗi thí nghiệm cần dataset/run/config/machine,
-lệnh, log và bảng kết quả. Các timing SQLite trong PB-006 chỉ kiểm chứng protocol;
-chưa có số liệu benchmark phân tán để báo cáo.
-Stretch goals gồm Recent Changes, multilingual correlation, ClickHouse vs Druid,
-late-data/watermark mở rộng, monitoring đầy đủ và burst alerts.
+Chưa đưa lệnh setup chưa triển khai vào README như thể đã chạy được. PB-902 bổ sung lệnh thực tế cho setup, download, batch, replay, load, dashboard, reset và recovery sau smoke test trên môi trường nhóm. Không commit dump lớn hoặc secrets; ghi nơi lưu và cách tái tạo.
 
-## Điều kiện hoàn tất và review
+## 11. Definition of Done
 
-Một issue chỉ được nghiệm thu khi có kết quả đúng phạm vi, bằng chứng chạy lại
-và review của thành viên khác. Với PB-002, DATA kiểm tra schema/fixture và STREAM
-kiểm tra event time/replay/checkpoint; xem [checklist](reports/pb002/evidence.md).
-Không tự ký nhận review hoặc đánh dấu hoàn thành dịch vụ chỉ vì đã có thư mục.
-Trạng thái Open/Closed trên GitHub và Project Status được quản lý riêng.
+- [ ] Ingestion tái lập, raw/manifest và data quality report.
+- [ ] Hợp đồng schema/time/project được cả ba nhánh sử dụng thống nhất.
+- [ ] Batch và stream tạo aggregate đúng; đối chiếu số views, keys/windows và missing/duplicate.
+- [ ] Attention spec và một historical burst, cùng phân loại attention có lý giải.
+- [ ] ClickHouse loader có quy tắc retry được thử; dashboard history/replay không cộng trùng.
+- [ ] Triển khai Kubernetes/cloud, có bằng chứng job phân tán theo cấu hình đã công bố.
+- [ ] Đủ năm nhóm thí nghiệm, số liệu/log và diễn giải giới hạn.
+- [ ] Setup và demo được một thành viên khác làm lại từ hướng dẫn.
+- [ ] Report, slide/demo và vai trò từng người được cả nhóm kiểm tra.
+
+## 12. Tài liệu tham khảo
+
+- Đề Project Topics 2026, trang 2 và 11-12 do học phần cung cấp.
+- [Wikimedia Pageviews](https://wikitech.wikimedia.org/wiki/Analytics/Data/Pageviews).
+- [Spark Structured Streaming: sources, sinks, checkpoint và recovery](https://spark.apache.org/docs/3.5.6/structured-streaming-programming-guide.html).
+- [Product Backlog và quy ước issue](./PRODUCT_BACKLOG.md).
