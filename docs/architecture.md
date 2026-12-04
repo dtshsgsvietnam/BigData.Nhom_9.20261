@@ -8,7 +8,8 @@ Lab PLATFORM hiện chạy một host Docker Linux. Compose chạy Spark Standal
 với một master và hai worker, MinIO, Kafka KRaft một broker, ClickHouse và
 Superset. kind chạy riêng để kiểm scheduling và PVC. ClickHouse có bốn bảng
 theo [giao diện serving](../serving/README.md). Nhánh history đã chạy từ raw
-manifest trên MinIO tới Superset. Replay loader chờ finalized output.
+manifest trên MinIO tới Superset. Replay loader và dashboard hai nhánh đã được
+kiểm bằng fixture. Lần kiểm với dữ liệu replay thật chờ output PB-506.
 Xem [topology và lệnh](../infra/platform/README.md) và
 [bằng chứng](../reports/platform-lab/evidence.md).
 
@@ -62,9 +63,8 @@ flowchart LR
 
 DATA checkout được mount chỉ đọc. Spark đọc input từ bản tải đã xác thực của
 cùng raw manifest. Probe S3A chạy riêng để kiểm Spark truy cập MinIO và ghi
-Parquet dưới prefix được cấp. Probe Kafka kiểm kết nối và offset. Replay
-pipeline của STREAM và publish artifact replay vào serving chờ PB-503/PB-506
-và PB-604.
+Parquet dưới prefix được cấp. Probe Kafka kiểm kết nối và offset. Pipeline
+STREAM và lần nạp artifact replay thật vào serving chờ PB-503/PB-506.
 
 ## 2. Định danh và vị trí lưu
 

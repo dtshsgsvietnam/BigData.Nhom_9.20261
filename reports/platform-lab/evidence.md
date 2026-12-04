@@ -5,6 +5,9 @@ Docker được cấp 22 CPU logic và 16.561.901.568 byte RAM. Tất cả conta
 trên một host. Lệnh dựng lại, endpoint và giới hạn theo profile được ghi trong
 [hướng dẫn lab](../../infra/platform/README.md).
 
+Lượt tiếp theo kiểm chứng handoff raw đầy đủ, loader replay, dashboard hai
+nhánh và phép đo PB-701. Xem [kết quả ngày 04/12](phase2.md).
+
 | Issue | Kết quả đã quan sát | Phần nghiệm thu còn lại |
 |---|---|---|
 | PB-201 | Compose chạy các dịch vụ lab với giới hạn và volume riêng. kind v1.34.0 có control-plane và worker, job worker ghi/đọc lại PVC 128 MiB | Thành viên khác dựng lại từ hướng dẫn và review |

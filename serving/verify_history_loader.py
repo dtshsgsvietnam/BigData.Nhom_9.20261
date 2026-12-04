@@ -7,17 +7,24 @@ from pathlib import Path
 from uuid import uuid4
 
 from serving.load_history import (
-    DATA_FILE, FIELDS, KEYS, METRIC, TABLE, VERSION, ClickHouse, env_file, identity, load, manifest_input, require, stats,
+    DATA_FILE, FIELDS, KEYS, METRIC, TABLES, VERSION, ClickHouse, env_file, identity, load, manifest_input, require, stats,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def check(client, directory, run_id):
+    manifest = fixture_artifact(client, directory, run_id)
+    return {"source": "reports/pb007/hourly.json", "scope": "synthetic serving fixture",
+            **check_artifact(client, manifest)}
+
+
+def fixture_artifact(client, directory, run_id, branch="history"):
+    require(branch in TABLES, "Expected history or replay")
     run_id = identity(run_id)
     records = json.loads((ROOT / "reports/pb007/hourly.json").read_text(encoding="utf-8"))
     snapshot = records[0]["snapshot_id"]
-    records = [{**row, "run_id": run_id} for row in records]
+    records = [{**row, "run_id": run_id, "branch": branch} for row in records]
     rows = ("\n".join(json.dumps(row) for row in records) + "\n").encode("utf-8")
     directory.mkdir(parents=True, exist_ok=False)
     source = "wao.smoke_input_" + uuid4().hex
@@ -31,10 +38,9 @@ def check(client, directory, run_id):
     file = directory / DATA_FILE
     file.parent.mkdir()
     file.write_bytes(parquet)
-    (directory / "_SUCCESS").touch()
     manifest = directory / "aggregate_manifest.json"
     manifest.write_text(json.dumps({
-        "manifest_version": "aggregate-manifest-v1", "status": "FINALIZED", "branch": "history",
+        "manifest_version": "aggregate-manifest-v1", "status": "FINALIZED", "branch": branch,
         "snapshot_id": snapshot, "run_id": run_id,
         "storage": {"completion_marker": "_SUCCESS"},
         "datasets": {METRIC: {"schema_version": VERSION, "logical_keys": KEYS, "parquet_path": DATA_FILE,
@@ -42,13 +48,14 @@ def check(client, directory, run_id):
                               "sha256": hashlib.sha256(parquet).hexdigest()}},
     }, indent=2), encoding="utf-8")
 
-    return {"source": "reports/pb007/hourly.json", "scope": "synthetic serving fixture",
-            **check_artifact(client, manifest)}
+    (directory / "_SUCCESS").touch()
+    return manifest
 
 
-def check_artifact(client, manifest):
-    snapshot, run_id, _, _ = manifest_input(manifest)
-    require(stats(client, TABLE, snapshot, run_id)["rows"] == 0, "Select a fresh snapshot/run")
+def check_artifact(client, manifest, branch="history"):
+    snapshot, run_id, _, _ = manifest_input(manifest, branch)
+    table = TABLES[branch]
+    require(stats(client, table, snapshot, run_id)["rows"] == 0, "Select a fresh snapshot/run")
 
     class SimulatedInterruption(Exception):
         pass
@@ -57,14 +64,14 @@ def check_artifact(client, manifest):
         raise SimulatedInterruption()
 
     try:
-        load(client, manifest, before_commit=fail_before_publish)
+        load(client, manifest, before_commit=fail_before_publish, branch=branch)
     except SimulatedInterruption:
-        after_failure = stats(client, TABLE, snapshot, run_id)
+        after_failure = stats(client, table, snapshot, run_id)
         require(after_failure["rows"] == 0, "Partial rows became visible")
     else:
         raise ValueError("Expected interruption before publish")
-    published = load(client, manifest)
-    retried = load(client, manifest)
+    published = load(client, manifest, branch=branch)
+    retried = load(client, manifest, branch=branch)
     require(published["status"] == "PUBLISHED" and retried["status"] == "ALREADY_PUBLISHED",
             "Retry did not preserve the published run")
     return {"status": "PASS", "failure_before_publish": "no partial rows visible",
