@@ -5,12 +5,12 @@ from datetime import datetime
 import json
 from pathlib import Path
 import statistics
-import subprocess
 import time
 from uuid import uuid4
 
-from experiments.protocol import machine_manifest
+from experiments.protocol import machine_manifest, source_revision
 from serving.load_history import METRIC, TABLE, VERSION, ClickHouse, env_file, identity, load, require
+from serving.load_pageview_detail import partition_project
 from storage.layout import sha256
 
 THREADS = 2
@@ -26,10 +26,8 @@ def stage_detail(client, table, manifest_path, manifest):
     seen = set()
     for entry in files:
         file = (data / entry["path"]).resolve()
-        project = entry["partition"]["project"]
-        require(file.is_relative_to(data) and file not in seen and project in ("en", "vi")
-                and f"project={project}" in file.relative_to(data).parts,
-                "Invalid or duplicate curated partition path")
+        require(file.is_relative_to(data) and file not in seen, "Invalid or duplicate curated partition path")
+        project = partition_project(file.relative_to(data), entry.get("partition"))
         require(file.stat().st_size == entry["size_bytes"] and sha256(file) == entry["sha256"],
                 f"Curated parquet differs from manifest: {file.name}")
         seen.add(file)
@@ -140,14 +138,13 @@ if __name__ == "__main__":
     parser.add_argument("--env-file", type=Path, default=Path("data/platform-lab/.env"))
     parser.add_argument("--warmup", type=int, default=2)
     parser.add_argument("--repeats", type=int, default=5)
+    parser.add_argument("--source-revision", help="Recorded source revision when running from a built image")
     args = parser.parse_args()
     run_id = identity(args.report.stem)
     require(not args.report.exists(), "Select a new evidence path")
     client = ClickHouse(args.endpoint, "wao_admin", env_file(args.env_file)["WAO_CLICKHOUSE_PASSWORD"])
     root = Path(__file__).resolve().parents[1]
-    commit = subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD"], text=True).strip()
-    dirty = bool(subprocess.check_output(["git", "-C", str(root), "status", "--porcelain"], text=True))
-    report = {"run_id": run_id, "git": {"commit": commit, "working_tree_dirty": dirty}, **benchmark(client, args)}
+    report = {"run_id": run_id, "git": source_revision(root, args.source_revision), **benchmark(client, args)}
     with args.report.open("x", encoding="utf-8", newline="\n") as stream:
         json.dump(report, stream, indent=2)
         stream.write("\n")

@@ -16,6 +16,14 @@ FIELDS = ("snapshot_id String, run_id String, branch String, schema_version Stri
 SCOPE = "snapshot_id = {snapshot:String} AND run_id = {run:String} AND branch = 'history'"
 
 
+def partition_project(relative, partition):
+    projects = [part.removeprefix("project=") for part in relative.parts[:-1] if part.startswith("project=")]
+    require(len(projects) == 1 and projects[0] in ("en", "vi"), "Invalid curated partition")
+    project = projects[0]
+    require(partition is None or partition.get("project") == project, "Project differs from manifest")
+    return project
+
+
 def load_detail(client, manifest_path):
     manifest_path = Path(manifest_path)
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -27,9 +35,8 @@ def load_detail(client, manifest_path):
     files = {}
     for entry in manifest["parquet_stats"]["files"]:
         file = (root / entry["path"]).resolve()
-        project = entry["partition"]["project"]
-        require(file.is_relative_to(root) and file not in files and project in ("en", "vi")
-                and f"project={project}" in file.relative_to(root).parts, "Invalid curated partition")
+        require(file.is_relative_to(root) and file not in files, "Invalid curated file path")
+        project = partition_project(file.relative_to(root), entry.get("partition"))
         require(file.stat().st_size == entry["size_bytes"] and sha256(file) == entry["sha256"],
                 f"Curated parquet differs from manifest: {file.name}")
         files[file] = project

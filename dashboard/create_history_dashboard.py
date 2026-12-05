@@ -11,9 +11,9 @@ from dashboard.create_batch_chart import connect, register_chart
 from dashboard.create_run_dashboard import attach_dashboard
 from serving.load_attention import METRIC_VERSION as ATTENTION_VERSION, TABLE as ATTENTION_TABLE
 from serving.load_history import METRIC, TABLE, VERSION, identity, require
-from serving.load_history_pages import PAGES, TOP, TABLE as PAGE_TABLE, VERSIONS
+from serving.load_history_pages import DAILY_TOP, PAGES, TOP, TABLE as PAGE_TABLE, VERSIONS
 
-NUMBERS = {"views", "desktop_views", "mobile_views", "rank", "share_pct", "score", "baseline_mean"}
+NUMBERS = {"views", "desktop_views", "mobile_views", "rank", "share_pct", "score", "baseline_mean", "hours_with_rows"}
 HOUR = "formatDateTime(event_time, '%Y-%m-%d %H:%i', 'UTC') AS hour_utc"
 
 
@@ -86,6 +86,25 @@ def run(args):
         ["project", "views", "share_pct"], [("project", True)], 10)
     definitions = {"Hourly overview (UTC)": overview, f"Hourly Top {args.top_n}": top_pages,
                    f"Page detail ({args.project})": page_detail, "Language share": language}
+    # Expose measured coverage alongside traffic, including partial days at the range edges.
+    for label_name, day_sql, column in (("Daily traffic (UTC)", "toDate(event_time, 'UTC')", "day_utc"),
+                                       ("Weekly traffic (UTC)", "toMonday(toDate(event_time, 'UTC'))", "week_utc")):
+        bucket = f"toString({day_sql})"
+        definitions[label_name] = (
+            f"SELECT {bucket} AS {column}, project, sum(views) AS views, count() AS hours_with_rows "
+            f"{hourly} GROUP BY {column}, project",
+            [column, "project", "views", "hours_with_rows"], [(column, True), ("project", True)], 2000,
+        )
+    daily = (f"FROM {PAGE_TABLE} WHERE snapshot_id = '{snapshot}' AND run_id = '{run_id}' "
+             f"AND branch = 'history' AND metric = '{DAILY_TOP}' AND status = 'finalized' "
+             f"AND event_time >= toDateTime('{start}', 'UTC') AND event_end_time <= toDateTime('{end}', 'UTC') "
+             f"AND rank <= {args.top_n}")
+    if int(admin(f"SELECT count() {daily}")):
+        definitions[f"Daily Top {args.top_n} (UTC)"] = (
+            f"SELECT toString(toDate(event_time, 'UTC')) AS day_utc, project, rank, page_title, views {daily}",
+            ["day_utc", "project", "rank", "page_title", "views"],
+            [("day_utc", True), ("project", True), ("rank", True)], 2000,
+        )
     if args.include_attention:
         definitions["Attention ranked by score"] = (
             f"""SELECT {HOUR}, project, page_title, views, baseline_mean, score, is_burst

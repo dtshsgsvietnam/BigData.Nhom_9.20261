@@ -14,8 +14,10 @@ if __name__ == "__main__":
     parser.add_argument("--output-root", type=Path, required=True)
     parser.add_argument("--curated-run", required=True)
     parser.add_argument("--aggregate-run", required=True)
+    parser.add_argument("--spark-staging-endpoint")
     args = parser.parse_args()
-    curated = build_curated(args.manifest, args.output_root, args.curated_run, engine="spark")
+    curated = build_curated(args.manifest, args.output_root, args.curated_run, engine="spark",
+                            spark_staging_endpoint=args.spark_staging_endpoint)
     aggregate = build_batch_aggregates(Path(curated["storage"]["local_dir"]), args.output_root, run_id=args.aggregate_run)
     print("WAO_BATCH_CHECK " + json.dumps({
         "snapshot_id": curated["snapshot_id"],

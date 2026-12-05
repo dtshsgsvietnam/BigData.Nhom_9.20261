@@ -1,4 +1,4 @@
-"""Load DATA finalized hourly page totals and TopN into ClickHouse."""
+"""Load finalized hourly page totals and hourly/daily TopN into ClickHouse."""
 
 import argparse
 import json
@@ -11,10 +11,12 @@ TABLE = "wao.history_page_metrics"
 SCHEMA = Path(__file__).with_name("sql") / "002_history_pages.sql"
 PAGES = "hourly_page_views"
 TOP = "hourly_top_pages"
-VERSIONS = {PAGES: "pageviews-hourly-page-v1", TOP: "pageviews-topn-v1"}
+DAILY_TOP = "daily_top_pages"
+VERSIONS = {PAGES: "pageviews-hourly-page-v1", TOP: "pageviews-topn-v1", DAILY_TOP: "pageviews-topn-v1"}
 KEYS = {
     PAGES: ["snapshot_id", "run_id", "branch", "event_time", "project", "page_title", "metric", "access"],
     TOP: ["snapshot_id", "run_id", "branch", "grain", "period", "project", "rank"],
+    DAILY_TOP: ["snapshot_id", "run_id", "branch", "grain", "period", "project", "rank"],
 }
 COMMON = ("schema_version String, metric String, snapshot_id String, run_id String, branch String, "
           "project String, access String, page_title String, views UInt64, "
@@ -23,7 +25,9 @@ SCOPE = "snapshot_id = {snapshot:String} AND run_id = {run:String} AND metric = 
 
 
 def read_stats(client, table, params, *, staging=False):
-    top = params["metric"] == TOP
+    top = params["metric"] in (TOP, DAILY_TOP)
+    start = "toStartOfDay" if params["metric"] == DAILY_TOP else "toStartOfHour"
+    interval = "DAY" if params["metric"] == DAILY_TOP else "HOUR"
     dimensions = "snapshot_id, run_id, metric, event_time, project, page_title"
     invalid_metric = ("isNull(rank) OR rank = 0 OR rank > {limit:UInt32} OR isNotNull(source_event_count)" if top
                       else "isNotNull(rank) OR isNull(source_event_count) OR source_event_count = 0")
@@ -34,7 +38,7 @@ def read_stats(client, table, params, *, staging=False):
             countIf(NOT ({SCOPE}) OR branch != 'history' OR status != 'finalized'
                 OR access != 'all' OR project NOT IN ('en','vi')
                 OR schema_version != {{version:String}} OR empty(page_title)
-                OR event_time != toStartOfHour(event_time) OR event_end_time != event_time + INTERVAL 1 HOUR
+                OR event_time != {start}(event_time) OR event_end_time != event_time + INTERVAL 1 {interval}
                 OR toUInt128(desktop_views) + mobile_views != views OR {invalid_metric}) AS invalid
         FROM {table} {scope_filter} FORMAT JSONEachRow
     """
@@ -57,6 +61,8 @@ def load_pages(client, manifest_path):
     # Verify both artifacts before making either partition visible.
     inputs = {}
     for metric, version in VERSIONS.items():
+        if metric == DAILY_TOP and metric not in manifest["datasets"]:
+            continue  # Existing history manifests may only contain hourly tables.
         dataset = manifest["datasets"][metric]
         path = parquet_artifact(manifest_path, dataset, version, KEYS[metric],
                                 f"metric={metric}/part-00000.parquet")
@@ -75,12 +81,13 @@ def publish_metric(client, snapshot, run, metric, top_n, path, dataset):
                 "invalid": 0, "hashes": [dataset["sha256"]]}
 
     def insert(stage):
-        if metric == TOP:
+        if metric in (TOP, DAILY_TOP):
+            grain, interval = ("daily", "DAY") if metric == DAILY_TOP else ("hourly", "HOUR")
             fields = f"{COMMON}, period String, grain String, rank UInt32"
             time = "parseDateTimeBestEffort(period, 'UTC')"
-            end = time + " + INTERVAL 1 HOUR"
+            end = time + f" + INTERVAL 1 {interval}"
             measures = "NULL, rank"
-            status = "if(grain = 'hourly', status, 'invalid_grain')"
+            status = f"if(grain = '{grain}', status, 'invalid_grain')"
         else:
             fields = f"{COMMON}, event_time String, event_end_time String, source_event_count UInt64"
             time = "parseDateTimeBestEffort(event_time, 'UTC')"
@@ -91,7 +98,7 @@ def publish_metric(client, snapshot, run, metric, top_n, path, dataset):
             SELECT snapshot_id, run_id, branch, metric, schema_version, {time}, {end}, project,
                    page_title, access, views, desktop_views, mobile_views, {measures}, {status}, {{digest:String}}
             FROM input('{fields}') FORMAT Parquet""", path=path, params=params)
-        if metric == TOP:
+        if metric in (TOP, DAILY_TOP):
             incorrect = client(f"""SELECT countIf(rank != expected) FROM
                 (SELECT rank, row_number() OVER
                     (PARTITION BY event_time, project ORDER BY views DESC, page_title ASC) AS expected

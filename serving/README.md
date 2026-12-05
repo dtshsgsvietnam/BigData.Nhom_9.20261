@@ -9,8 +9,8 @@ batch, STREAM quyết định khi nào window replay finalized.
 | Bảng | Grain / khóa logic | Trạng thái |
 |---|---|---|
 | `wao.history_hourly` | Snapshot/run/branch/hour/project/metric/access | Loader đã triển khai, all-access, finalized |
-| `wao.replay_hourly` | Cùng grain với history, bảng riêng | Loader đã kiểm trên fixture PB-007, chờ artifact PB-505/PB-506 |
-| `wao.history_page_metrics` | Page-hour theo snapshot/run/metric/hour/project/title; TopN thêm rank theo hour/project | Loader PB-301 kiểm version, keys, totals và thứ tự TopN, tách partition theo metric |
+| `wao.replay_hourly` | Cùng grain với history, bảng riêng | Loader nhận output finalized từ Kafka/Spark replay |
+| `wao.history_page_metrics` | Page-hour và Top N giờ/ngày theo snapshot/run/metric/project | Loader PB-301 kiểm version, khóa, tổng và thứ tự Top N, tách partition theo metric |
 | `wao.pageview_detail` | Snapshot/run/branch/event_id, giữ source provenance | Loader history từ curated manifest PB-206, schema `pageviews-event-v1` |
 | `wao.attention_scores` | Snapshot/run/branch/metric_version/hour/project/page | Loader history từ DATA `attention_summary.json`, `pageviews-attention-v1` và `attention-zscore-v1` |
 
@@ -85,7 +85,8 @@ python -m dashboard.create_history_dashboard --snapshot <snapshot> --run-id <agg
 ```
 
 `create_history_dashboard` dùng partition hourly đã nạp bằng `load_history`
-và hai metric từ `load_history_pages`. Mỗi dashboard gắn rõ snapshot/run và
+và các metric từ `load_history_pages`, gồm Top N ngày khi manifest có dataset
+tương ứng. Mỗi dashboard gắn rõ snapshot/run và
 khoảng UTC nửa mở. Thêm `--include-attention` khi bảng attention có điểm ready
 cho cùng snapshot, run và khoảng giờ. Biểu đồ page detail đọc page-hour nên
 có thể tái lập riêng với aggregate manifest.
