@@ -1,0 +1,30 @@
+x-scale-image: &scale-image
+  image: wao-spark:3.5.7-s3a
+
+services:
+  scale-master:
+    <<: *scale-image
+    command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.master.Master", "--host", "scale-master"]
+    mem_limit: 768m
+  scale-worker:
+    <<: *scale-image
+    command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.worker.Worker", "--cores", "1", "--memory", "1g", "spark://scale-master:7077"]
+    depends_on: [scale-master]
+    mem_limit: 1536m
+    volumes:
+      - type: bind
+        source: "${WAO_SCALE_INPUT:?Set curated input directory}"
+        target: /input
+        read_only: true
+  scale-driver:
+    <<: *scale-image
+    profiles: [tools]
+    hostname: scale-driver
+    entrypoint: ["/opt/spark/bin/spark-submit"]
+    mem_limit: 2048m
+    volumes:
+      - type: bind
+        source: "${WAO_SCALE_INPUT:?Set curated input directory}"
+        target: /input
+        read_only: true
+      - ./spark/scale_probe.py:/platform/scale_probe.py:ro

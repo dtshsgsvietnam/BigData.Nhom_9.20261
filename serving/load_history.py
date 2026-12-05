@@ -80,20 +80,22 @@ class ClickHouse:
         return content
 
 
-def manifest_input(path, branch="history"):
+def finalized_manifest(path, branch):
     require(branch in TABLES, "Expected history or replay")
     path = Path(path)
     payload = json.loads(path.read_text(encoding="utf-8"))
     require(payload["manifest_version"] == "aggregate-manifest-v1" and payload["status"] == "FINALIZED"
             and payload["branch"] == branch, f"Expected finalized {branch} manifest")
-    snapshot, run = identity(payload["snapshot_id"]), identity(payload["run_id"])
     storage = payload["storage"]
     require(storage["completion_marker"] == "_SUCCESS" and (path.parent / "_SUCCESS").is_file(),
             "Missing _SUCCESS completion marker")
-    dataset = payload["datasets"][METRIC]
-    require(dataset["schema_version"] == VERSION and dataset["logical_keys"] == KEYS
-            and dataset["parquet_path"] == DATA_FILE, "Incompatible hourly dataset")
-    file = (path.parent / DATA_FILE).resolve()
+    return identity(payload["snapshot_id"]), identity(payload["run_id"]), payload
+
+
+def parquet_artifact(path, dataset, version, keys, relative_path):
+    require(dataset["schema_version"] == version and dataset["logical_keys"] == keys
+            and dataset["parquet_path"] == relative_path, "Incompatible hourly dataset")
+    file = (path.parent / relative_path).resolve()
     require(file.is_relative_to(path.parent.resolve()), "Dataset escaped the manifest directory")
     require(type(dataset["rows"]) is int and dataset["rows"] > 0 and type(dataset["total_views"]) is int
             and dataset["total_views"] >= 0, "Invalid manifest counts")
@@ -103,6 +105,14 @@ def manifest_input(path, branch="history"):
         for block in iter(lambda: stream.read(1024 * 1024), b""):
             checksum.update(block)
     require(checksum.hexdigest() == dataset["sha256"], "Parquet checksum mismatch")
+    return file
+
+
+def manifest_input(path, branch="history"):
+    path = Path(path)
+    snapshot, run, payload = finalized_manifest(path, branch)
+    dataset = payload["datasets"][METRIC]
+    file = parquet_artifact(path, dataset, VERSION, KEYS, DATA_FILE)
     return snapshot, run, file, dataset
 
 
