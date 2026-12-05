@@ -8,6 +8,9 @@ import unittest
 
 from serving.load_history import DATA_FILE, KEYS, METRIC, VERSION, load, manifest_input
 from serving.compare_hourly import compare
+from serving.load_history_pages import KEYS as PAGE_KEYS, VERSIONS as PAGE_VERSIONS, load_pages
+from serving.partitions import publish_partition
+from dashboard.create_run_dashboard import layout
 
 
 class ServingManifestTests(unittest.TestCase):
@@ -65,3 +68,36 @@ class ServingManifestTests(unittest.TestCase):
 
         with self.assertRaisesRegex(ValueError, "Both runs must be published"):
             compare(client, "sample", "history-run", "absent")
+
+    def test_history_page_publish_verifies_both_checksums_before_contacting_database(self):
+        datasets = {}
+        for metric, version in PAGE_VERSIONS.items():
+            relative = f"metric={metric}/part-00000.parquet"
+            file = self.directory / relative
+            file.parent.mkdir()
+            file.write_bytes(b"artifact")
+            datasets[metric] = {**self.dataset, "logical_keys": PAGE_KEYS[metric], "schema_version": version,
+                                "parquet_path": relative}
+        (self.directory / "metric=hourly_top_pages/part-00000.parquet").write_bytes(b"tampered")
+        self.manifest.write_text(json.dumps({**self.payload, "datasets": datasets, "top_n": 20}), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "checksum"):
+            load_pages(lambda *a, **kw: self.fail("loader contacted database"), self.manifest)
+
+    def test_staging_failure_does_not_replace_partition(self):
+        queries = []
+
+        def inspect(table):
+            return {"rows": 0} if table == "wao.test" else {"rows": 2}
+
+        with self.assertRaisesRegex(ValueError, "Staging"):
+            publish_partition(lambda query, **kw: queries.append(query), "wao.test", "'run'", {},
+                              {"rows": 1}, inspect, lambda table: None)
+        self.assertEqual(len(queries), 2)
+        self.assertTrue(queries[0].startswith("CREATE TABLE"))
+        self.assertTrue(queries[1].startswith("DROP TABLE"))
+
+    def test_dashboard_layout_wraps_charts_after_two_columns(self):
+        charts = [{"chart_id": index, "chart_title": str(index)} for index in range(5)]
+        positions = layout(charts)
+        grid_rows = positions["GRID_ID"]["children"]
+        self.assertEqual([len(positions[row]["children"]) for row in grid_rows], [2, 2, 1])

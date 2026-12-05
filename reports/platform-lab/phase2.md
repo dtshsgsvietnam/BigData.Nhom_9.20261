@@ -4,6 +4,9 @@ Ngày 04/12/2026, lab một Docker host dùng ClickHouse 25.8.1.5101 và Superse
 6.0.0. Code DATA đến từ PR #146 đã merge vào `feature/dev` tại `2fa9283`.
 Xem [lệnh dựng lại](../../infra/platform/README.md).
 
+Lượt sau mở rộng history serving, thêm dashboard TopN/attention và phép đo
+Spark 1/2/4 worker. Xem [kết quả history serving](history-serving.md).
+
 | Issue | Đã kiểm chứng | Điều kiện nghiệm thu tiếp theo |
 |---|---|---|
 | PB-202 | Publish manifest DATA với một giờ Wikimedia đầy đủ. Hai role tải cùng manifest, cùng SHA-256 và đọc lại sau thu hồi quyền ký. Chạy lại đối chiếu object đã tồn tại. | Review quy trình cấp quyền và bàn giao giữa DATA/PLATFORM/STREAM. |

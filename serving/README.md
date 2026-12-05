@@ -10,12 +10,13 @@ batch, STREAM quyết định khi nào window replay finalized.
 |---|---|---|
 | `wao.history_hourly` | Snapshot/run/branch/hour/project/metric/access | Loader đã triển khai, all-access, finalized |
 | `wao.replay_hourly` | Cùng grain với history, bảng riêng | Loader đã kiểm trên fixture PB-007, chờ artifact PB-505/PB-506 |
-| `wao.pageview_detail` | Snapshot/run/branch/event_id, giữ source provenance | DDL cho `pageviews-event-v1`. Loader detail thuộc các bước serving tiếp theo |
-| `wao.attention_scores` | Snapshot/run/branch/metric_version/hour/project/page | Projection cho `pageviews-attention-v1` và `attention-zscore-v1`, chờ DATA xác nhận |
+| `wao.history_page_metrics` | Page-hour theo snapshot/run/metric/hour/project/title; TopN thêm rank theo hour/project | Loader PB-301 kiểm version, keys, totals và thứ tự TopN, tách partition theo metric |
+| `wao.pageview_detail` | Snapshot/run/branch/event_id, giữ source provenance | Loader history từ curated manifest PB-206, schema `pageviews-event-v1` |
+| `wao.attention_scores` | Snapshot/run/branch/metric_version/hour/project/page | Loader history từ DATA `attention_summary.json`, `pageviews-attention-v1` và `attention-zscore-v1` |
 
-Các bảng dùng UTC cho window. DDL trong [001_schema.sql](sql/001_schema.sql).
-Scope loader hiện là hourly project. Daily/page/topN và các biến thể attention
-được bàn giao bởi DATA, cần chốt mapping trước khi nạp cho dashboard PB-605.
+Các bảng dùng UTC cho window. [DDL ban đầu](sql/001_schema.sql) và các
+migration đi kèm được áp dụng theo lệnh loader. Các migration history chỉ
+thêm bảng hoặc cột, dùng được với volume ClickHouse hiện có.
 
 ## Mapping và khóa phục vụ
 
@@ -31,8 +32,12 @@ Scope loader hiện là hourly project. Daily/page/topN và các biến thể at
   nhận mapping này hoặc cung cấp artifact tương thích khi output PB-506 sẵn sàng.
 - Attention nhận `z_score` từ DATA vào cột `score`, giữ giá trị NULL khi
   DATA chưa đủ baseline. `baseline_mean` và `baseline_std` đến từ cùng output
-  attention. Bảng này chỉ phục vụ điểm theo page/hour. Dữ liệu episode và
-  trường tính điểm đầy đủ nằm ở artifact DATA.
+  attention. Giữ `baseline_status` và `is_burst` theo DATA. Version metric mới
+  cần run ID mới. Dữ liệu episode và trường tính điểm đầy đủ nằm ở artifact DATA.
+- Page metrics chuẩn hóa `period` UTC của TopN thành `event_time`. Page-hour
+  giữ `pageviews-hourly-page-v1`, TopN giữ `pageviews-topn-v1`, rank được kiểm
+  theo `views DESC, page_title ASC`. Dùng page-hour để xem lịch sử một trang,
+  dùng hourly project cho tổng en/vi.
 - `ORDER BY` định nghĩa cách lưu trữ. Loader kiểm khóa logic và count/SUM,
   cùng version và branch trước khi công bố dữ liệu.
 - [Query đối chiếu](sql/compare_hourly.sql) nhận một snapshot và hai run ID cụ thể,
@@ -68,5 +73,19 @@ python -m dashboard.create_run_dashboard --snapshot <snapshot> --history-run <hi
 ```
 
 `compare_hourly` yêu cầu cả hai run đã có dữ liệu và trả exit code 1 khi có
-khác biệt. Dashboard giữ riêng dữ liệu của mỗi nhánh để so sánh. Biểu đồ TopN,
-page detail và attention sẽ dùng thêm các artifact đã bàn giao và run đã nạp.
+khác biệt. Dashboard giữ riêng dữ liệu của mỗi nhánh để so sánh.
+
+## Nạp thêm dữ liệu history
+
+```powershell
+python -m serving.load_pageview_detail --manifest <curated-run>/output_manifest.json
+python -m serving.load_history_pages --manifest <aggregate-run>/aggregate_manifest.json
+python -m serving.load_attention --summary <attention-run>/attention_summary.json
+python -m dashboard.create_history_dashboard --snapshot <snapshot> --run-id <aggregate-run-id> --start <UTC-start> --end <UTC-end> --project en --page Main_Page
+```
+
+`create_history_dashboard` dùng partition hourly đã nạp bằng `load_history`
+và hai metric từ `load_history_pages`. Mỗi dashboard gắn rõ snapshot/run và
+khoảng UTC nửa mở. Thêm `--include-attention` khi bảng attention có điểm ready
+cho cùng snapshot, run và khoảng giờ. Biểu đồ page detail đọc page-hour nên
+có thể tái lập riêng với aggregate manifest.

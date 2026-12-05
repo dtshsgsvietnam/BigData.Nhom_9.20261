@@ -135,20 +135,32 @@ ClickHouse chỉ đọc phục vụ Superset và đối chiếu kết quả API 
 serving. Mỗi chart khóa đúng snapshot/run history.
 
 Chạy lại luồng MinIO → Spark → ClickHouse → Superset với mẫu 12 dòng PB-101.
-Truyền đường dẫn đến checkout DATA từ commit đã kiểm chứng và chọn `-Run` mới.
+Chọn `-Run` mới trên nhánh đã merge DATA. Script mặc định lấy các module DATA
+đã commit trong `HEAD` vào archive chỉ đọc. Có thể truyền `-DataCheckout` để
+chạy với một checkout DATA đã được tách riêng.
 Các tham số run tách riêng snapshot, output Spark, khóa bảng và chart. Script
 thử lỗi trước publish ClickHouse rồi chạy lại. Output có hai dòng aggregate
 en/vi với tổng 13 views. Mẫu trích từ dump thật và chỉ phục vụ tích hợp.
 
 ```powershell
 python -m pip install --target data/platform-lab/python -r infra/platform/requirements.txt
-./infra/platform/batch-check.ps1 -DataCheckout data/platform-lab/data-pr146 -Run 003
+./infra/platform/batch-check.ps1 -Run history-005
 ```
 
 Checkout DATA phải chứa `ingestion.manifest`, `processing.batch_curated`
 và `processing.batch_aggregates`. Spark driver dùng bản checkout này ở chế độ
 chỉ đọc. Hai worker chia sẻ scratch của run. Dữ liệu đầu vào được tải từ MinIO
 bằng credential history, kiểm checksum rồi truyền nguyên manifest cho Spark.
+
+Để tái lập TopN và page detail từ kết quả batch, nạp thêm các metric page
+trong chính manifest aggregate. Dashboard khóa một history run và khoảng UTC
+nửa mở. Với fixture trên, tổng đúng là 13 views.
+
+```powershell
+$output = 'data/platform-lab/e2e-work-history-005/output/wao/outputs/history/platform-wikimedia-excerpt-history-005/agg-e2e-history-005'
+python -X utf8 -m serving.load_history_pages --manifest "$output/aggregate_manifest.json"
+python -X utf8 -m dashboard.create_history_dashboard --snapshot platform-wikimedia-excerpt-history-005 --run-id agg-e2e-history-005 --start 2026-09-30T23:00:00Z --end 2026-10-01T00:00:00Z
+```
 
 Với Parquet do DATA cung cấp, đưa nguyên thư mục output đã finalized, gồm
 `aggregate_manifest.json`, `_SUCCESS` và file dưới `metric=hourly_project_views`
@@ -180,6 +192,19 @@ thứ tự luân phiên, median, scan metrics và thời gian precompute riêng.
 ```powershell
 python -X utf8 -m experiments.serving_benchmark --curated-manifest <curated>/output_manifest.json --aggregate-manifest <history>/aggregate_manifest.json --start 2026-09-30T23:00:00Z --end 2026-10-01T00:00:00Z --report data/platform-lab/pb701-check.json
 ```
+
+PB-703 dùng Compose project riêng để đo cùng một curated Parquet trên 1, 2
+và 4 worker, mỗi worker một executor và một core. Dùng `--workers 1 2` nếu
+lab thiếu tài nguyên. Script kiểm checksum file trước khi chạy và kiểm các
+executor đã làm việc ở mỗi mức. Mỗi mức dùng 2 warm-up, 5 lượt đo, ghi log
+riêng và median. Kết thúc, script dừng project benchmark đã tạo.
+
+```powershell
+python -X utf8 -m experiments.spark_worker_benchmark --manifest <curated>/output_manifest.json --workspace data/platform-lab/scale-hour-002 --workers 1 2 4
+```
+
+Run hiện tại đã đo trên một giờ Wikimedia cùng một Docker host. Chạy lại
+với curated manifest của snapshot PB-109 để đưa vào số liệu cuối.
 
 Chi tiết khóa, công bố và phạm vi loader ở [serving contract](../../serving/README.md).
 Dừng lab bằng `./infra/platform/lab.ps1 -Action stop`. Volume và dữ liệu được

@@ -1,6 +1,8 @@
 """Register a Superset chart over exactly one already published history run."""
 
 import argparse
+from datetime import datetime
+import hashlib
 from http.cookiejar import CookieJar
 import json
 from pathlib import Path
@@ -34,15 +36,16 @@ class Superset:
         return existing[0]["id"] if existing else self.call(path, payload)["id"]
 
 
-def connect(args, branches):
+def connect(args, branches, *, extra_tables=()):
     credentials = env_file(args.env_file)
     admin = ClickHouse(args.clickhouse, "wao_admin", credentials["WAO_CLICKHOUSE_PASSWORD"])
     password = credentials["WAO_SUPERSET_READER_PASSWORD"]
     require(len(password) == 48 and all(c in "0123456789abcdef" for c in password), "Expected generated reader password")
     admin("CREATE USER IF NOT EXISTS wao_dashboard IDENTIFIED WITH sha256_password BY {password:String}",
           params={"password": password})
-    for branch in branches:
-        admin(f"GRANT SELECT ON {TABLES[branch]} TO wao_dashboard")
+    tables = dict.fromkeys([TABLES[branch] for branch in branches] + list(extra_tables))
+    for table in tables:
+        admin(f"GRANT SELECT ON {table} TO wao_dashboard")
     connection_uri = f"clickhousedb://wao_dashboard:{quote(password, safe='')}@clickhouse:8123/wao"
     client = Superset(args.superset, credentials["WAO_SUPERSET_ADMIN_PASSWORD"])
     client.call("/api/v1/database/test_connection/", {"database_name": "WAO lab", "sqlalchemy_uri": connection_uri})
@@ -52,22 +55,35 @@ def connect(args, branches):
     return admin, client, database
 
 
-def register_chart(admin, client, database, snapshot, run_id, branch):
+def register_chart(admin, client, database, snapshot, run_id, branch, window=None):
     snapshot, run_id = identity(snapshot), identity(run_id)
     table = TABLES[branch]
     result = stats(admin, table, snapshot, run_id)
     require(result["rows"] > 0 and result["rows"] == result["keys"], "Run is absent or has duplicate keys")
     label = "Batch" if branch == "history" else "Replay"
     chart_title = f"Hourly {label.lower()} views · {snapshot} · {run_id}"
+    dataset_name = f"{label} {snapshot} {run_id}"
     sql = (f"SELECT event_time, project, views FROM {table} WHERE snapshot_id = '{snapshot}' "
            f"AND run_id = '{run_id}' AND branch = '{branch}' AND status = 'finalized' "
            f"AND schema_version = '{VERSION}' AND metric = '{METRIC}' AND access = 'all'")
+    if window:
+        start, end = (datetime.strptime(value, "%Y-%m-%dT%H:00:00Z").isoformat(sep=" ") for value in window)
+        require(start < end, "Invalid UTC range")
+        sql += f" AND event_time >= toDateTime('{start}', 'UTC') AND event_time < toDateTime('{end}', 'UTC')"
+        range_label = f"{window[0]} to {window[1]}"
+        chart_title = f"Hourly {label.lower()} views · {snapshot[:60]} · {run_id[:60]} · {range_label}"
+        if len(snapshot) > 60 or len(run_id) > 60:
+            chart_title += " · " + hashlib.sha256(json.dumps([snapshot, run_id]).encode()).hexdigest()[:12]
+        dataset_name = chart_title
+        result = json.loads(admin(f"SELECT count() AS rows, sum(toUInt128(views)) AS views FROM ({sql}) FORMAT JSONEachRow"))
+        result = {key: int(value) for key, value in result.items()}
+        require(result["rows"] > 0, "No hourly rows in the selected range")
     dataset = client.upsert("dataset", "table_name", {
-        "database": database, "schema": "wao", "table_name": f"{label} {snapshot} {run_id}", "sql": sql,
+        "database": database, "schema": "wao", "table_name": dataset_name, "sql": sql,
     })
     metric = {"expressionType": "SIMPLE", "column": {"column_name": "views"}, "aggregate": "SUM",
               "hasCustomLabel": True, "label": "Views", "optionName": "batch_views"}
-    viz_type = "echarts_timeseries_line"
+    viz_type = "echarts_timeseries_bar" if window else "echarts_timeseries_line"
     query_context = {
         "datasource": {"id": dataset, "type": "table"},
         "queries": [{"columns": ["event_time", "project"], "metrics": [metric], "filters": [],

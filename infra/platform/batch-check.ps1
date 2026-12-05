@@ -1,11 +1,11 @@
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory)][string]$DataCheckout,
+    [string]$DataCheckout,
     [Parameter(Mandatory)][ValidatePattern('^[a-z0-9][a-z0-9-]{0,31}$')][string]$Run
 )
 
 $ErrorActionPreference = "Stop"
-$data = (Resolve-Path $DataCheckout).Path
+$data = if ($DataCheckout) { (Resolve-Path -LiteralPath $DataCheckout).Path }
 $root = (Resolve-Path (Join-Path $PSScriptRoot "../..")).Path
 $scope = "scope-e2e-$Run"
 $snapshot = "platform-wikimedia-excerpt-$Run"
@@ -31,6 +31,14 @@ Push-Location $root
 try {
     Invoke-Python infra/platform/setup.py $scope --snapshot $snapshot --run-id $curated
     $null = New-Item -ItemType Directory -Path $work
+    if (!$data) {
+        $archive = "data/platform-lab/e2e-code-$Run.zip"
+        $staged = "data/platform-lab/e2e-code-$Run"
+        & git archive --format=zip -o $archive HEAD config ingestion processing scripts storage
+        if ($LASTEXITCODE -ne 0) { throw "Unable to archive the committed DATA modules from HEAD" }
+        Expand-Archive -LiteralPath $archive -DestinationPath $staged
+        $data = (Resolve-Path -LiteralPath $staged).Path
+    }
     $env:PYTHONPATH = $data
     Invoke-Python infra/platform/spark/prepare_batch_check.py --snapshot $snapshot --output $source
     & "$PSScriptRoot/lab.ps1" -Action up -Scope $scope

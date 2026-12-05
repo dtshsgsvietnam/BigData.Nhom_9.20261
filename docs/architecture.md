@@ -1,15 +1,15 @@
-# PB-005 — Architecture v1 và ranh giới hai nhánh
+# Kiến trúc và mô hình dữ liệu Wikimedia Attention Observatory
 
-Trạng thái: đã có thiết kế và bản kiểm chứng local. GitHub PB-005 #86 đã Closed
-theo snapshot ngày 30/11/2026; repo chưa có bằng chứng ký nhận PB-007 hoặc review
-của người khác. Tài liệu này không xác nhận triển khai phân tán.
+PB-005 định nghĩa ranh giới history/replay. PB-901 đối chiếu ranh giới đó với
+các bảng, job và dashboard đã chạy trong lab.
 
 Lab PLATFORM hiện chạy một host Docker Linux. Compose chạy Spark Standalone
 với một master và hai worker, MinIO, Kafka KRaft một broker, ClickHouse và
-Superset. kind chạy riêng để kiểm scheduling và PVC. ClickHouse có bốn bảng
-theo [giao diện serving](../serving/README.md). Nhánh history đã chạy từ raw
-manifest trên MinIO tới Superset. Replay loader và dashboard hai nhánh đã được
-kiểm bằng fixture. Lần kiểm với dữ liệu replay thật chờ output PB-506.
+Superset. kind chạy riêng để kiểm scheduling và PVC. Nhánh history đã chạy
+từ raw manifest trên MinIO tới Superset, có bảng theo giờ, TopN, page detail
+và ngôn ngữ. Replay loader đã chạy với fixture PB-007. Bảng và dashboard
+attention đã chạy với fixture DATA 192 giờ. Lần kiểm Kafka replay thật chờ
+producer/consumer và output finalized PB-506.
 Xem [topology và lệnh](../infra/platform/README.md) và
 [bằng chứng](../reports/platform-lab/evidence.md).
 
@@ -51,10 +51,15 @@ flowchart LR
     F --> SD[Spark driver / DATA PB-301]
     SD --> W[Hai Spark worker]
     W --> A[Curated Parquet trên scratch của run]
-    A --> AG[DATA hourly aggregate + _SUCCESS]
-    AG --> L[History loader / staging và publish]
-    L --> CH[wao.history_hourly]
-    CH --> S[Superset / một snapshot và run]
+    A --> D[wao.pageview_detail]
+    A --> AG[DATA aggregate manifest + _SUCCESS]
+    AG --> L[History loaders / staging và publish]
+    L --> CH[wao.history_hourly và wao.history_page_metrics]
+    CH --> S[Superset / history run và UTC range]
+    AT[DATA attention fixture + summary] --> CTS[wao.attention_scores]
+    CTS --> ATS[Superset / attention fixture]
+    BF[PB-007 finalized replay fixture] --> RR[wao.replay_hourly]
+    RR --> RS[Superset / hai biểu đồ history-replay riêng]
     R --> RP[Tài khoản replay đọc cùng manifest]
     KP[Kafka producer probe] --> K[Kafka topic lab]
     K --> KS[Spark Structured Streaming probe]
@@ -82,7 +87,7 @@ với các URI bên dưới; xem [storage-layout.md](storage-layout.md).
 | Batch progress | `s3://wao/checkpoints/history/{snapshot_id}/{run_id}/` |
 | Streaming checkpoint | `s3://wao/checkpoints/replay/{snapshot_id}/{run_id}/` |
 | Kafka topic dự kiến | `pageviews.replay.{run_id}` |
-| Serving ClickHouse | `wao.history_hourly`, `wao.replay_hourly` |
+| Serving ClickHouse | `wao.history_hourly`, `wao.replay_hourly`, `wao.history_page_metrics`, `wao.pageview_detail`, `wao.attention_scores` |
 
 - Manifest phải liệt kê tên file, checksum SHA-256 và giờ dữ liệu UTC; chỉ công bố
   snapshot sau khi đủ file và kiểm tra checksum. Không sửa file của snapshot đã
@@ -116,10 +121,10 @@ với các URI bên dưới; xem [storage-layout.md](storage-layout.md).
 `storage/layout.py` và `experiments/protocol.py` hiện có reference/validator
 local. Protocol và evidence format được mô tả trong
 [benchmark-protocol.md](benchmark-protocol.md) và [evidence-format.md](evidence-format.md).
-Repo có job smoke Spark và loader ClickHouse history cho một loại aggregate.
-Job batch do DATA quản lý và được tích hợp theo giao diện PB-301. Producer Kafka,
-job Structured Streaming và loader replay của pipeline vẫn là các phần triển khai
-tiếp theo. Lab đã kiểm probe độc lập với Kafka CLI và Spark consumer.
+Job batch do DATA quản lý và được tích hợp theo giao diện PB-301. Loader nhận
+đầu ra đã hoàn tất và giữ riêng history, replay, page metrics, event detail
+và attention. Các probe Kafka CLI và Spark consumer xác minh listener.
+Kafka replay của dự án đi qua interface PB-503/PB-506 khi có artifact STREAM.
 
 ## 4. Contract và phụ thuộc PB-007
 
@@ -149,21 +154,15 @@ tái sử dụng checkpoint/SQLite workspace cũ khi chuyển version.
 
 ## 5. Loader và bảng history/replay
 
-Mỗi loader chỉ đọc output đã hoàn thành của nhánh mình và kiểm tra version,
-snapshot/run và trạng thái hoàn tất trước khi publish. Không cho dashboard đọc
-run đang nạp dở. Bản production cần completion marker và trạng thái publish run.
+Mỗi loader kiểm snapshot/run, schema, SHA-256 và khóa logic trước khi công bố
+một partition qua `REPLACE PARTITION`. History và replay ở hai bảng vật lý
+riêng. History page-hour và TopN ở hai partition metric. Event detail khóa
+theo snapshot/run/branch/event_id. Attention giữ khóa theo snapshot/run/branch,
+metric version, giờ, project và title. Xem [mapping và lệnh nạp](../serving/README.md).
 
-Hai bảng có cùng schema contract nhưng tách vật lý. Với output bản ghi nguồn,
-khóa logic là `(run_id, event_id)` trong từng bảng. Loader chạy lại cùng output
-phải cho cùng kết quả; run mới được lưu độc lập và truy vấn phải lọc run.
-Với aggregate v1, khóa theo snapshot/run/branch/hour/project/metric/access; không
-áp dụng máy móc identity của raw record cho aggregate.
-
-Ví dụ reference loader trong `scripts/verify_pb005.py` dùng SQLite primary key
-và upsert trong transaction. ClickHouse production cần thiết kế riêng: staging
-theo run, kiểm tra count/checksum rồi publish/thay thế phần dữ liệu của run theo
-cơ chế được chọn. Không coi INSERT ClickHouse mặc định là idempotent hoặc coi
-ReplacingMergeTree tự bảo đảm truy vấn không trùng ngay lập tức.
+Dashboard history chọn rõ một run và UTC range, đọc TopN hoặc page-hour đúng
+grain. Biểu đồ tổng hợp en/vi đọc hourly project all-access. Hai run replay và
+history được đặt cạnh nhau để đối chiếu cửa sổ, tổng views và số bản ghi.
 
 Đối chiếu history/replay phải kiểm tra tập khóa, số record, tổng views và giá trị
 theo event/window trên cùng snapshot và contract. Dashboard chọn một nhánh/run,

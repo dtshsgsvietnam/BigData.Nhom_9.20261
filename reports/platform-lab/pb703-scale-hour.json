@@ -1,0 +1,257 @@
+{
+  "status": "PASS",
+  "scope": "single Docker host, one Spark executor per worker container",
+  "run_id": "scale-hour-001",
+  "snapshot_id": "platform-data-sample-v1",
+  "curated_run": "curated-platform-001",
+  "curated_manifest_sha256": "f34a028839423954bfa5d46a670644b7f1b86b2b81ebc37347f1f9800cadfe98",
+  "raw_manifest_sha256": "decef3936c710c467d4cd1729a954e514bfb9d2b68340f7793fb03b3e99a6a31",
+  "curated_bytes": 162376723,
+  "worker_counts": [
+    1,
+    2,
+    4
+  ],
+  "git": {
+    "commit": "6d87f02783a7b34c5aab335f953a6bc0798e9246",
+    "working_tree_dirty": true
+  },
+  "machine": {
+    "docker_logical_cpus": 22,
+    "docker_memory_bytes": 16561889280,
+    "docker_engine": "29.3.1"
+  },
+  "config": {
+    "warmup": 2,
+    "repeats": 5,
+    "spark": [
+      "spark.driver.host=scale-driver",
+      "spark.driver.bindAddress=0.0.0.0",
+      "spark.ui.port=4040",
+      "spark.executor.cores=1",
+      "spark.executor.memory=768m",
+      "spark.sql.files.maxPartitionBytes=16777216",
+      "spark.sql.shuffle.partitions=16",
+      "spark.sql.adaptive.enabled=false"
+    ]
+  },
+  "workload": "Parquet input, count and SUM(views) by project",
+  "runs": [
+    {
+      "worker_count": 1,
+      "app_id": "app-20261204131855-0000",
+      "spark_version": "3.5.7",
+      "placement": [
+        {
+          "id": "0",
+          "host_port": "172.23.0.3:37787",
+          "cores": 1,
+          "completed_tasks": 315
+        }
+      ],
+      "results": [
+        {
+          "project": "en",
+          "rows": 1932909,
+          "views": 7795664
+        },
+        {
+          "project": "vi",
+          "rows": 13634,
+          "views": 22452
+        }
+      ],
+      "timings": [
+        {
+          "phase": "warmup",
+          "duration_ns": 10679841299
+        },
+        {
+          "phase": "warmup",
+          "duration_ns": 3010422438
+        },
+        {
+          "phase": "measured",
+          "duration_ns": 2790397024
+        },
+        {
+          "phase": "measured",
+          "duration_ns": 2619450709
+        },
+        {
+          "phase": "measured",
+          "duration_ns": 2906713998
+        },
+        {
+          "phase": "measured",
+          "duration_ns": 2375603938
+        },
+        {
+          "phase": "measured",
+          "duration_ns": 2488903130
+        }
+      ],
+      "median_ns": 2619450709,
+      "log": "workers-1.log",
+      "speedup": 1.0,
+      "log_sha256": "1884dfdb6c3cd8542f0324bbabc738f3bae800388dd580dd94c680fb785d0a8a",
+      "placement_log": [
+        "app-20261204131855-0000/0 on hostPort 172.23.0.3:41801 with 1 core(s), 768.0 MiB RAM"
+      ]
+    },
+    {
+      "worker_count": 2,
+      "app_id": "app-20261204131931-0001",
+      "spark_version": "3.5.7",
+      "placement": [
+        {
+          "id": "1",
+          "host_port": "172.23.0.4:45075",
+          "cores": 1,
+          "completed_tasks": 157
+        },
+        {
+          "id": "0",
+          "host_port": "172.23.0.3:35661",
+          "cores": 1,
+          "completed_tasks": 158
+        }
+      ],
+      "results": [
+        {
+          "project": "en",
+          "rows": 1932909,
+          "views": 7795664
+        },
+        {
+          "project": "vi",
+          "rows": 13634,
+          "views": 22452
+        }
+      ],
+      "timings": [
+        {
+          "phase": "warmup",
+          "duration_ns": 8612304033
+        },
+        {
+          "phase": "warmup",
+          "duration_ns": 1823756909
+        },
+        {
+          "phase": "measured",
+          "duration_ns": 1502375930
+        },
+        {
+          "phase": "measured",
+          "duration_ns": 1360111009
+        },
+        {
+          "phase": "measured",
+          "duration_ns": 1270554203
+        },
+        {
+          "phase": "measured",
+          "duration_ns": 1271210322
+        },
+        {
+          "phase": "measured",
+          "duration_ns": 1197063927
+        }
+      ],
+      "median_ns": 1271210322,
+      "log": "workers-2.log",
+      "speedup": 2.060595846074321,
+      "log_sha256": "f5cb4261329da761e9c7f377f00f9e43d3bb561eb87d7f610f17c2d15c52deab",
+      "placement_log": [
+        "app-20261204131931-0001/0 on hostPort 172.23.0.3:41801 with 1 core(s), 768.0 MiB RAM",
+        "app-20261204131931-0001/1 on hostPort 172.23.0.4:46859 with 1 core(s), 768.0 MiB RAM"
+      ]
+    },
+    {
+      "worker_count": 4,
+      "app_id": "app-20261204131959-0002",
+      "spark_version": "3.5.7",
+      "placement": [
+        {
+          "id": "3",
+          "host_port": "172.23.0.4:42873",
+          "cores": 1,
+          "completed_tasks": 79
+        },
+        {
+          "id": "2",
+          "host_port": "172.23.0.6:46139",
+          "cores": 1,
+          "completed_tasks": 83
+        },
+        {
+          "id": "1",
+          "host_port": "172.23.0.3:45303",
+          "cores": 1,
+          "completed_tasks": 71
+        },
+        {
+          "id": "0",
+          "host_port": "172.23.0.5:36553",
+          "cores": 1,
+          "completed_tasks": 82
+        }
+      ],
+      "results": [
+        {
+          "project": "en",
+          "rows": 1932909,
+          "views": 7795664
+        },
+        {
+          "project": "vi",
+          "rows": 13634,
+          "views": 22452
+        }
+      ],
+      "timings": [
+        {
+          "phase": "warmup",
+          "duration_ns": 8924442053
+        },
+        {
+          "phase": "warmup",
+          "duration_ns": 1830931034
+        },
+        {
+          "phase": "measured",
+          "duration_ns": 1791822541
+        },
+        {
+          "phase": "measured",
+          "duration_ns": 1405209624
+        },
+        {
+          "phase": "measured",
+          "duration_ns": 1251047225
+        },
+        {
+          "phase": "measured",
+          "duration_ns": 1213795423
+        },
+        {
+          "phase": "measured",
+          "duration_ns": 1204373549
+        }
+      ],
+      "median_ns": 1251047225,
+      "log": "workers-4.log",
+      "speedup": 2.0938064180590783,
+      "log_sha256": "8685657cc97560d318d91521010df869208ecebde75bf00475d65375a10d6036",
+      "placement_log": [
+        "app-20261204131959-0002/0 on hostPort 172.23.0.5:36879 with 1 core(s), 768.0 MiB RAM",
+        "app-20261204131959-0002/1 on hostPort 172.23.0.3:41801 with 1 core(s), 768.0 MiB RAM",
+        "app-20261204131959-0002/2 on hostPort 172.23.0.6:35195 with 1 core(s), 768.0 MiB RAM",
+        "app-20261204131959-0002/3 on hostPort 172.23.0.4:46859 with 1 core(s), 768.0 MiB RAM"
+      ]
+    }
+  ],
+  "local_log_directory": "data/platform-lab/scale-hour-001",
+  "command": "python -X utf8 -m experiments.spark_worker_benchmark --manifest <curated>/output_manifest.json --workspace data/platform-lab/scale-hour-001 --workers 1 2 4"
+}
