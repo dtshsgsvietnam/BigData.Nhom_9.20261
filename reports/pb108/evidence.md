@@ -1,6 +1,6 @@
 # PB-108 — Capacity estimate và chọn dữ liệu tăng dần (Evidence)
 
-- **Trạng thái:** Đã hoàn thiện báo cáo kết hợp **số đo thực tế** từ khảo sát PB-101 **và** kết quả chạy curated Parquet PB-206 trên **2 giờ dump Wikimedia thật (`wao-wikimedia-2h-sample-v1`)**. Chờ đo lại thời gian chạy PySpark & dung lượng ClickHouse/MinIO khi PLATFORM hoàn tất PB-202/PB-203/PB-601.
+- **Trạng thái.** Ước lượng từ hai giờ dump Wikimedia thật (`wao-wikimedia-2h-sample-v1`). Đã đối chiếu thêm bản chạy trên một giờ thật của lab với manifest tải từ MinIO. [Bằng chứng lab](../platform-lab/demo-integration.md)
 - **Code:** `processing/capacity.py`.
 - **Artifact:** `reports/pb108/result.json`.
 
@@ -27,4 +27,6 @@ python -X utf8 -m processing.capacity --survey reports/pb101/survey.json --curat
 | `tier_5_monthly_ref` | 720h | 24.6661 GiB | 110.2052 GiB | 283.6483 GiB | Mốc tham chiếu trần |
 
 ## Quyết định phối hợp với PLATFORM
-- Phát hiện thực đo quan trọng: nếu chạy đủ **336h** kèm đủ cột identity SHA-256 và 2 layout A/B, tổng dung lượng dự phóng lên tới **~132.37 GiB** (thay vì ~29 GiB theo ước tính trước khi có curated sample). Cần cùng PLATFORM rà soát dung lượng ổ đĩa/RAM cụm PB-201/PB-202/PB-203 để chọn mốc đóng băng khả thi (ví dụ `24h–168h` hoặc tinh giản phạm vi ở PB-109).
+- Chọn **24h** cho lần pilot sau smoke để đo thực tế trên cụm. Mốc **336h** là workload PB-004 và dự phóng **~132.37 GiB** gồm raw, hai layout A/B và aggregate. Cần tính riêng scratch, volume Docker và ClickHouse khi bố trí ổ đĩa.
+- Với curated manifest khai báo đường dẫn bên trong container, truyền `--raw-manifest <bản-manifest-tải-về>` để dùng bản sao được kiểm SHA-256. Lượt lab một giờ quan sát **36.784.758 B raw**, **162.376.723 B Parquet** và **51,18 giây** tạo curated. Dự phóng từ mẫu này là **9,35 GiB** cho 24h và **130,92 GiB** cho 336h.
+- Dự phóng thời gian tạo curated bằng PyArrow từ mẫu một giờ là **20,47 phút** cho 24h và **286,58 phút** cho 336h. Chưa đo runtime ở hai mốc này, RAM đỉnh, dung lượng ClickHouse hay chi phí cloud. Lượt kiểm dùng lab cục bộ.

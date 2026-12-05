@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from processing.contracts import utc
+from processing.contracts import format_utc, utc
 from storage.layout import read_json, require, write_json
 
 ANALYTICS_REPORT_VERSION = "batch-analytics-v1"
@@ -96,6 +96,34 @@ def _long_tail_summary(page_totals_by_title):
     }
 
 
+def _profile_coverage(observed_hours, hour_of_day, day_of_week, quality_report):
+    if quality_report is not None:
+        coverage = quality_report["coverage"]
+        observed_hours = {utc(hour) for hour in coverage["complete_hours"]}
+        # A complete hour can have no rows for one or both projects.
+        for hour in observed_hours:
+            for project in ("en", "vi"):
+                hour_of_day[project][hour.hour]["hours_observed"].add(hour)
+                day_of_week[project][hour.weekday()]["hours_observed"].add(hour)
+        summary = {key: coverage[key] for key in (
+            "window_start_utc", "window_end_utc_exclusive", "expected_hours",
+            "complete_hours_count", "missing_hours_count", "coverage_ratio",
+        )}
+    else:
+        count = len(observed_hours)
+        summary = {
+            "window_start_utc": format_utc(min(observed_hours)) if observed_hours else None,
+            "window_end_utc_exclusive": None,
+            "expected_hours": count,
+            "complete_hours_count": count,
+            "missing_hours_count": 0,
+            "coverage_ratio": 1.0 if count else 0.0,
+        }
+    summary["has_full_24h_diurnal_cycle"] = len({hour.hour for hour in observed_hours}) == 24
+    summary["has_full_7d_weekly_cycle"] = len({(hour.weekday(), hour.hour) for hour in observed_hours}) == 168
+    return summary
+
+
 def compute_analytics(hourly_page_rows, quality_report=None, interwiki_map=None):
     """Compute PB-304 long-tail, diurnal/weekday profiles, and EN/VI comparison."""
     page_totals = defaultdict(lambda: defaultdict(int))
@@ -112,7 +140,7 @@ def compute_analytics(hourly_page_rows, quality_report=None, interwiki_map=None)
         m_views = int(row["mobile_views"])
         ev_time = row["event_time"]
         dt = utc(ev_time)
-        observed_hours_all.add(ev_time)
+        observed_hours_all.add(dt)
 
         page_totals[project][title] += views
         pa = project_access[project]
@@ -123,37 +151,13 @@ def compute_analytics(hourly_page_rows, quality_report=None, interwiki_map=None)
 
         hod = hour_of_day[project][dt.hour]
         hod["total_views"] += views
-        hod["hours_observed"].add(ev_time)
+        hod["hours_observed"].add(dt)
 
         dow = day_of_week[project][dt.weekday()]
         dow["total_views"] += views
-        dow["hours_observed"].add(ev_time)
+        dow["hours_observed"].add(dt)
 
-    # Coverage context from PB-209 when available.
-    if quality_report is not None:
-        cov = quality_report["coverage"]
-        coverage_summary = {
-            "window_start_utc": cov["window_start_utc"],
-            "window_end_utc_exclusive": cov["window_end_utc_exclusive"],
-            "expected_hours": cov["expected_hours"],
-            "complete_hours_count": cov["complete_hours_count"],
-            "missing_hours_count": cov["missing_hours_count"],
-            "coverage_ratio": cov["coverage_ratio"],
-            "has_full_24h_diurnal_cycle": cov["complete_hours_count"] >= 24,
-            "has_full_7d_weekly_cycle": cov["complete_hours_count"] >= 168,
-        }
-    else:
-        n_obs = len(observed_hours_all)
-        coverage_summary = {
-            "window_start_utc": min(observed_hours_all) if observed_hours_all else None,
-            "window_end_utc_exclusive": None,
-            "expected_hours": n_obs,
-            "complete_hours_count": n_obs,
-            "missing_hours_count": 0,
-            "coverage_ratio": 1.0 if n_obs else 0.0,
-            "has_full_24h_diurnal_cycle": n_obs >= 24,
-            "has_full_7d_weekly_cycle": n_obs >= 168,
-        }
+    coverage_summary = _profile_coverage(observed_hours_all, hour_of_day, day_of_week, quality_report)
 
     long_tail = {project: _long_tail_summary(page_totals[project]) for project in ("en", "vi")}
 
@@ -234,9 +238,9 @@ def compute_analytics(hourly_page_rows, quality_report=None, interwiki_map=None)
 
     caveats = []
     if not coverage_summary["has_full_24h_diurnal_cycle"]:
-        caveats.append("Fewer than 24 complete UTC hours observed; diurnal profile is incomplete.")
+        caveats.append("Diurnal profile is missing one or more UTC hours of day.")
     if not coverage_summary["has_full_7d_weekly_cycle"]:
-        caveats.append("Fewer than 168 complete UTC hours observed; weekday seasonality cannot be generalized.")
+        caveats.append("Weekly profile is missing one or more UTC weekday and hour combinations.")
     if coverage_summary["missing_hours_count"] > 0:
         caveats.append(f"{coverage_summary['missing_hours_count']} missing UTC hours excluded (unknown, not zero-filled).")
 
@@ -325,7 +329,7 @@ def compute_analytics_from_table(hp_table, quality_report=None, interwiki_map=No
         by_hp["views_sum"].to_pylist(), by_hp["source_event_count_sum"].to_pylist(),
     ):
         dt = utc(ev_time)
-        observed_hours_all.add(ev_time)
+        observed_hours_all.add(dt)
         pa_s = project_access[project]
         pa_s["desktop_views"] += int(d_v)
         pa_s["mobile_views"] += int(m_v)
@@ -334,36 +338,13 @@ def compute_analytics_from_table(hp_table, quality_report=None, interwiki_map=No
 
         hod = hour_of_day[project][dt.hour]
         hod["total_views"] += int(tot_v)
-        hod["hours_observed"].add(ev_time)
+        hod["hours_observed"].add(dt)
 
         dow = day_of_week[project][dt.weekday()]
         dow["total_views"] += int(tot_v)
-        dow["hours_observed"].add(ev_time)
+        dow["hours_observed"].add(dt)
 
-    if quality_report is not None:
-        cov = quality_report["coverage"]
-        coverage_summary = {
-            "window_start_utc": cov["window_start_utc"],
-            "window_end_utc_exclusive": cov["window_end_utc_exclusive"],
-            "expected_hours": cov["expected_hours"],
-            "complete_hours_count": cov["complete_hours_count"],
-            "missing_hours_count": cov["missing_hours_count"],
-            "coverage_ratio": cov["coverage_ratio"],
-            "has_full_24h_diurnal_cycle": cov["complete_hours_count"] >= 24,
-            "has_full_7d_weekly_cycle": cov["complete_hours_count"] >= 168,
-        }
-    else:
-        n_obs = len(observed_hours_all)
-        coverage_summary = {
-            "window_start_utc": min(observed_hours_all) if observed_hours_all else None,
-            "window_end_utc_exclusive": None,
-            "expected_hours": n_obs,
-            "complete_hours_count": n_obs,
-            "missing_hours_count": 0,
-            "coverage_ratio": 1.0 if n_obs else 0.0,
-            "has_full_24h_diurnal_cycle": n_obs >= 24,
-            "has_full_7d_weekly_cycle": n_obs >= 168,
-        }
+    coverage_summary = _profile_coverage(observed_hours_all, hour_of_day, day_of_week, quality_report)
 
     long_tail = {}
     distinct_counts = {}
@@ -419,9 +400,9 @@ def compute_analytics_from_table(hp_table, quality_report=None, interwiki_map=No
 
     caveats = []
     if not coverage_summary["has_full_24h_diurnal_cycle"]:
-        caveats.append("Fewer than 24 complete UTC hours observed; diurnal profile is incomplete.")
+        caveats.append("Diurnal profile is missing one or more UTC hours of day.")
     if not coverage_summary["has_full_7d_weekly_cycle"]:
-        caveats.append("Fewer than 168 complete UTC hours observed; weekday seasonality cannot be generalized.")
+        caveats.append("Weekly profile is missing one or more UTC weekday and hour combinations.")
     if coverage_summary["missing_hours_count"] > 0:
         caveats.append(f"{coverage_summary['missing_hours_count']} missing UTC hours excluded (unknown, not zero-filled).")
 
@@ -454,7 +435,9 @@ def run_analytics(aggregate_dir, out_path, quality_report_path=None, interwiki_m
     require((aggregate_dir / "_SUCCESS").exists(), f"Missing _SUCCESS in {aggregate_dir}")
     agg_manifest = read_json(aggregate_dir / "aggregate_manifest.json")
     hp_rel = agg_manifest["datasets"]["hourly_page_views"]["parquet_path"]
-    hp_table = pq.read_table(aggregate_dir / hp_rel)
+    # The metric is already a physical column. Reading the file directly avoids
+    # re-inferring it from the enclosing metric= directory.
+    hp_table = pq.ParquetFile(aggregate_dir / hp_rel).read()
     q_report = read_json(quality_report_path) if quality_report_path else None
     iw_map = read_json(interwiki_map_path) if interwiki_map_path else None
     result = compute_analytics_from_table(hp_table, quality_report=q_report, interwiki_map=iw_map)

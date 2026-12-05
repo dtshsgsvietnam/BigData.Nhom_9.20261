@@ -1,14 +1,14 @@
 # WAO – Replay Producer & Spark Structured Streaming
 
-## 0. Trạng thái và giới hạn (đọc trước)
+## 0. Kết quả kiểm chứng
 
-Bộ bổ sung này sử dụng Data Contract v1, shared parser, immutable raw snapshot và IAM policy mà DATA/PLATFORM cung cấp. **Không thay đổi file gốc của nhóm.** Contract hiện vẫn `proposed-pending-stream-platform-review`; đây là implementation đề xuất để STREAM/PLATFORM review, không tự đổi trạng thái thành approved.
+Replay dùng Data Contract v1, parser chung, raw snapshot bất biến và quyền theo run. `serving.load_replay` nạp output finalized qua `aggregate_manifest.json`, `_SUCCESS` và `metric=hourly_project_views/part-00000.parquet`. `stream_receipt.json` lưu kết quả drain và checkpoint để đối chiếu.
 
-Handoff hiện dùng đúng `serving/load_history.py` trên branch `feature/stream`: `aggregate_manifest.json`, `_SUCCESS`, và `metric=hourly_project_views/part-00000.parquet`. `stream_receipt.json` vẫn là evidence riêng của STREAM. Không đổi Data Contract, parser, loader hoặc IAM gốc. Các test handoff kiểm tra ABI của loader; chạy Docker/MinIO/Kafka/Spark/ClickHouse thật vẫn là bước nghiệm thu bắt buộc.
+Lab một Docker host đã chạy Kafka, hai Spark worker, MinIO và ClickHouse trên excerpt 12 sự kiện. Replay thường và replay sau khi restart driver đều khớp history. [Kết quả chạy](reports/platform-lab/demo-integration.md)
 
-## 1. Thêm vào repo
+## 1. Chuẩn bị repo
 
-Giải nén ZIP và copy các thư mục bên trong vào repo root (merge, không xóa file cũ). `README_STREAM.md` đặt tại root, hoặc chuyển sang `docs/stream.md`. Chỉ copy các file mới; không copy đè `compose.yaml`, `parser.py`, `manifest.py`, `load_replay.py`.
+Dùng checkout đã tích hợp DATA, PLATFORM và STREAM. Với yêu cầu hai Docker host, xem [cấu hình demo nhiều máy](docs/demo-multi-host.md).
 
 ```
 ingestion/replay_producer.py
@@ -89,10 +89,18 @@ PLATFORM phải apply ba policy đã render bằng admin workflow sẵn có (ví
 
 Tạo 3 env files **riêng** trong `$EVID`: `producer.env`, `processor.env`, `loader.env`, mỗi file do PLATFORM điền `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_DEFAULT_REGION=us-east-1`. Chỉ dùng credentials role tương ứng; processor env file chứa cùng credentials cho Spark driver/worker. Nếu cần session token, Hadoop S3A credentials provider phải được điều chỉnh/kiểm thử; bản này giả định static MinIO access key/secret key. Set `chmod 600 "$EVID"/*.env` nếu shell hỗ trợ.
 
-Compose base `infra/platform/compose.yaml` đã cung cấp: MinIO host `127.0.0.1:19000`, Kafka host `127.0.0.1:19092` / container `kafka:29092`, Spark master `spark://spark-master:7077`, ClickHouse host `127.0.0.1:18123`. Overlay giữ nguyên những service đó, thêm dependencies vào Spark image, mount repo vào workers và driver. Cần Docker Compose >=2.24.4 (`!override`). `WAO_SPARK_ENV_FILE` và các env variables yêu cầu của base vẫn phải có; dùng `.env` do PLATFORM cung cấp (mặc định `data/platform-lab/.env`).
+Compose base `infra/platform/compose.yaml` cung cấp MinIO host `127.0.0.1:19000`,
+Kafka host `127.0.0.1:19092` và listener nội bộ `kafka:29092`, Spark master
+`spark://spark-master:7077` và ClickHouse host `127.0.0.1:18123`. Worker và
+driver dùng mã đã đóng gói trong Spark image. Chỉ driver mount thư mục receipt
+ở chế độ đọc. Giữ các file credential bên ngoài thư mục receipt. Cần Docker
+Compose >=2.24.4 (`!override`). Base vẫn cần `WAO_SPARK_ENV_FILE` và file
+`.env` do PLATFORM cung cấp (mặc định `data/platform-lab/.env`).
 
 ```bash
 export WAO_STREAM_PROCESSOR_ENV_FILE="$EVID/processor.env"
+export WAO_STREAM_RECEIPT_DIR="$EVID/receipts"
+mkdir -p "$WAO_STREAM_RECEIPT_DIR"
 BASE=(docker compose --env-file data/platform-lab/.env -f infra/platform/compose.yaml --profile kafka)
 STREAM=(docker compose --env-file data/platform-lab/.env -f infra/platform/compose.yaml -f infra/platform/compose.stream.yaml --profile kafka)
 # Nếu platform stack chưa chạy; các script provision schema/bucket vẫn dùng của nhóm.
@@ -104,8 +112,7 @@ export WAO_STREAM_RUNTIME_USER="${WAO_STREAM_RUNTIME_USER:-0}"
 "${STREAM[@]}" up -d minio kafka clickhouse spark-master spark-worker-a spark-worker-b
 "${STREAM[@]}" ps
 # Chỉ chạy sau khi Kafka sẵn sàng (retry describe nếu broker mới khởi động).
-"${STREAM[@]}" exec -T kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:29092 --create --topic "$TOPIC" --partitions 4 --replication-factor 1 --config cleanup.policy=delete --config retention.ms=-1 --config retention.bytes=-1
-"${STREAM[@]}" exec -T kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:29092 --describe --topic "$TOPIC"
+"${STREAM[@]}" exec -T kafka /bin/sh /platform/kafka_replay_topic.sh "$TOPIC"
 ```
 
 Kiểm tra Spark image đã có Kafka connector (kafka_probe.py của nhóm) và S3A jars, version Spark 3.5.7/Scala 2.12 theo actual base image. Nếu thiếu connector thì PLATFORM bổ sung `org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.7` và transitive dependencies, không trộn Spark/Scala version. Không tự nâng cấp Hadoop. Kiểm tra `spark-submit --version`, `python3 --version`, imports `boto3, jsonschema, pyarrow` trong image. Nếu base image sử dụng Python khác, chỉnh `PYSPARK_PYTHON` cho cả driver/executors. Dockerfile gốc chỉ thêm S3A JARs; lệnh submit bên dưới thêm Kafka connector bằng Maven như `lab.ps1`. Cần truy cập Maven hoặc cache JARs, và smoke test trên hạ tầng thật.
@@ -116,7 +123,7 @@ Khai báo helper (cùng terminal đã khai báo SNAP/RUN/TOPIC/EVID/STREAM):
 
 ```bash
 export CONTAINER="wao-stream-$RUN"
-export RECEIPT_IN_CONTAINER="/repo/data/stream/$SNAP/$RUN/producer.json"
+export RECEIPT_IN_CONTAINER="/receipts/producer.json"
 # 2 workers x 1 core; 4 shuffle partitions và 50k Kafka offsets/batch.
 SUBMIT=(--conf spark.jars.ivy=/tmp/wao-ivy --repositories https://repo.maven.apache.org/maven2 --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.7 --master spark://spark-master:7077 --deploy-mode client --driver-memory 1g --executor-memory 768m --executor-cores 1 --total-executor-cores 2 --conf spark.driver.host=spark-client --conf spark.driver.bindAddress=0.0.0.0 --conf spark.executorEnv.PYTHONPATH=/repo:/opt/wao-stream-deps)
 ARGS=(/repo/processing/replay_stream.py --snapshot-id "$SNAP" --run-id "$RUN" --topic "$TOPIC" --max-offsets 50000 --shuffle-partitions 4 --trigger '5 seconds')
@@ -138,7 +145,7 @@ Terminal producer (read-only producer credentials):
 
 ```bash
 ( set -a; source "$EVID/producer.env"; set +a
-  python -m ingestion.replay_producer --snapshot-id "$SNAP" --run-id "$RUN" --topic "$TOPIC" --speed-factor 3600 --receipt "$EVID/producer.json"
+  python -m ingestion.replay_producer --snapshot-id "$SNAP" --run-id "$RUN" --topic "$TOPIC" --speed-factor 3600 --receipt "$EVID/receipts/producer.json"
 ) 2>&1 | tee "$EVID/producer.log"
 ```
 
@@ -211,7 +218,7 @@ Với mỗi factor:
 4. Tổng hợp evidence:
 
 ```bash
-python infra/platform/summarize_stream.py --receipt "$EVID/producer.json" --lag "$EVID/lag.jsonl" | tee "$EVID/rate-summary.json"
+python infra/platform/summarize_stream.py --receipt "$EVID/receipts/producer.json" --lag "$EVID/lag.jsonl" | tee "$EVID/rate-summary.json"
 # Terminal resource sampler, stop bằng Ctrl+C sau khi drain:
 while true; do date -u +'%Y-%m-%dT%H:%M:%SZ'; docker stats --no-stream --format '{{json .}}'; sleep 5; done >> "$EVID/resources.log"
 ```

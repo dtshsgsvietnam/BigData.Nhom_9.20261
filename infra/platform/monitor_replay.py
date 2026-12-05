@@ -20,7 +20,7 @@ def main():
     previous=None
     with a.out.open('a',encoding='utf-8',buffering=1) as f:
         while True:
-            now=time.time_ns()
+            sample_started_ns=time.time_ns()
             try:
                 # Read committed offset first so concurrently produced messages do not yield false negative lag.
                 prefix=cp+'spark/commits/'
@@ -31,13 +31,18 @@ def main():
                 require(all(lo==0 for lo,hi in marks.values()),'Kafka retention advanced the earliest offset')
                 high={k:v[1] for k,v in marks.items()}; ends={k:ends.get(k,0) for k in high}
                 require(all(high[k]>=ends[k] for k in high),'Committed offsets exceed broker high offsets')
-                sample={'utc_ns':now,'batch_id':batch,'high':high,'committed':ends,'produced':sum(high.values()),'consumed':sum(ends.values()),'lag':sum(high[k]-ends[k] for k in high)}
+                observed_ns=time.time_ns()
+                sample={'utc_ns':observed_ns,'sample_started_utc_ns':sample_started_ns,
+                        'snapshot_id':a.snapshot_id,'run_id':a.run_id,'topic':a.topic,
+                        'batch_id':batch,'high':high,'committed':ends,'produced':sum(high.values()),'consumed':sum(ends.values()),'lag':sum(high[k]-ends[k] for k in high)}
                 if previous:
-                    dt=(now-previous['utc_ns'])/1e9
-                    sample.update(produced_per_s=(sample['produced']-previous['produced'])/dt,consumed_per_s=(sample['consumed']-previous['consumed'])/dt)
+                    dt=(observed_ns-previous['utc_ns'])/1e9
+                    if dt>0:
+                        sample.update(produced_per_s=(sample['produced']-previous['produced'])/dt,consumed_per_s=(sample['consumed']-previous['consumed'])/dt)
                 previous=sample
             except Exception as exc:
-                sample={'utc_ns':now,'error':str(exc)}
+                sample={'utc_ns':time.time_ns(),'sample_started_utc_ns':sample_started_ns,
+                        'snapshot_id':a.snapshot_id,'run_id':a.run_id,'topic':a.topic,'error':str(exc)}
             print(json.dumps(sample),flush=True); f.write(json.dumps(sample)+'\n'); time.sleep(a.interval)
 
 if __name__=='__main__':

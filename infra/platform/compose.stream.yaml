@@ -12,8 +12,6 @@ x-stream: &stream
     PYTHONPATH: /repo:/opt/wao-stream-deps
     PYSPARK_PYTHON: python3
     AWS_DEFAULT_REGION: us-east-1
-  volumes:
-    - ../..:/repo:ro
 services:
   spark-worker-a:
     <<: *stream
@@ -22,6 +20,9 @@ services:
   spark-client:
     <<: *stream
     volumes:
-      - ../..:/repo:ro
+      - type: bind
+        source: "${WAO_STREAM_RECEIPT_DIR:?Set WAO_STREAM_RECEIPT_DIR to the receipt-only directory}"
+        target: /receipts
+        read_only: true
     ports:
       - "127.0.0.1:14040:4040"

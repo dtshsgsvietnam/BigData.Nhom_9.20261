@@ -1,0 +1,5 @@
+# Use with compose.yaml and, for replay, compose.stream.yaml on the coordinator.
+networks:
+  default:
+    external: true
+    name: "${WAO_DEMO_NETWORK:-wao-demo-overlay}"

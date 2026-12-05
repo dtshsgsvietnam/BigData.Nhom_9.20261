@@ -21,7 +21,7 @@ if str(ROOT) not in sys.path:
 
 from ingestion.downloader import hour_filename
 from ingestion.manifest import build_raw_manifest
-from processing.contracts import format_utc, identifier, utc
+from processing.contracts import SCOPE, format_utc, identifier, utc
 from storage.layout import read_json, require, sha256, write_json
 
 FROZEN_SNAPSHOT_VERSION = "frozen-snapshot-v1"
@@ -127,6 +127,35 @@ def generate_synthetic_attention_raw(out_dir, snapshot_id="wao-synth-192h-valida
     return manifest
 
 
+def production_workload(raw_manifest, coverage, min_coverage):
+    """Validate that the real snapshot can support the PB-004 analysis window."""
+    start = utc(SCOPE["history_start_utc"])
+    analysis = utc(SCOPE["analysis_start_utc"])
+    end = utc(SCOPE["analysis_end_utc_exclusive"])
+    history_hours = SCOPE["attention_history_hours"]
+    window = raw_manifest["utc_window"]
+    require(utc(window["start_utc"]) <= start and utc(window["end_utc_exclusive"]) >= end,
+            "Production snapshot must cover the configured PB-004 history and analysis ranges")
+    require(raw_manifest.get("integration_sample", {}).get("complete_source_hour", True),
+            "A clipped integration dump cannot be frozen as production")
+    present = {utc(file["event_time"]) for file in raw_manifest["files"] if file["status"] == "present"}
+    observed = {utc(hour) for hour, status in coverage["coverage_markers"].items()
+                if status in ("complete", "complete_zero_views")} & present
+    planned_hours = int((end - analysis).total_seconds() // 3600)
+    ready = 0
+    analysis_present = 0
+    for offset in range(planned_hours):
+        hour = analysis + timedelta(hours=offset)
+        if hour in observed:
+            analysis_present += 1
+            ready += all(hour - timedelta(hours=gap) in observed for gap in range(1, history_hours + 1))
+    require(analysis_present / planned_hours >= min_coverage and ready > 0,
+            "PB-004 analysis has insufficient coverage or no hour with a complete attention baseline")
+    return {"analysis_start_utc": format_utc(analysis), "analysis_end_utc_exclusive": format_utc(end),
+            "planned_analysis_hours": planned_hours, "observed_analysis_hours": analysis_present,
+            "analysis_hours_with_full_baseline": ready}
+
+
 def freeze_snapshot(raw_manifest_path, curated_manifest_path, quality_report_path, out_path,
                     capacity_report_path=None, selection_rationale=None, allow_synthetic_validation=False):
     """Create a PB-109 frozen benchmark snapshot manifest verified against PB-209 quality gate."""
@@ -141,10 +170,14 @@ def freeze_snapshot(raw_manifest_path, curated_manifest_path, quality_report_pat
     snapshot_id = identifier(raw_m["snapshot_id"])
     require(cur_m["snapshot_id"] == snapshot_id and qual["snapshot_id"] == snapshot_id,
             "Snapshot ID mismatch across raw/curated/quality artifacts")
+    raw_checksum = sha256(raw_manifest_path)
+    require(cur_m["input_manifest"]["sha256"] == raw_checksum and qual["run_id"] == cur_m["run_id"],
+            "Raw, curated and quality inputs do not describe the same run")
     require(qual["status"] == "PASS", "Quality report status is not PASS")
 
     gate = qual["benchmark_snapshot_gate"]
     is_synthetic = bool(raw_m.get("synthetic", False))
+    workload = None
     if is_synthetic:
         require(allow_synthetic_validation,
                 "Refusing to freeze synthetic snapshot as production benchmark without --allow-synthetic-validation")
@@ -153,6 +186,7 @@ def freeze_snapshot(raw_manifest_path, curated_manifest_path, quality_report_pat
     else:
         require(gate["eligible_for_production_benchmark_freeze"],
                 f"Snapshot failed production benchmark gate: {gate['criteria']}")
+        workload = production_workload(raw_m, qual["coverage"], gate["min_coverage_ratio_threshold"])
         freeze_scope = "production-benchmark-frozen"
 
     cap_ref = None
@@ -170,7 +204,7 @@ def freeze_snapshot(raw_manifest_path, curated_manifest_path, quality_report_pat
         "utc_window": qual["coverage"],
         "raw_snapshot": {
             "manifest_path": str(raw_manifest_path),
-            "manifest_sha256": sha256(raw_manifest_path),
+            "manifest_sha256": raw_checksum,
             "file_count": len(raw_m["files"]),
             "total_bytes": raw_m.get("total_bytes", sum(f.get("size_bytes", 0) for f in raw_m["files"])),
         },
@@ -195,7 +229,7 @@ def freeze_snapshot(raw_manifest_path, curated_manifest_path, quality_report_pat
         "selection_rationale": selection_rationale or (
             "Synthetic 192h (168h history + 24h analysis) validation snapshot exercising complete/zero/missing "
             "coverage, zero-variance baseline, short-lived/sustained/recurring bursts, and A/B Parquet layouts. "
-            "Production multi-day Wikimedia freeze awaits PB-202 MinIO & PB-203 Spark cluster provisioning."
+            "Use the configured PB-004 ranges for the final Wikimedia benchmark."
             if is_synthetic
             else "Verified real Wikimedia snapshot meeting coverage, uniqueness, and PB-108 capacity targets."
         ),
@@ -205,6 +239,8 @@ def freeze_snapshot(raw_manifest_path, curated_manifest_path, quality_report_pat
             "DATA": ["PB-702"],
         },
     }
+    if workload is not None:
+        frozen["production_workload"] = workload
     write_json(out_path, frozen)
     return frozen
 

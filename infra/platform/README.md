@@ -5,6 +5,8 @@ worker riêng, MinIO, ClickHouse, Superset và Kafka KRaft một broker. Đây l
 môi trường tích hợp cho PB-201/202/203/501/601. Cụm Kubernetes kind cùng host
 dùng để kiểm node scheduling và volume. Các dịch vụ tích hợp chạy trong Compose.
 
+Nếu cần hai Docker host, xem [demo Spark và Kafka trên hai máy](../../docs/demo-multi-host.md).
+
 ## Tài nguyên và endpoint
 
 Docker Linux/amd64, Docker Compose v2 trở lên, Python 3.10+ và PowerShell.
