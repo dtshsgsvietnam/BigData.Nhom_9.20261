@@ -131,7 +131,7 @@ def validator(kind):
     return Draft202012Validator({'$schema':schema['$schema'], '$defs':schema['$defs'], '$ref':f'#/$defs/{kind}'})
 
 
-def validate_wire(value, key, snapshot, run):
+def validate_wire(value, key, snapshot, run, *, include_page=False):
     from processing.contracts import validate_envelope, kafka_key
     def no_duplicates(pairs):
         obj = {}
@@ -149,4 +149,6 @@ def validate_wire(value, key, snapshot, run):
     expected = kafka_key(event)
     expected = expected if isinstance(expected, bytes) else expected.encode('utf-8')
     require(bytes(key) == expected, 'Kafka key mismatch')
-    return event['event_id'], event['event_time'], event['event_end_time'], event['project'], event['views'], obj['producer_sent_at_utc_ns']
+    row = (event['event_id'], event['event_time'], event['event_end_time'], event['project'],
+           event['views'], obj['producer_sent_at_utc_ns'])
+    return (*row, event['page_title'], event['access']) if include_page else row

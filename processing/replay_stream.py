@@ -108,7 +108,7 @@ def run(args):
         def onQueryStarted(self,event):
             emit('WAO_QUERY_START',{'id':str(event.id),'run_id':str(event.runId),'utc_ns':time.time_ns()})
         def onQueryProgress(self,event):
-            emit('WAO_PROGRESS',json.loads(event.progress.json))
+            emit('WAO_PROGRESS',{**json.loads(event.progress.json),'observed_utc_ns':time.time_ns()})
         def onQueryTerminated(self,event):
             emit('WAO_QUERY_END',{'id':str(event.id),'run_id':str(event.runId),'exception':event.exception,'utc_ns':time.time_ns()})
         def onQueryIdle(self,event): pass

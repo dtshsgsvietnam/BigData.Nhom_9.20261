@@ -15,6 +15,7 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--snapshot-id',required=True); p.add_argument('--run-id',required=True); p.add_argument('--topic',required=True)
     p.add_argument('--bootstrap',default='127.0.0.1:19092'); p.add_argument('--endpoint',default='http://127.0.0.1:19000'); p.add_argument('--interval',type=float,default=5); p.add_argument('--out',type=Path,required=True)
+    p.add_argument('--once',action='store_true',help='Observe one sample and exit')
     a=p.parse_args(); require(a.interval>0,'Interval must be positive'); bucket,layout=paths(a.snapshot_id,a.run_id); cp=layout['checkpoint_replay']; s3=s3_client(a.endpoint)
     a.out.parent.mkdir(parents=True,exist_ok=True)
     previous=None
@@ -43,7 +44,10 @@ def main():
             except Exception as exc:
                 sample={'utc_ns':time.time_ns(),'sample_started_utc_ns':sample_started_ns,
                         'snapshot_id':a.snapshot_id,'run_id':a.run_id,'topic':a.topic,'error':str(exc)}
-            print(json.dumps(sample),flush=True); f.write(json.dumps(sample)+'\n'); time.sleep(a.interval)
+            print(json.dumps(sample),flush=True); f.write(json.dumps(sample)+'\n')
+            if a.once:
+                return
+            time.sleep(a.interval)
 
 if __name__=='__main__':
     try: main()

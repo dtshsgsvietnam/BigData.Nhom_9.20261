@@ -27,14 +27,14 @@ def wait_for_executors(app_id, count):
     raise RuntimeError(f"Spark did not register {count} executors")
 
 
-def run(spark, worker_count, warmup, repeats):
+def run(spark, worker_count, warmup, repeats, input_path="/input"):
     app_id = spark.sparkContext.applicationId
     wait_for_executors(app_id, worker_count)
     expected = None
     timings = []
     for index in range(warmup + repeats):
         started = time.perf_counter_ns()
-        frame = spark.read.parquet("/input")
+        frame = spark.read.parquet(input_path)
         rows = (frame.groupBy("project").agg(functions.count("*").alias("rows"), functions.sum("views").alias("views"))
                 .orderBy("project").collect())
         duration = time.perf_counter_ns() - started
@@ -56,9 +56,10 @@ if __name__ == "__main__":
     parser.add_argument("--workers", type=int, required=True)
     parser.add_argument("--warmup", type=int, required=True)
     parser.add_argument("--repeats", type=int, required=True)
+    parser.add_argument("--input", default="/input", help="Parquet directory accessible to every executor")
     args = parser.parse_args()
     spark = SparkSession.builder.appName(f"wao-scale-{args.workers}").getOrCreate()
     try:
-        print("WAO_SCALE " + json.dumps(run(spark, args.workers, args.warmup, args.repeats)), flush=True)
+        print("WAO_SCALE " + json.dumps(run(spark, args.workers, args.warmup, args.repeats, args.input)), flush=True)
     finally:
         spark.stop()

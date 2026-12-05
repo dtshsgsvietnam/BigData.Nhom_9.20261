@@ -18,7 +18,6 @@ import json
 import math
 from pathlib import Path
 import statistics
-import subprocess
 import sys
 import time
 
@@ -30,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from experiments.protocol import machine_manifest
+from experiments.protocol import machine_manifest, source_revision
 from processing.batch_curated import curated_partition_schema
 from storage.layout import read_json, require, safe_id, sha256, write_json
 
@@ -41,15 +40,6 @@ DEFAULT_MEASUREMENT_PAIRS = 5
 
 def utc_now():
     return datetime.now(timezone.utc).isoformat()
-
-
-def _git_state():
-    def cmd(*args):
-        done = subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, encoding="utf-8", errors="replace")
-        if done.returncode != 0:
-            return "unknown"
-        return done.stdout.strip()
-    return {"commit": cmd("rev-parse", "HEAD"), "working_tree_dirty": bool(cmd("status", "--porcelain"))}
 
 
 def _open_dataset(variant_dir, layout_name):
@@ -185,7 +175,7 @@ def validate_layout_benchmark_run(directory):
 
 
 def run_layout_benchmark(layouts_manifest_path, workspace, warmup_pairs=DEFAULT_WARMUP_PAIRS,
-                         measurement_pairs=DEFAULT_MEASUREMENT_PAIRS, top_n=10):
+                         measurement_pairs=DEFAULT_MEASUREMENT_PAIRS, top_n=10, revision=None):
     """Run PB-702 A/B Parquet layout benchmark from a verified PB-207 layouts_manifest.json."""
     layouts_manifest_path = Path(layouts_manifest_path)
     layouts_manifest = read_json(layouts_manifest_path)
@@ -268,7 +258,7 @@ def run_layout_benchmark(layouts_manifest_path, workspace, warmup_pairs=DEFAULT_
         "fault_injection": False,
         "started_at_utc": utc_now(),
         "command": getattr(sys, "orig_argv", [sys.executable, *sys.argv]),
-        "git": _git_state(),
+        "git": source_revision(ROOT, revision),
         "queries": query_specs,
     }
     write_json(workspace / "run.json", run)
@@ -359,9 +349,9 @@ def run_layout_benchmark(layouts_manifest_path, workspace, warmup_pairs=DEFAULT_
             "scan_stats_by_query": scan_stats_by_query,
             "interpretation": {
                 "pruning_tradeoff": (
-                    "Layout B (date/hour/project) achieves higher partition pruning on Q1 single-hour queries "
-                    "by skipping 23/24 hourly partitions per day, at the cost of up to 24x more Parquet files "
-                    "and metadata/file-open overhead on full-day (Q2) and multi-day (Q3) scans (over-partitioning risk)."
+                    "An hour partition can prune other hours of the same date for Q1. A broad scan may open more "
+                    "files. Use the per-query file counts and bytes above to see whether either effect occurred "
+                    "on this snapshot. A one-hour sample cannot demonstrate hour-of-day pruning."
                 ),
                 "cluster_caveat": (
                     "Local OS filesystem overhead differs from S3/MinIO object-listing & HTTP GET latency; "
@@ -397,6 +387,7 @@ def main(argv=None):
     parser.add_argument("--warmup-pairs", type=int, default=DEFAULT_WARMUP_PAIRS)
     parser.add_argument("--measurement-pairs", type=int, default=DEFAULT_MEASUREMENT_PAIRS)
     parser.add_argument("--top-n", type=int, default=10)
+    parser.add_argument("--source-revision", help="Recorded source revision when running from a built image")
     args = parser.parse_args(argv)
     try:
         if args.validate:
@@ -409,6 +400,7 @@ def main(argv=None):
                 warmup_pairs=args.warmup_pairs,
                 measurement_pairs=args.measurement_pairs,
                 top_n=args.top_n,
+                revision=args.source_revision,
             )
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0
