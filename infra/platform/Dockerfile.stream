@@ -1,0 +1,14 @@
+FROM wao-spark:3.5.7-s3a
+ARG RUNTIME_USER=185
+USER root
+COPY infra/platform/requirements.stream.txt /tmp/requirements.stream.txt
+RUN python3 -m pip install --no-cache-dir --target /opt/wao-stream-deps -r /tmp/requirements.stream.txt
+COPY ingestion /repo/ingestion
+COPY processing /repo/processing
+COPY config /repo/config
+COPY scripts /repo/scripts
+COPY storage /repo/storage
+ENV PYTHONPATH=/repo:/opt/wao-stream-deps
+ENV PYSPARK_PYTHON=python3
+WORKDIR /repo
+USER ${RUNTIME_USER}

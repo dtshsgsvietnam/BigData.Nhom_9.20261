@@ -4,7 +4,7 @@ import argparse
 import base64
 from contextlib import closing
 import hashlib
-from http.client import HTTPConnection
+from http.client import HTTPConnection, HTTPException
 import json
 from pathlib import Path
 import re
@@ -83,6 +83,16 @@ def put(target, headers, stream, size):
         return response.status
 
 
+def verify_existing(issuer, key, digest):
+    try:
+        obj = issuer.get_object(Bucket=BUCKET, Key=key)
+    except issuer.exceptions.NoSuchKey:
+        return False
+    with closing(obj["Body"]) as stream:
+        require(file_hash(stream) == digest, f"Existing object differs from manifest: {key}")
+    return True
+
+
 def publish(session, path, verify_guard=False):
     snapshot, prefix = snapshot_prefix(session)
     files = manifest_files(load_json(path), snapshot)
@@ -94,18 +104,17 @@ def publish(session, path, verify_guard=False):
 
     issuer = client(session, "URL_ISSUER")
     # Fail before uploading new objects if a different manifest already binds the snapshot.
-    try:
-        head = issuer.get_object(Bucket=BUCKET, Key=prefix + "manifest.json")
-    except issuer.exceptions.NoSuchKey:
-        pass
-    else:
-        with closing(head["Body"]) as stream:
-            require(file_hash(stream) == manifest_digest, "Snapshot already has a different manifest")
+    manifest_exists = verify_existing(issuer, prefix + "manifest.json", manifest_digest)
     observed = {}
     statuses = {}
+    verified = []
     for file, digest, size in entries + [(path, manifest_digest, path.stat().st_size)]:
         name = "manifest.json" if file == path else file.name
-        target, headers = signed_put(issuer, prefix + name, digest)
+        key = prefix + name
+        if not verify_guard and (manifest_exists if file == path else verify_existing(issuer, key, digest)):
+            verified.append(name)
+            continue
+        target, headers = signed_put(issuer, key, digest)
         if verify_guard and not observed:
             with file.open("rb") as stream:
                 missing = put(target, {k: v for k, v in headers.items() if k != "If-None-Match"}, stream, size)
@@ -117,19 +126,27 @@ def publish(session, path, verify_guard=False):
                 missing_checksum = put(target, {"If-None-Match": "*"}, stream, size)
             require(missing_checksum in (400, 403), f"MinIO did not reject missing checksum: HTTP {missing_checksum}")
             observed.update({"missing_condition": missing, "modified_condition": modified, "missing_checksum": missing_checksum})
-        with file.open("rb") as stream:
-            status = put(target, headers, stream, size)
+        try:
+            with file.open("rb") as stream:
+                status = put(target, headers, stream, size)
+        except (OSError, HTTPException):
+            # A backend can reject a conditional request before reading its body.
+            # Confirm the exact object before treating a broken upload as complete.
+            if not verify_existing(issuer, key, digest):
+                raise
+            verified.append(name)
+            continue
         require(status in (200, 412), f"Conditional upload failed for {name}: HTTP {status}")
         if status == 412:
-            with closing(issuer.get_object(Bucket=BUCKET, Key=prefix + name)["Body"]) as existing:
-                require(file_hash(existing) == digest, f"Existing object differs from manifest: {name}")
+            require(verify_existing(issuer, key, digest), f"Conditional rejection without a verified object: {name}")
         if verify_guard and "duplicate" not in observed:
             with file.open("rb") as stream:
                 observed["duplicate"] = put(target, headers, stream, size)
             require(observed["duplicate"] == 412, "Backend accepted duplicate conditional upload")
         statuses[name] = status
     return {"status": "PASS", "manifest_uri": f"s3://{BUCKET}/{prefix}manifest.json",
-            "manifest_sha256": manifest_digest, "guards": observed, "put_statuses": statuses}
+            "manifest_sha256": manifest_digest, "guards": observed, "put_statuses": statuses,
+            "verified_existing": verified}
 
 
 def fetch(session, output, role):

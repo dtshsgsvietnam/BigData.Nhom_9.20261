@@ -198,7 +198,8 @@ def read_curated_parquet(curated_dir, layout_name=None):
     return table.select([name for name, _ in CURATED_COLUMNS]).cast(CURATED_SCHEMA)
 
 
-def _write_with_spark(flat_rows, data_dir, layout_name, compression, app_name, master=None):
+def _write_with_spark(flat_rows, data_dir, layout_name, compression, app_name, master=None,
+                      staging=None):
     """Real PySpark writer path for PB-203 distributed Spark clusters (or spark-submit)."""
     from pyspark.sql import SparkSession
     from pyspark.sql import types as T
@@ -207,6 +208,14 @@ def _write_with_spark(flat_rows, data_dir, layout_name, compression, app_name, m
     builder = SparkSession.builder.appName(app_name)
     if master:
         builder = builder.master(master)
+    if staging:
+        endpoint, bucket, prefix = staging
+        builder.config("spark.hadoop.fs.s3a.endpoint", endpoint)
+        builder.config("spark.hadoop.fs.s3a.path.style.access", "true")
+        builder.config("spark.hadoop.fs.s3a.directory.marker.retention", "keep")
+        builder.config("spark.hadoop.fs.s3a.connection.ssl.enabled", str(endpoint.startswith("https://")).lower())
+        builder.config("spark.hadoop.fs.s3a.aws.credentials.provider",
+                       "com.amazonaws.auth.EnvironmentVariableCredentialsProvider")
     spark = builder.config("spark.sql.parquet.compression.codec", compression).getOrCreate()
     try:
         spark_schema = T.StructType([
@@ -230,15 +239,30 @@ def _write_with_spark(flat_rows, data_dir, layout_name, compression, app_name, m
             T.StructField("branch", T.StringType(), False),
         ])
         df = spark.createDataFrame(flat_rows, schema=spark_schema)
-        df.write.mode("errorifexists").partitionBy(*part_cols).parquet(str(data_dir))
+        destination = f"s3a://{bucket}/{prefix}" if staging else str(data_dir)
+        df.write.mode("errorifexists").partitionBy(*part_cols).parquet(destination)
+        if staging:
+            from processing.replay_common import keys, s3_client
+            client = s3_client(endpoint)
+            for key in keys(client, bucket, prefix + "/"):
+                if not key.endswith(".parquet"):
+                    continue
+                relative = Path(key[len(prefix) + 1:])
+                require(not relative.is_absolute() and ".." not in relative.parts, "Invalid staged Parquet path")
+                target = Path(data_dir) / relative
+                target.parent.mkdir(parents=True, exist_ok=True)
+                client.download_file(bucket, key, str(target))
         app_id = spark.sparkContext.applicationId
         spark_version = spark.version
         spark_conf = dict(spark.sparkContext.getConf().getAll())
         written_files = []
         for p in sorted(Path(data_dir).rglob("*.parquet")):
-            rel_path = p.relative_to(data_dir).as_posix()
+            relative = p.relative_to(data_dir)
+            partition = dict(part.split("=", 1) for part in relative.parts[:-1])
+            require(set(partition) == set(part_cols), "Unexpected Spark Parquet partition layout")
             written_files.append({
-                "path": rel_path,
+                "path": relative.as_posix(),
+                "partition": partition,
                 "rows": pq.read_metadata(p).num_rows,
                 "size_bytes": p.stat().st_size,
                 "sha256": sha256(p),
@@ -453,7 +477,7 @@ def _stream_snapshot_to_arrow(manifest, input_dir, run_id, branch):
 
 def build_curated(manifest_path, output_root, run_id, input_dir=None, branch="history",
                   layout_name="date_hour_project", compression="snappy", engine="pyarrow",
-                  spark_master=None, layout_config_path=DEFAULT_LAYOUT):
+                  spark_master=None, layout_config_path=DEFAULT_LAYOUT, spark_staging_endpoint=None):
     """Execute PB-206 curated Parquet pipeline and verify output before committing _SUCCESS."""
     identifier(run_id)
     require(branch in ("history", "replay"), f"Invalid branch: {branch}")
@@ -467,6 +491,9 @@ def build_curated(manifest_path, output_root, run_id, input_dir=None, branch="hi
 
     layout_cfg = read_json(layout_config_path)
     rendered = render(layout_cfg, snapshot_id, run_id)
+    require(not spark_staging_endpoint or engine == "spark", "S3 staging requires the Spark engine")
+    staging = (spark_staging_endpoint, rendered["bucket"],
+               rendered["prefixes"][f"checkpoint_{branch}"] + "batch-parquet") if spark_staging_endpoint else None
     ns_key = f"curated_{branch}"
     target_dir = Path(output_root) / rendered["bucket"] / rendered["prefixes"][ns_key]
     require(not target_dir.exists(), f"Curated run directory already exists (immutable run): {target_dir}")
@@ -505,6 +532,7 @@ def build_curated(manifest_path, output_root, run_id, input_dir=None, branch="hi
             compression=compression,
             app_name=f"wao-pb206-{snapshot_id}-{run_id}",
             master=spark_master,
+            staging=staging,
         )
         engine_meta.update(spark_info)
         by_pa_rec = Counter(f"{r['project']}:{r['access']}" for r in flat_rows)
@@ -601,6 +629,7 @@ def main(argv=None):
     parser.add_argument("--compression", choices=("snappy", "zstd", "gzip", "none"), default="snappy")
     parser.add_argument("--engine", choices=("pyarrow", "spark"), default="pyarrow")
     parser.add_argument("--spark-master", default=None)
+    parser.add_argument("--spark-staging-endpoint", help="S3 endpoint for Spark workers without a shared filesystem")
     parser.add_argument("--report", type=Path, default=None)
     args = parser.parse_args(argv)
     try:
@@ -614,6 +643,7 @@ def main(argv=None):
             compression=args.compression,
             engine=args.engine,
             spark_master=args.spark_master,
+            spark_staging_endpoint=args.spark_staging_endpoint,
         )
         if args.report is not None:
             write_json(args.report, result)

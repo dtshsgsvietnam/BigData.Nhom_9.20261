@@ -190,7 +190,11 @@ Giữ cấu trúc thư mục hiện có. Bảng sau là nơi đặt các phần 
 | `scripts/`, `config/` | Entry points, cấu hình mẫu và tham số |
 | `reports/results/` | Manifest run, bảng số đo, log/ảnh chọn lọc và báo cáo |
 
-Chưa đưa lệnh setup chưa triển khai vào README như thể đã chạy được. PB-902 bổ sung lệnh thực tế cho setup, download, batch, replay, load, dashboard, reset và recovery sau smoke test trên môi trường nhóm. Không commit dump lớn hoặc secrets; ghi nơi lưu và cách tái tạo.
+### Cách chạy
+
+- [Triển khai Kubernetes và chạy từ đầu đến cuối](docs/run-project.md), gồm snapshot, batch, replay, Superset và benchmark.
+- [Chạy lab Docker Compose](infra/platform/README.md) và [hướng dẫn STREAM](README_STREAM.md) để phát triển và kiểm thử cục bộ.
+- [Phạm vi dữ liệu UTC](docs/data-scope.md) và [protocol benchmark](docs/benchmark-protocol.md) để chọn input và ghi kết quả.
 
 ## 11. Definition of Done
 

@@ -1,0 +1,50 @@
+# Example only: adapt to PLATFORM namespace, service DNS, registry, scoped secret and PVC.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: wao-replay-producer-stream-smoke-001
+  namespace: wao
+spec:
+  backoffLimit: 0 # Producer retry requires a new run/topic, not an automatic re-send.
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: producer
+          image: registry.example/wao-spark:3.5.7-stream
+          command: [python3, -m, ingestion.replay_producer]
+          args:
+            - --snapshot-id
+            - pb005-fixture-v1
+            - --run-id
+            - stream-smoke-001
+            - --topic
+            - wao-replay-stream-smoke-001
+            - --bootstrap
+            - kafka:29092
+            - --endpoint
+            - http://minio:9000
+            - --speed-factor
+            - '3600'
+            - --receipt
+            - /receipts/stream-smoke-001/producer.json
+            - --spool-dir
+            - /spool
+          envFrom:
+            - secretRef:
+                name: wao-replay-producer
+          env:
+            - name: AWS_DEFAULT_REGION
+              value: us-east-1
+          resources:
+            requests: {cpu: '1', memory: 512Mi}
+            limits: {cpu: '2', memory: 2Gi}
+          volumeMounts:
+            - {name: receipt, mountPath: /receipts}
+            - {name: spool, mountPath: /spool}
+      volumes:
+        - name: receipt
+          persistentVolumeClaim:
+            claimName: wao-replay-receipts
+        - name: spool
+          emptyDir: {}

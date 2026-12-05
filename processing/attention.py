@@ -390,7 +390,8 @@ def run_attention_pipeline(aggregate_dir, quality_report_path, out_dir, analysis
     agg_manifest = read_json(aggregate_dir / "aggregate_manifest.json")
     q_report = read_json(quality_report_path)
     hp_rel = agg_manifest["datasets"]["hourly_page_views"]["parquet_path"]
-    rows = pq.read_table(aggregate_dir / hp_rel).to_pylist()
+    # DATA stores metric in the file as well as the directory name.
+    rows = pq.ParquetFile(aggregate_dir / hp_rel).read().to_pylist()
     coverage_markers = q_report["coverage"]["coverage_markers"]
 
     snapshot_id = agg_manifest["snapshot_id"]

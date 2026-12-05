@@ -8,10 +8,22 @@ from pathlib import Path
 import platform
 import sqlite3
 import statistics
+import subprocess
 import sys
 import time
 
 from storage.layout import read_json, require, sha256
+
+
+def source_revision(repo, recorded_revision=None):
+    if recorded_revision:
+        return {"commit": recorded_revision, "working_tree_dirty": None, "source": "declared image revision"}
+    try:
+        def git(*args):
+            return subprocess.check_output(["git", "-C", str(repo), *args], text=True, stderr=subprocess.DEVNULL).strip()
+        return {"commit": git("rev-parse", "HEAD"), "working_tree_dirty": bool(git("status", "--porcelain"))}
+    except (OSError, subprocess.CalledProcessError):
+        return {"commit": "unknown", "working_tree_dirty": None}
 
 
 def validate_config(config):

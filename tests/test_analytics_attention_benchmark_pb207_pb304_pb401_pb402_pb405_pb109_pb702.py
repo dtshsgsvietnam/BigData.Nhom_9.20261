@@ -11,10 +11,10 @@ from processing.analytics import compute_analytics
 from processing.attention import classify_bursts, compute_attention_scores, rapid_growth_query
 from processing.batch_aggregates import build_batch_aggregates
 from processing.batch_curated import build_curated
-from processing.contracts import format_utc
+from processing.contracts import SCOPE, format_utc, utc
 from processing.quality import build_quality_report
 from processing.storage_layouts import build_ab_layouts
-from scripts.freeze_benchmark_snapshot import freeze_snapshot, generate_synthetic_attention_raw
+from scripts.freeze_benchmark_snapshot import freeze_snapshot, generate_synthetic_attention_raw, production_workload
 
 
 class Wave2AnalyticsAttentionAndBenchmarkTests(unittest.TestCase):
@@ -120,6 +120,49 @@ class Wave2AnalyticsAttentionAndBenchmarkTests(unittest.TestCase):
         self.assertEqual(rep["en_vs_vi_comparison"]["linked_topics"], [])
         self.assertFalse(rep["en_vs_vi_comparison"]["verified_interwiki_links_provided"])
         self.assertEqual(rep["en_vs_vi_comparison"]["vi"]["mobile_share"], 0.8)
+
+    def test_pb304_counts_complete_zero_hours_and_requires_each_bucket(self):
+        start = utc("2026-10-01T00:00:00Z")
+        complete_hours = [format_utc(start + timedelta(days=day)) for day in range(25)]
+        quality = {"coverage": {
+            "window_start_utc": complete_hours[0],
+            "window_end_utc_exclusive": format_utc(start + timedelta(days=24, hours=1)),
+            "expected_hours": 577,
+            "complete_hours_count": 25,
+            "missing_hours_count": 552,
+            "coverage_ratio": 25 / 577,
+            "complete_hours": complete_hours,
+        }}
+        report = compute_analytics([], quality_report=quality)
+        self.assertFalse(report["coverage_context"]["has_full_24h_diurnal_cycle"])
+        self.assertEqual(report["diurnal_profile_utc"]["en"][0]["hours_observed"], 25)
+        self.assertEqual(report["diurnal_profile_utc"]["en"][0]["mean_views_per_observed_hour"], 0)
+        self.assertIsNone(report["diurnal_profile_utc"]["en"][1]["mean_views_per_observed_hour"])
+
+    def test_pb109_production_needs_real_hours_and_full_attention_baseline(self):
+        start = utc(SCOPE["history_start_utc"])
+        end = utc(SCOPE["analysis_end_utc_exclusive"])
+        analysis = utc(SCOPE["analysis_start_utc"])
+        hours = [format_utc(start + timedelta(hours=offset))
+                 for offset in range(int((end - start).total_seconds() // 3600))]
+        manifest = {
+            "utc_window": {"start_utc": hours[0], "end_utc_exclusive": format_utc(end)},
+            "files": [{"event_time": hour, "status": "present"} for hour in hours],
+        }
+        coverage = {"coverage_markers": dict.fromkeys(hours, "complete_zero_views")}
+        full = production_workload(manifest, coverage, 0.99)
+        self.assertEqual(full["analysis_hours_with_full_baseline"], full["planned_analysis_hours"])
+
+        clipped = dict(manifest, integration_sample={"complete_source_hour": False})
+        with self.assertRaisesRegex(ValueError, "clipped"):
+            production_workload(clipped, coverage, 0.99)
+        short = dict(manifest, utc_window={"start_utc": format_utc(analysis), "end_utc_exclusive": format_utc(end)})
+        with self.assertRaisesRegex(ValueError, "PB-004 history"):
+            production_workload(short, coverage, 0.99)
+        last_history = format_utc(analysis - timedelta(hours=1))
+        manifest["files"] = [entry for entry in manifest["files"] if entry["event_time"] != last_history]
+        with self.assertRaisesRegex(ValueError, "complete attention baseline"):
+            production_workload(manifest, coverage, 0.99)
 
     def test_pb207_pb109_pb702_end_to_end_and_pruning_and_tamper_detection(self):
         with tempfile.TemporaryDirectory() as tmp:

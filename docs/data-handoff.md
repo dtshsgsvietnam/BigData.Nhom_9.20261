@@ -54,7 +54,10 @@ Tài liệu bàn giao chính thức từ role **DATA** trên nhánh `codex/data-
   ```powershell
   python -X utf8 -m processing.batch_curated --manifest <manifest.json> --output-root <root> --run-id <run_id> --engine spark --spark-master <spark-master-url>
   ```
-- **PB-108 (Capacity Sizing):** Báo cáo `reports/pb108/result.json` tách rõ số đo thật PB-101 (`35.08 MiB/giờ`, `4.24M dòng/giờ`, selectivity `45.94%`) và dự phóng theo từng mốc (2h → 24h → 168h → 336h = ~11.51 GiB raw / ~29.36 GiB tổng kèm 2 layout A/B). Cần cùng PLATFORM chốt dung lượng ổ đĩa/RAM trước khi đóng băng snapshot thật ở PB-109.
+- **PB-108 (Capacity Sizing):** Dự phóng từ mẫu curated 2h là **9,45 GiB**
+  cho pilot 24h và **132,37 GiB** cho mốc PB-004 336h gồm raw, hai layout A/B
+  và aggregate. Các mức này dùng để đặt dung lượng. Cần đo thêm RAM đỉnh và
+  dung lượng tạm trong pilot trước khi chạy snapshot cuối. [Evidence PB-108](../reports/pb108/evidence.md)
 
 ### b) Bàn giao Serving & Dashboard (PB-603, PB-609, PB-605)
 - **Batch Outputs (PB-301):** 6 bảng Parquet dưới `outputs/history/{snapshot_id}/{run_id}/metric=<name>/part-00000.parquet` kèm `aggregate_manifest.json` và `_SUCCESS`.

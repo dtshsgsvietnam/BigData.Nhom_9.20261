@@ -137,6 +137,7 @@ services:
     volumes:
       - kafka-data:/var/lib/kafka/data
       - ./kafka_smoke.sh:/platform/kafka_smoke.sh:ro
+      - ./kafka_replay_topic.sh:/platform/kafka_replay_topic.sh:ro
     mem_limit: 1024m
 
 volumes:

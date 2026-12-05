@@ -1,0 +1,748 @@
+{
+  "date": "2026-12-04",
+  "base_commit": "6d87f02783a7b34c5aab335f953a6bc0798e9246",
+  "clickhouse": "25.8.1.5101",
+  "superset": "6.0.0",
+  "tables_live": [
+    {
+      "name": "attention_scores",
+      "engine": "MergeTree",
+      "partition_key": "(snapshot_id, run_id, branch)",
+      "sorting_key": "snapshot_id, run_id, branch, metric_version, event_time, project, page_title"
+    },
+    {
+      "name": "history_hourly",
+      "engine": "MergeTree",
+      "partition_key": "(snapshot_id, run_id)",
+      "sorting_key": "snapshot_id, run_id, event_time, project, metric, access"
+    },
+    {
+      "name": "history_page_metrics",
+      "engine": "MergeTree",
+      "partition_key": "(snapshot_id, run_id, metric)",
+      "sorting_key": "snapshot_id, run_id, metric, event_time, project, page_title"
+    },
+    {
+      "name": "pageview_detail",
+      "engine": "MergeTree",
+      "partition_key": "(snapshot_id, run_id, branch)",
+      "sorting_key": "snapshot_id, run_id, branch, event_time, project, event_id"
+    },
+    {
+      "name": "replay_hourly",
+      "engine": "MergeTree",
+      "partition_key": "(snapshot_id, run_id)",
+      "sorting_key": "snapshot_id, run_id, event_time, project, metric, access"
+    }
+  ],
+  "detail_load": {
+    "rows": 1946543,
+    "keys": 1946543,
+    "views": 7818116,
+    "invalid": 0,
+    "hashes": [
+      "f34a028839423954bfa5d46a670644b7f1b86b2b81ebc37347f1f9800cadfe98"
+    ],
+    "status": "PUBLISHED",
+    "snapshot_id": "platform-data-sample-v1",
+    "run_id": "curated-platform-001"
+  },
+  "detail_retry": {
+    "rows": 1946543,
+    "keys": 1946543,
+    "views": 7818116,
+    "invalid": 0,
+    "hashes": [
+      "f34a028839423954bfa5d46a670644b7f1b86b2b81ebc37347f1f9800cadfe98"
+    ],
+    "status": "ALREADY_PUBLISHED",
+    "snapshot_id": "platform-data-sample-v1",
+    "run_id": "curated-platform-001"
+  },
+  "page_metrics_load": {
+    "status": "PASS",
+    "snapshot_id": "platform-data-sample-v1",
+    "run_id": "agg-platform-001",
+    "branch": "history",
+    "datasets": {
+      "hourly_page_views": {
+        "rows": 1516080,
+        "views": 7818116,
+        "keys": 1516080,
+        "invalid": 0,
+        "hashes": [
+          "b0f007c11538958595d144d1ff90f0bf8f3305b4190f8f6eb40503306f45631d"
+        ],
+        "status": "PUBLISHED",
+        "schema_version": "pageviews-hourly-page-v1"
+      },
+      "hourly_top_pages": {
+        "rows": 40,
+        "views": 384915,
+        "keys": 40,
+        "invalid": 0,
+        "hashes": [
+          "4393bde013da5101f8fd3741a45dd7a8fd2ac5a1fb85666aa49d05b5ee251cdb"
+        ],
+        "status": "PUBLISHED",
+        "schema_version": "pageviews-topn-v1"
+      }
+    }
+  },
+  "page_metrics_retry": {
+    "status": "PASS",
+    "snapshot_id": "platform-data-sample-v1",
+    "run_id": "agg-platform-001",
+    "branch": "history",
+    "datasets": {
+      "hourly_page_views": {
+        "rows": 1516080,
+        "views": 7818116,
+        "keys": 1516080,
+        "invalid": 0,
+        "hashes": [
+          "b0f007c11538958595d144d1ff90f0bf8f3305b4190f8f6eb40503306f45631d"
+        ],
+        "status": "ALREADY_PUBLISHED",
+        "schema_version": "pageviews-hourly-page-v1"
+      },
+      "hourly_top_pages": {
+        "rows": 40,
+        "views": 384915,
+        "keys": 40,
+        "invalid": 0,
+        "hashes": [
+          "4393bde013da5101f8fd3741a45dd7a8fd2ac5a1fb85666aa49d05b5ee251cdb"
+        ],
+        "status": "ALREADY_PUBLISHED",
+        "schema_version": "pageviews-topn-v1"
+      }
+    }
+  },
+  "history_dashboard": {
+    "dashboard_id": 3,
+    "dashboard_url": "http://127.0.0.1:18088/superset/dashboard/3/",
+    "charts": [
+      {
+        "snapshot_id": "platform-data-sample-v1",
+        "run_id": "agg-platform-001",
+        "count": 2,
+        "sum_views": 7818116,
+        "views_by_project": {
+          "vi": 22452,
+          "en": 7795664
+        },
+        "branch": "history",
+        "chart_title": "Hourly batch views · platform-data-sample-v1 · agg-platform-001 · 2026-09-30T23:00:00Z to 2026-10-01T00:00:00Z",
+        "chart_id": 11,
+        "chart_url": "http://127.0.0.1:18088/explore/?slice_id=11",
+        "sql": "SELECT event_time, project, views FROM wao.history_hourly WHERE snapshot_id = 'platform-data-sample-v1' AND run_id = 'agg-platform-001' AND branch = 'history' AND status = 'finalized' AND schema_version = 'pageviews-hourly-v1' AND metric = 'hourly_project_views' AND access = 'all' AND event_time >= toDateTime('2026-09-30 23:00:00', 'UTC') AND event_time < toDateTime('2026-10-01 00:00:00', 'UTC')",
+        "chart_data_check": "PASS"
+      },
+      {
+        "chart_id": 13,
+        "chart_title": "Hourly overview (UTC) · platform-data-sample-v1 · agg-platform-001 · c8f4c511a6d1b11b",
+        "row_count": 2,
+        "sample": [
+          {
+            "hour_utc": "2026-09-30 23:00",
+            "project": "en",
+            "views": 7795664
+          },
+          {
+            "hour_utc": "2026-09-30 23:00",
+            "project": "vi",
+            "views": 22452
+          }
+        ],
+        "limit": 2000,
+        "sql": "SELECT formatDateTime(event_time, '%Y-%m-%d %H:%i', 'UTC') AS hour_utc, project, views FROM wao.history_hourly WHERE snapshot_id = 'platform-data-sample-v1' AND run_id = 'agg-platform-001' AND branch = 'history' AND event_time >= toDateTime('2026-09-30 23:00:00', 'UTC') AND event_time < toDateTime('2026-10-01 00:00:00', 'UTC') AND schema_version = 'pageviews-hourly-v1' AND metric = 'hourly_project_views' AND status = 'finalized' AND access = 'all'",
+        "chart_data_check": "PASS"
+      },
+      {
+        "chart_id": 15,
+        "chart_title": "Hourly Top 20 · platform-data-sample-v1 · agg-platform-001 · c8f4c511a6d1b11b",
+        "row_count": 40,
+        "sample": [
+          {
+            "hour_utc": "2026-09-30 23:00",
+            "project": "en",
+            "rank": 1,
+            "page_title": "Main_Page",
+            "views": 149269
+          },
+          {
+            "hour_utc": "2026-09-30 23:00",
+            "project": "en",
+            "rank": 2,
+            "page_title": "Christa_Pike",
+            "views": 94727
+          },
+          {
+            "hour_utc": "2026-09-30 23:00",
+            "project": "en",
+            "rank": 3,
+            "page_title": "Special:Search",
+            "views": 28600
+          },
+          {
+            "hour_utc": "2026-09-30 23:00",
+            "project": "en",
+            "rank": 4,
+            "page_title": "Cornell_7",
+            "views": 11951
+          }
+        ],
+        "limit": 2000,
+        "sql": "SELECT formatDateTime(event_time, '%Y-%m-%d %H:%i', 'UTC') AS hour_utc, project, rank, page_title, views FROM wao.history_page_metrics WHERE snapshot_id = 'platform-data-sample-v1' AND run_id = 'agg-platform-001' AND branch = 'history' AND event_time >= toDateTime('2026-09-30 23:00:00', 'UTC') AND event_time < toDateTime('2026-10-01 00:00:00', 'UTC') AND status = 'finalized' AND access = 'all' AND metric = 'hourly_top_pages' AND schema_version = 'pageviews-topn-v1' AND rank <= 20",
+        "chart_data_check": "PASS"
+      },
+      {
+        "chart_id": 17,
+        "chart_title": "Page detail (en) · platform-data-sample-v1 · agg-platform-001 · c8f4c511a6d1b11b",
+        "row_count": 1,
+        "sample": [
+          {
+            "hour_utc": "2026-09-30 23:00",
+            "project": "en",
+            "page_title": "Main_Page",
+            "views": 149269,
+            "desktop_views": 61862,
+            "mobile_views": 87407
+          }
+        ],
+        "limit": 2000,
+        "sql": "SELECT formatDateTime(event_time, '%Y-%m-%d %H:%i', 'UTC') AS hour_utc, project, page_title, views, desktop_views, mobile_views FROM wao.history_page_metrics WHERE snapshot_id = 'platform-data-sample-v1' AND run_id = 'agg-platform-001' AND branch = 'history' AND event_time >= toDateTime('2026-09-30 23:00:00', 'UTC') AND event_time < toDateTime('2026-10-01 00:00:00', 'UTC') AND status = 'finalized' AND access = 'all'\n        AND metric = 'hourly_page_views' AND schema_version = 'pageviews-hourly-page-v1'\n        AND project = 'en' AND page_title = unhex('4d61696e5f50616765')",
+        "chart_data_check": "PASS"
+      },
+      {
+        "chart_id": 19,
+        "chart_title": "Language share · platform-data-sample-v1 · agg-platform-001 · c8f4c511a6d1b11b",
+        "row_count": 2,
+        "sample": [
+          {
+            "project": "en",
+            "views": 7795664,
+            "share_pct": 99.71
+          },
+          {
+            "project": "vi",
+            "views": 22452,
+            "share_pct": 0.29
+          }
+        ],
+        "limit": 10,
+        "sql": "SELECT project, total AS views,\n        round(100.0 * total / nullIf(sum(total) OVER (), 0), 2) AS share_pct\n        FROM (SELECT project, sum(views) AS total FROM wao.history_hourly WHERE snapshot_id = 'platform-data-sample-v1' AND run_id = 'agg-platform-001' AND branch = 'history' AND event_time >= toDateTime('2026-09-30 23:00:00', 'UTC') AND event_time < toDateTime('2026-10-01 00:00:00', 'UTC') AND schema_version = 'pageviews-hourly-v1' AND metric = 'hourly_project_views' AND status = 'finalized' AND access = 'all' GROUP BY project)",
+        "chart_data_check": "PASS"
+      }
+    ],
+    "snapshot_id": "platform-data-sample-v1",
+    "run_id": "agg-platform-001",
+    "branch": "history",
+    "range_utc": [
+      "2026-09-30T23:00:00Z",
+      "2026-10-01T00:00:00Z"
+    ],
+    "page_detail": {
+      "project": "en",
+      "title": "Main_Page"
+    }
+  },
+  "replay_regression": {
+    "snapshot": "pageviews-contract-fixture-v1",
+    "history_run": "platform-replay-check-001",
+    "replay_run": "platform-replay-check-001-second",
+    "status": "MATCH",
+    "history": {
+      "rows": 4,
+      "views": 73,
+      "keys": 4,
+      "hashes": [
+        "ec22dd502ad96802ee0eab9077033aa0732bfcd0872a4a3030212bfb30df4675"
+      ]
+    },
+    "replay": {
+      "rows": 4,
+      "views": 73,
+      "keys": 4,
+      "hashes": [
+        "3b22b9e3e63ab91d9e0f8e374c9555e551fbcaa956321a00ca879bbbad274598"
+      ]
+    },
+    "differences": []
+  },
+  "attention_fixture": {
+    "scope": "DATA 192h synthetic",
+    "load": {
+      "rows": 176,
+      "keys": 176,
+      "ready": 168,
+      "cold_start": 8,
+      "bursts": 14,
+      "invalid": 0,
+      "hashes": [
+        "44d0b05ee64d45e9cbf130ea5363a8f08d5db4cc22173b2c6eba3030e3486fdd"
+      ],
+      "status": "PUBLISHED",
+      "snapshot_id": "wao-synth-192h-validation-v1",
+      "run_id": "agg-synth-001",
+      "schema_version": "pageviews-attention-v1",
+      "metric_version": "attention-zscore-v1"
+    },
+    "retry": {
+      "rows": 176,
+      "keys": 176,
+      "ready": 168,
+      "cold_start": 8,
+      "bursts": 14,
+      "invalid": 0,
+      "hashes": [
+        "44d0b05ee64d45e9cbf130ea5363a8f08d5db4cc22173b2c6eba3030e3486fdd"
+      ],
+      "status": "ALREADY_PUBLISHED",
+      "snapshot_id": "wao-synth-192h-validation-v1",
+      "run_id": "agg-synth-001",
+      "schema_version": "pageviews-attention-v1",
+      "metric_version": "attention-zscore-v1"
+    },
+    "dashboard": {
+      "dashboard_id": 4,
+      "dashboard_url": "http://127.0.0.1:18088/superset/dashboard/4/",
+      "charts": [
+        {
+          "snapshot_id": "wao-synth-192h-validation-v1",
+          "run_id": "agg-synth-001",
+          "count": 44,
+          "sum_views": 41718,
+          "views_by_project": {
+            "vi": 11468,
+            "en": 30250
+          },
+          "branch": "history",
+          "chart_title": "Hourly batch views · wao-synth-192h-validation-v1 · agg-synth-001 · 2026-10-01T00:00:00Z to 2026-10-02T00:00:00Z",
+          "chart_id": 12,
+          "chart_url": "http://127.0.0.1:18088/explore/?slice_id=12",
+          "sql": "SELECT event_time, project, views FROM wao.history_hourly WHERE snapshot_id = 'wao-synth-192h-validation-v1' AND run_id = 'agg-synth-001' AND branch = 'history' AND status = 'finalized' AND schema_version = 'pageviews-hourly-v1' AND metric = 'hourly_project_views' AND access = 'all' AND event_time >= toDateTime('2026-10-01 00:00:00', 'UTC') AND event_time < toDateTime('2026-10-02 00:00:00', 'UTC')",
+          "chart_data_check": "PASS"
+        },
+        {
+          "chart_id": 14,
+          "chart_title": "Hourly overview (UTC) · wao-synth-192h-validation-v1 · agg-synth-001 · 8b0acba9f3447367",
+          "row_count": 44,
+          "sample": [
+            {
+              "hour_utc": "2026-10-01 00:00",
+              "project": "en",
+              "views": 1083
+            },
+            {
+              "hour_utc": "2026-10-01 00:00",
+              "project": "vi",
+              "views": 437
+            },
+            {
+              "hour_utc": "2026-10-01 01:00",
+              "project": "en",
+              "views": 1108
+            },
+            {
+              "hour_utc": "2026-10-01 01:00",
+              "project": "vi",
+              "views": 457
+            }
+          ],
+          "limit": 2000,
+          "sql": "SELECT formatDateTime(event_time, '%Y-%m-%d %H:%i', 'UTC') AS hour_utc, project, views FROM wao.history_hourly WHERE snapshot_id = 'wao-synth-192h-validation-v1' AND run_id = 'agg-synth-001' AND branch = 'history' AND event_time >= toDateTime('2026-10-01 00:00:00', 'UTC') AND event_time < toDateTime('2026-10-02 00:00:00', 'UTC') AND schema_version = 'pageviews-hourly-v1' AND metric = 'hourly_project_views' AND status = 'finalized' AND access = 'all'",
+          "chart_data_check": "PASS"
+        },
+        {
+          "chart_id": 16,
+          "chart_title": "Hourly Top 20 · wao-synth-192h-validation-v1 · agg-synth-001 · 8b0acba9f3447367",
+          "row_count": 176,
+          "sample": [
+            {
+              "hour_utc": "2026-10-01 00:00",
+              "project": "en",
+              "rank": 1,
+              "page_title": "Steady_Main_Page",
+              "views": 1030
+            },
+            {
+              "hour_utc": "2026-10-01 00:00",
+              "project": "en",
+              "rank": 2,
+              "page_title": "Major_Sustained_Topic",
+              "views": 28
+            },
+            {
+              "hour_utc": "2026-10-01 00:00",
+              "project": "en",
+              "rank": 3,
+              "page_title": "Breaking_Short_Event",
+              "views": 12
+            },
+            {
+              "hour_utc": "2026-10-01 00:00",
+              "project": "en",
+              "rank": 4,
+              "page_title": "Flat_Zero_Variance_Page",
+              "views": 10
+            }
+          ],
+          "limit": 2000,
+          "sql": "SELECT formatDateTime(event_time, '%Y-%m-%d %H:%i', 'UTC') AS hour_utc, project, rank, page_title, views FROM wao.history_page_metrics WHERE snapshot_id = 'wao-synth-192h-validation-v1' AND run_id = 'agg-synth-001' AND branch = 'history' AND event_time >= toDateTime('2026-10-01 00:00:00', 'UTC') AND event_time < toDateTime('2026-10-02 00:00:00', 'UTC') AND status = 'finalized' AND access = 'all' AND metric = 'hourly_top_pages' AND schema_version = 'pageviews-topn-v1' AND rank <= 20",
+          "chart_data_check": "PASS"
+        },
+        {
+          "chart_id": 18,
+          "chart_title": "Page detail (en) · wao-synth-192h-validation-v1 · agg-synth-001 · 8b0acba9f3447367",
+          "row_count": 22,
+          "sample": [
+            {
+              "hour_utc": "2026-10-01 00:00",
+              "project": "en",
+              "page_title": "Steady_Main_Page",
+              "views": 1030,
+              "desktop_views": 450,
+              "mobile_views": 580
+            },
+            {
+              "hour_utc": "2026-10-01 01:00",
+              "project": "en",
+              "page_title": "Steady_Main_Page",
+              "views": 1052,
+              "desktop_views": 460,
+              "mobile_views": 592
+            },
+            {
+              "hour_utc": "2026-10-01 02:00",
+              "project": "en",
+              "page_title": "Steady_Main_Page",
+              "views": 1074,
+              "desktop_views": 470,
+              "mobile_views": 604
+            },
+            {
+              "hour_utc": "2026-10-01 03:00",
+              "project": "en",
+              "page_title": "Steady_Main_Page",
+              "views": 1096,
+              "desktop_views": 480,
+              "mobile_views": 616
+            }
+          ],
+          "limit": 2000,
+          "sql": "SELECT formatDateTime(event_time, '%Y-%m-%d %H:%i', 'UTC') AS hour_utc, project, page_title, views, desktop_views, mobile_views FROM wao.history_page_metrics WHERE snapshot_id = 'wao-synth-192h-validation-v1' AND run_id = 'agg-synth-001' AND branch = 'history' AND event_time >= toDateTime('2026-10-01 00:00:00', 'UTC') AND event_time < toDateTime('2026-10-02 00:00:00', 'UTC') AND status = 'finalized' AND access = 'all'\n        AND metric = 'hourly_page_views' AND schema_version = 'pageviews-hourly-page-v1'\n        AND project = 'en' AND page_title = unhex('5374656164795f4d61696e5f50616765')",
+          "chart_data_check": "PASS"
+        },
+        {
+          "chart_id": 20,
+          "chart_title": "Language share · wao-synth-192h-validation-v1 · agg-synth-001 · 8b0acba9f3447367",
+          "row_count": 2,
+          "sample": [
+            {
+              "project": "en",
+              "views": 30250,
+              "share_pct": 72.51
+            },
+            {
+              "project": "vi",
+              "views": 11468,
+              "share_pct": 27.49
+            }
+          ],
+          "limit": 10,
+          "sql": "SELECT project, total AS views,\n        round(100.0 * total / nullIf(sum(total) OVER (), 0), 2) AS share_pct\n        FROM (SELECT project, sum(views) AS total FROM wao.history_hourly WHERE snapshot_id = 'wao-synth-192h-validation-v1' AND run_id = 'agg-synth-001' AND branch = 'history' AND event_time >= toDateTime('2026-10-01 00:00:00', 'UTC') AND event_time < toDateTime('2026-10-02 00:00:00', 'UTC') AND schema_version = 'pageviews-hourly-v1' AND metric = 'hourly_project_views' AND status = 'finalized' AND access = 'all' GROUP BY project)",
+          "chart_data_check": "PASS"
+        },
+        {
+          "chart_id": 21,
+          "chart_title": "Attention ranked by score · wao-synth-192h-validation-v1 · agg-synth-001 · 8b0acba9f3447367",
+          "row_count": 20,
+          "sample": [
+            {
+              "hour_utc": "2026-10-01 08:00",
+              "project": "en",
+              "page_title": "Major_Sustained_Topic",
+              "views": 680,
+              "baseline_mean": 27.005952,
+              "score": 459.692933,
+              "is_burst": true
+            },
+            {
+              "hour_utc": "2026-10-01 04:00",
+              "project": "en",
+              "page_title": "Breaking_Short_Event",
+              "views": 450,
+              "baseline_mean": 13.0,
+              "score": 437.0,
+              "is_burst": true
+            },
+            {
+              "hour_utc": "2026-10-01 02:00",
+              "project": "vi",
+              "page_title": "Recurring_Match_Live",
+              "views": 380,
+              "baseline_mean": 16.5,
+              "score": 325.124284,
+              "is_burst": true
+            },
+            {
+              "hour_utc": "2026-10-01 10:00",
+              "project": "en",
+              "page_title": "Flat_Zero_Variance_Page",
+              "views": 120,
+              "baseline_mean": 10.0,
+              "score": 110.0,
+              "is_burst": true
+            }
+          ],
+          "limit": 20,
+          "sql": "SELECT formatDateTime(event_time, '%Y-%m-%d %H:%i', 'UTC') AS hour_utc, project, page_title, views, baseline_mean, score, is_burst\n                FROM wao.attention_scores WHERE snapshot_id = 'wao-synth-192h-validation-v1' AND run_id = 'agg-synth-001' AND branch = 'history' AND event_time >= toDateTime('2026-10-01 00:00:00', 'UTC') AND event_time < toDateTime('2026-10-02 00:00:00', 'UTC') AND metric_version = 'attention-zscore-v1'\n                    AND baseline_status = 'ready'",
+          "chart_data_check": "PASS"
+        }
+      ],
+      "snapshot_id": "wao-synth-192h-validation-v1",
+      "run_id": "agg-synth-001",
+      "branch": "history",
+      "range_utc": [
+        "2026-10-01T00:00:00Z",
+        "2026-10-02T00:00:00Z"
+      ],
+      "page_detail": {
+        "project": "en",
+        "title": "Steady_Main_Page"
+      }
+    }
+  },
+  "validation": {
+    "unit_tests_passed": 71
+  },
+  "batch_reproduction": {
+    "command": "./infra/platform/batch-check.ps1 -Run history-004",
+    "code_archive_from_head": [
+      "config",
+      "ingestion",
+      "processing",
+      "scripts",
+      "storage"
+    ],
+    "log": "data/platform-lab/history-batch-reproduce-fixed.log",
+    "log_sha256": "b402840a6acb716b20d63ee370c09e1f59cfa2dc1877204a939a5cf21648a542",
+    "batch": {
+      "snapshot_id": "platform-wikimedia-excerpt-history-004",
+      "spark_app_id": "app-20261204132503-0000",
+      "spark_version": "3.5.7",
+      "curated_rows": 12,
+      "curated_views": 13,
+      "aggregate": {
+        "schema_version": "pageviews-hourly-v1",
+        "logical_keys": [
+          "snapshot_id",
+          "run_id",
+          "branch",
+          "event_time",
+          "project",
+          "metric",
+          "access"
+        ],
+        "parquet_path": "metric=hourly_project_views/part-00000.parquet",
+        "logical_uri": "s3://wao/outputs/history/platform-wikimedia-excerpt-history-004/agg-e2e-history-004/metric=hourly_project_views/part-00000.parquet",
+        "rows": 2,
+        "size_bytes": 3834,
+        "sha256": "bc14addfdd77cfb467b82ac75948b3e6186625db82a2ced21a1083800ed8b94c",
+        "total_views": 13,
+        "sample_rows": [
+          {
+            "schema_version": "pageviews-hourly-v1",
+            "metric": "hourly_project_views",
+            "snapshot_id": "platform-wikimedia-excerpt-history-004",
+            "run_id": "agg-e2e-history-004",
+            "branch": "history",
+            "event_time": "2026-09-30T23:00:00Z",
+            "event_end_time": "2026-10-01T00:00:00Z",
+            "project": "en",
+            "access": "all",
+            "views": 7,
+            "source_event_count": 6,
+            "status": "finalized"
+          },
+          {
+            "schema_version": "pageviews-hourly-v1",
+            "metric": "hourly_project_views",
+            "snapshot_id": "platform-wikimedia-excerpt-history-004",
+            "run_id": "agg-e2e-history-004",
+            "branch": "history",
+            "event_time": "2026-09-30T23:00:00Z",
+            "event_end_time": "2026-10-01T00:00:00Z",
+            "project": "vi",
+            "access": "all",
+            "views": 6,
+            "source_event_count": 6,
+            "status": "finalized"
+          }
+        ]
+      },
+      "aggregate_dir": "/batch/output/wao/outputs/history/platform-wikimedia-excerpt-history-004/agg-e2e-history-004"
+    },
+    "page_metrics": {
+      "status": "PASS",
+      "snapshot_id": "platform-wikimedia-excerpt-history-004",
+      "run_id": "agg-e2e-history-004",
+      "branch": "history",
+      "datasets": {
+        "hourly_page_views": {
+          "rows": 12,
+          "views": 13,
+          "keys": 12,
+          "invalid": 0,
+          "hashes": [
+            "52c862f95e471e4bbdae9c4a4a7d7352b3283e1078f9374e6d93a7e59911aa7e"
+          ],
+          "status": "PUBLISHED",
+          "schema_version": "pageviews-hourly-page-v1"
+        },
+        "hourly_top_pages": {
+          "rows": 12,
+          "views": 13,
+          "keys": 12,
+          "invalid": 0,
+          "hashes": [
+            "2bc45336eba17ed61075ba530710244467e6f8bca4aa335fd8a3ce2b0e97d51f"
+          ],
+          "status": "PUBLISHED",
+          "schema_version": "pageviews-topn-v1"
+        }
+      }
+    },
+    "dashboard": {
+      "dashboard_id": 5,
+      "dashboard_url": "http://127.0.0.1:18088/superset/dashboard/5/",
+      "charts": [
+        {
+          "snapshot_id": "platform-wikimedia-excerpt-history-004",
+          "run_id": "agg-e2e-history-004",
+          "count": 2,
+          "sum_views": 13,
+          "views_by_project": {
+            "vi": 6,
+            "en": 7
+          },
+          "branch": "history",
+          "chart_title": "Hourly batch views · platform-wikimedia-excerpt-history-004 · agg-e2e-history-004 · 2026-09-30T23:00:00Z to 2026-10-01T00:00:00Z",
+          "chart_id": 23,
+          "chart_url": "http://127.0.0.1:18088/explore/?slice_id=23",
+          "sql": "SELECT event_time, project, views FROM wao.history_hourly WHERE snapshot_id = 'platform-wikimedia-excerpt-history-004' AND run_id = 'agg-e2e-history-004' AND branch = 'history' AND status = 'finalized' AND schema_version = 'pageviews-hourly-v1' AND metric = 'hourly_project_views' AND access = 'all' AND event_time >= toDateTime('2026-09-30 23:00:00', 'UTC') AND event_time < toDateTime('2026-10-01 00:00:00', 'UTC')",
+          "chart_data_check": "PASS"
+        },
+        {
+          "chart_id": 24,
+          "chart_title": "Hourly overview (UTC) · platform-wikimedia-excerpt-history-004 · agg-e2e-history-004 · 9bff87a5215fcb48",
+          "row_count": 2,
+          "sample": [
+            {
+              "hour_utc": "2026-09-30 23:00",
+              "project": "en",
+              "views": 7
+            },
+            {
+              "hour_utc": "2026-09-30 23:00",
+              "project": "vi",
+              "views": 6
+            }
+          ],
+          "limit": 2000,
+          "sql": "SELECT formatDateTime(event_time, '%Y-%m-%d %H:%i', 'UTC') AS hour_utc, project, views FROM wao.history_hourly WHERE snapshot_id = 'platform-wikimedia-excerpt-history-004' AND run_id = 'agg-e2e-history-004' AND branch = 'history' AND event_time >= toDateTime('2026-09-30 23:00:00', 'UTC') AND event_time < toDateTime('2026-10-01 00:00:00', 'UTC') AND schema_version = 'pageviews-hourly-v1' AND metric = 'hourly_project_views' AND status = 'finalized' AND access = 'all'",
+          "chart_data_check": "PASS"
+        },
+        {
+          "chart_id": 25,
+          "chart_title": "Hourly Top 20 · platform-wikimedia-excerpt-history-004 · agg-e2e-history-004 · 9bff87a5215fcb48",
+          "row_count": 12,
+          "sample": [
+            {
+              "hour_utc": "2026-09-30 23:00",
+              "project": "en",
+              "rank": 1,
+              "page_title": "\"\\\"&\\\"\"",
+              "views": 2
+            },
+            {
+              "hour_utc": "2026-09-30 23:00",
+              "project": "en",
+              "rank": 2,
+              "page_title": "!!!",
+              "views": 1
+            },
+            {
+              "hour_utc": "2026-09-30 23:00",
+              "project": "en",
+              "rank": 3,
+              "page_title": "!!Fuck_you!!",
+              "views": 1
+            },
+            {
+              "hour_utc": "2026-09-30 23:00",
+              "project": "en",
+              "rank": 4,
+              "page_title": "!Action_Pact!",
+              "views": 1
+            }
+          ],
+          "limit": 2000,
+          "sql": "SELECT formatDateTime(event_time, '%Y-%m-%d %H:%i', 'UTC') AS hour_utc, project, rank, page_title, views FROM wao.history_page_metrics WHERE snapshot_id = 'platform-wikimedia-excerpt-history-004' AND run_id = 'agg-e2e-history-004' AND branch = 'history' AND event_time >= toDateTime('2026-09-30 23:00:00', 'UTC') AND event_time < toDateTime('2026-10-01 00:00:00', 'UTC') AND status = 'finalized' AND access = 'all' AND metric = 'hourly_top_pages' AND schema_version = 'pageviews-topn-v1' AND rank <= 20",
+          "chart_data_check": "PASS"
+        },
+        {
+          "chart_id": 26,
+          "chart_title": "Page detail (en) · platform-wikimedia-excerpt-history-004 · agg-e2e-history-004 · 9bff87a5215fcb48",
+          "row_count": 1,
+          "sample": [
+            {
+              "hour_utc": "2026-09-30 23:00",
+              "project": "en",
+              "page_title": "\"\\\"&\\\"\"",
+              "views": 2,
+              "desktop_views": 2,
+              "mobile_views": 0
+            }
+          ],
+          "limit": 2000,
+          "sql": "SELECT formatDateTime(event_time, '%Y-%m-%d %H:%i', 'UTC') AS hour_utc, project, page_title, views, desktop_views, mobile_views FROM wao.history_page_metrics WHERE snapshot_id = 'platform-wikimedia-excerpt-history-004' AND run_id = 'agg-e2e-history-004' AND branch = 'history' AND event_time >= toDateTime('2026-09-30 23:00:00', 'UTC') AND event_time < toDateTime('2026-10-01 00:00:00', 'UTC') AND status = 'finalized' AND access = 'all'\n        AND metric = 'hourly_page_views' AND schema_version = 'pageviews-hourly-page-v1'\n        AND project = 'en' AND page_title = unhex('225c22265c2222')",
+          "chart_data_check": "PASS"
+        },
+        {
+          "chart_id": 27,
+          "chart_title": "Language share · platform-wikimedia-excerpt-history-004 · agg-e2e-history-004 · 9bff87a5215fcb48",
+          "row_count": 2,
+          "sample": [
+            {
+              "project": "en",
+              "views": 7,
+              "share_pct": 53.85
+            },
+            {
+              "project": "vi",
+              "views": 6,
+              "share_pct": 46.15
+            }
+          ],
+          "limit": 10,
+          "sql": "SELECT project, total AS views,\n        round(100.0 * total / nullIf(sum(total) OVER (), 0), 2) AS share_pct\n        FROM (SELECT project, sum(views) AS total FROM wao.history_hourly WHERE snapshot_id = 'platform-wikimedia-excerpt-history-004' AND run_id = 'agg-e2e-history-004' AND branch = 'history' AND event_time >= toDateTime('2026-09-30 23:00:00', 'UTC') AND event_time < toDateTime('2026-10-01 00:00:00', 'UTC') AND schema_version = 'pageviews-hourly-v1' AND metric = 'hourly_project_views' AND status = 'finalized' AND access = 'all' GROUP BY project)",
+          "chart_data_check": "PASS"
+        }
+      ],
+      "snapshot_id": "platform-wikimedia-excerpt-history-004",
+      "run_id": "agg-e2e-history-004",
+      "branch": "history",
+      "range_utc": [
+        "2026-09-30T23:00:00Z",
+        "2026-10-01T00:00:00Z"
+      ],
+      "page_detail": {
+        "project": "en",
+        "title": "\"\\\"&\\\"\""
+      }
+    }
+  }
+}

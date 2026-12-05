@@ -1,0 +1,4 @@
+boto3==1.40.45
+confluent-kafka==2.10.1
+jsonschema==4.23.0
+pyarrow==19.0.1
