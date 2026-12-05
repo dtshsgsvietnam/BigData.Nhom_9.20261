@@ -8,6 +8,52 @@ from functools import lru_cache
 
 ROOT = Path(__file__).resolve().parents[1]
 MAX_I64 = 2**63 - 1
+HOURLY_METRIC = 'hourly_project_views'
+HOURLY_VERSION = 'pageviews-hourly-v1'
+HOURLY_DATA_FILE = f'metric={HOURLY_METRIC}/part-00000.parquet'
+HOURLY_KEYS = ['snapshot_id', 'run_id', 'branch', 'event_time', 'project', 'metric', 'access']
+AGGREGATE_MANIFEST = 'aggregate_manifest.json'
+COMPLETION_MARKER = '_SUCCESS'
+
+
+def aggregate_manifest(snapshot, run, bucket, prefix, data, rows, views):
+    """Build the finalized replay handoff consumed by serving.load_history.manifest_input.
+
+    Only called after producer/offset reconciliation. No wall-clock fields: retries
+    must generate identical bytes for the create-only MinIO publication.
+    """
+    identity(snapshot); identity(run)
+    require(type(rows) is int and rows > 0, 'Empty aggregate cannot be loaded')
+    require(type(views) is int and views >= 0, 'Invalid aggregate views')
+    return {
+        'manifest_version': 'aggregate-manifest-v1',
+        'status': 'FINALIZED',
+        'snapshot_id': snapshot, 'run_id': run, 'branch': 'replay',
+        'storage': {'logical_uri': f's3://{bucket}/{prefix}',
+                    'completion_marker': COMPLETION_MARKER},
+        'datasets': {HOURLY_METRIC: {
+            'schema_version': HOURLY_VERSION,
+            'logical_keys': list(HOURLY_KEYS),
+            'parquet_path': HOURLY_DATA_FILE,
+            'logical_uri': f's3://{bucket}/{prefix}{HOURLY_DATA_FILE}',
+            'size_bytes': len(data), 'sha256': sha(data),
+            'rows': rows, 'total_views': views,
+        }},
+    }
+
+
+def publish_aggregate(client, bucket, prefix, data, marker):
+    """Publish data and metadata create-only, then the completion marker LAST."""
+    require(marker['parquet_key'] == prefix + HOURLY_DATA_FILE, 'Wrong receipt path')
+    require(marker['parquet_sha256'] == sha(data), 'Wrong receipt checksum')
+    manifest = aggregate_manifest(marker['snapshot_id'], marker['run_id'], bucket,
+                                  prefix, data, marker['rows'], marker['views'])
+    put_once(client, bucket, prefix + HOURLY_DATA_FILE, data, 'application/octet-stream')
+    put_once(client, bucket, prefix + AGGREGATE_MANIFEST, canonical(manifest) + b'\n')
+    put_once(client, bucket, prefix + 'stream_receipt.json', canonical(marker) + b'\n')
+    put_once(client, bucket, prefix + COMPLETION_MARKER, b'', 'application/octet-stream')
+    return manifest
+
 
 
 def require(ok, message):

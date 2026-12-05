@@ -7,7 +7,7 @@ from pathlib import Path
 
 def load(path):
     import pyarrow.parquet as pq
-    rows=pq.read_table(path).to_pylist()
+    rows=pq.ParquetFile(path).read().to_pylist()
     counts=Counter((r['event_time'],r['project']) for r in rows)
     indexed={(r['event_time'],r['project']):{k:v for k,v in r.items() if k!='run_id'} for r in rows}
     return counts,indexed

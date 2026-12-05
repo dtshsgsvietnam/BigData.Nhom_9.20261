@@ -4,13 +4,7 @@
 
 Bộ bổ sung này sử dụng Data Contract v1, shared parser, immutable raw snapshot và IAM policy mà DATA/PLATFORM cung cấp. **Không thay đổi file gốc của nhóm.** Contract hiện vẫn `proposed-pending-stream-platform-review`; đây là implementation đề xuất để STREAM/PLATFORM review, không tự đổi trạng thái thành approved.
 
-Đã kiểm tra syntax và 7 unit tests bằng chính schema/contract đính kèm. Chưa chạy Docker, MinIO, Kafka, Spark, ClickHouse thực vì môi trường kiểm tra không có các service này. Thiếu các file repo sau để xác nhận tích hợp đầy đủ:
-
-- `processing/contracts.py`, `config/data-scope.json`, `storage/layout.py`, `ingestion/downloader.py`, `scripts/survey_pageviews.py` (dependency trực tiếp của parser/manifest); code gọi API hiện có, không viết lại.
-- `serving/load_history.py`, `serving/verify_history_loader.py`, `serving/compare_hourly.py`, `serving/sql/001_schema.sql` và fixture `reports/pb007/hourly.json` (loader, test, physical artifact ABI).
-- `infra/platform/spark/Dockerfile`, `infra/platform/minio/provision.sh`, các manifest Kubernetes và env files thực tế.
-
-**Vì `load_replay.py` chỉ gọi `load_history.main(branch="replay")`, không thể kết luận loader đọc `hourly.parquet` với tên file/physical type/metadata đã chọn.** `stream_receipt.json` là receipt riêng của STREAM, không phải `output_manifest.json` của DATA/SERVING. Không tạo giả manifest để làm loader báo PASS. Phải đối chiếu bước 7 khi có loader thật.
+Handoff hiện dùng đúng `serving/load_history.py` trên branch `feature/stream`: `aggregate_manifest.json`, `_SUCCESS`, và `metric=hourly_project_views/part-00000.parquet`. `stream_receipt.json` vẫn là evidence riêng của STREAM. Không đổi Data Contract, parser, loader hoặc IAM gốc. Các test handoff kiểm tra ABI của loader; chạy Docker/MinIO/Kafka/Spark/ClickHouse thật vẫn là bước nghiệm thu bắt buộc.
 
 ## 1. Thêm vào repo
 
@@ -31,6 +25,7 @@ infra/platform/export_replay.py
 infra/platform/compare_replay_runs.py
 infra/platform/k8s-replay-producer.example.yaml
 tests/stream/test_stream.py
+tests/stream/test_replay_handoff.py
 README_STREAM.md
 ```
 
@@ -55,7 +50,7 @@ python -m serving.load_replay --help  # chỉ chạy được trong repo đầy 
 - `dropDuplicates(["event_id"])` không watermark để dedup chính xác trong replay hữu hạn. State size tăng theo unique event ID; đây là trade-off rõ ràng (test memory/state size); không hứa scale đến mọi snapshot. Giữ Spark shuffle partition count, version, topic, schema, run ID và checkpoint khi recover. Không chạy nhiều driver trên cùng checkpoint. Dedup state không tự bounded theo time.
 - Mỗi micro-batch Spark tính sum(views) bằng Decimal(38,0), count(*) theo `(event_time,event_end_time,project)`. `foreachBatch` ghi một JSON aggregate partial bất biến, theo batch ID, tại `checkpoints/replay/<snapshot>/<run>/partials/`. Không collect raw events về driver; chỉ collect group totals. `IfNoneMatch='*'` và so sánh nội dung nếu retry; không append mù. Spark checkpoint lưu offsets/commits/state tại `.../spark/`. External sink `foreachBatch` mặc định at-least-once; ledger idempotent làm một batch retry không được cộng hai lần. Không tuyên bố exactly-once toàn hệ thống; recovery của S3A checkpoint cần kiểm nghiệm trên MinIO thật (single writer, không có checkpoint replication ngoài MinIO).
 - Khi producer xong, stop stream rồi chạy `--mode drain` (AvailableNow) với cùng checkpoint. Chỉ finalize nếu query hoàn tất, latest committed offsets bằng receipt, batch ledger đủ 0..last commit, oracle từng group khớp toàn bộ count/views. Không dùng watermark đơn thuần hoặc event sentinel giả vì hour cuối có thể không được đóng hoặc sentinel vi phạm schema. Partial output không gắn status `finalized`. `WAO_BATCH` log cho phép quan sát tiến độ live; ClickHouse nhận aggregate cuối snapshot, chưa có live serving của partials.
-- Final output: một file Parquet nhỏ vì tối đa 2 dòng/giờ có accepted events, `outputs/replay/<snapshot>/<run>/hourly.parquet`. Ghi từ driver bằng PyArrow vì IAM không cho delete aggregate (Spark file committer có thể rename/delete temp); aggregation thật sự chạy trên Spark workers. Ghi `stream_receipt.json` sau cùng, chứa checksum, row totals và offsets. Retry finalization kiểm tra byte content, không ghi đè. Không sinh dữ liệu giả cho giờ missing hoặc project không có accepted record. `views=0` hợp lệ nếu count>=1. Coverage từ manifest được giữ riêng.
+- Final output: một file Parquet nhỏ vì tối đa 2 dòng/giờ có accepted events, `outputs/replay/<snapshot>/<run>/metric=hourly_project_views/part-00000.parquet`. Ghi từ driver bằng PyArrow vì IAM không cho delete aggregate (Spark file committer có thể rename/delete temp); aggregation thật sự chạy trên Spark workers. Ghi Parquet trước, sau đó `aggregate_manifest.json`, `stream_receipt.json` (checksum, row totals, offsets) và cuối cùng `_SUCCESS`. Tất cả object create-only; nếu gián đoạn trước marker, retry cùng run để hoàn tất. Retry finalization kiểm tra byte content, không ghi đè. Không sinh dữ liệu giả cho giờ missing hoặc project không có accepted record. `views=0` hợp lệ nếu count>=1. Coverage từ manifest được giữ riêng.
 - Không ghi curated Parquet vì task yêu cầu trực tiếp replay aggregate; policy cho phép curated nhưng không bắt buộc. Nếu DATA/PLATFORM yêu cầu curated replay như một deliverable khác, cần bổ sung một sink được thiết kế idempotent và review policy.
 
 ### Logical output ABI
@@ -75,7 +70,7 @@ source_event_count  INT64 (>0)
 status              STRING = finalized
 ```
 
-Logical keys: `(snapshot_id,run_id,branch,event_time,project,access,metric)`; one row per key. Timestamp physical type **là lựa chọn tạm thời** từ JSON Schema, cần confirm loader. Không phân partition file theo date/project vì output chỉ có 2 rows/hour; loader có thể có yêu cầu khác. Parquet Snappy, non-nullable.
+Logical keys: `(snapshot_id,run_id,branch,event_time,project,metric,access)`; one row per key. Timestamp vật lý là UTC string, views/count là signed int64 như DATA `HOURLY_PROJECT_SCHEMA`. Loader dùng đúng đường dẫn `metric=hourly_project_views/part-00000.parquet`; không phân partition thêm theo date/project. Parquet Snappy, non-nullable.
 
 ## 3. Chuẩn bị MinIO / Kafka / Compose
 
@@ -90,7 +85,7 @@ mkdir -p "$EVID"
 python infra/platform/render_stream_policies.py --snapshot-id "$SNAP" --run-id "$RUN" --out "$EVID/policies"
 ```
 
-PLATFORM phải apply ba policy đã render bằng admin workflow sẵn có (ví dụ `mc admin policy create <alias> <policy-name> <path>` rồi `mc admin policy attach <alias> <policy-name> --user <scoped-user>`). Tạo user/service-account scoped; không dùng chung root credential cho ba role. Renderer thay snapshot/run và bổ sung quyền GetObject metadata exact key + ListBucket exact run prefix cho S3A. Không cấp delete output hoặc raw. Nếu S3A trả 403 trên parent directory marker, gửi log cho PLATFORM để review narrow metadata permissions; không bypass bằng root/admin. `provision.sh` thật chưa được cung cấp nên không tự sửa script đó.
+PLATFORM phải apply ba policy đã render bằng admin workflow sẵn có (ví dụ `mc admin policy create <alias> <policy-name> <path>` rồi `mc admin policy attach <alias> <policy-name> --user <scoped-user>`). Tạo user/service-account scoped; không dùng chung root credential cho ba role. Renderer thay snapshot/run và bổ sung quyền GetObject metadata exact key + ListBucket exact run prefix cho S3A. Không cấp delete output hoặc raw. Nếu S3A trả 403 trên parent directory marker, gửi log cho PLATFORM để review narrow metadata permissions; không bypass bằng root/admin. Giữ nguyên `provision.sh` của PLATFORM; cấp policy cho từng run theo quy trình nhóm.
 
 Tạo 3 env files **riêng** trong `$EVID`: `producer.env`, `processor.env`, `loader.env`, mỗi file do PLATFORM điền `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_DEFAULT_REGION=us-east-1`. Chỉ dùng credentials role tương ứng; processor env file chứa cùng credentials cho Spark driver/worker. Nếu cần session token, Hadoop S3A credentials provider phải được điều chỉnh/kiểm thử; bản này giả định static MinIO access key/secret key. Set `chmod 600 "$EVID"/*.env` nếu shell hỗ trợ.
 
@@ -113,7 +108,7 @@ export WAO_STREAM_RUNTIME_USER="${WAO_STREAM_RUNTIME_USER:-0}"
 "${STREAM[@]}" exec -T kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:29092 --describe --topic "$TOPIC"
 ```
 
-Kiểm tra Spark image đã có Kafka connector (kafka_probe.py của nhóm) và S3A jars, version Spark 3.5.7/Scala 2.12 theo actual base image. Nếu thiếu connector thì PLATFORM bổ sung `org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.7` và transitive dependencies, không trộn Spark/Scala version. Không tự nâng cấp Hadoop. Kiểm tra `spark-submit --version`, `python3 --version`, imports `boto3, jsonschema, pyarrow` trong image. Nếu base image sử dụng Python khác, chỉnh `PYSPARK_PYTHON` cho cả driver/executors. Base image Dockerfile chưa có nên đây là overlay cần smoke test.
+Kiểm tra Spark image đã có Kafka connector (kafka_probe.py của nhóm) và S3A jars, version Spark 3.5.7/Scala 2.12 theo actual base image. Nếu thiếu connector thì PLATFORM bổ sung `org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.7` và transitive dependencies, không trộn Spark/Scala version. Không tự nâng cấp Hadoop. Kiểm tra `spark-submit --version`, `python3 --version`, imports `boto3, jsonschema, pyarrow` trong image. Nếu base image sử dụng Python khác, chỉnh `PYSPARK_PYTHON` cho cả driver/executors. Dockerfile gốc chỉ thêm S3A JARs; lệnh submit bên dưới thêm Kafka connector bằng Maven như `lab.ps1`. Cần truy cập Maven hoặc cache JARs, và smoke test trên hạ tầng thật.
 
 ## 4. Chạy streaming + producer + monitor đồng thời
 
@@ -123,7 +118,7 @@ Khai báo helper (cùng terminal đã khai báo SNAP/RUN/TOPIC/EVID/STREAM):
 export CONTAINER="wao-stream-$RUN"
 export RECEIPT_IN_CONTAINER="/repo/data/stream/$SNAP/$RUN/producer.json"
 # 2 workers x 1 core; 4 shuffle partitions và 50k Kafka offsets/batch.
-SUBMIT=(--master spark://spark-master:7077 --deploy-mode client --driver-memory 1g --executor-memory 768m --executor-cores 1 --total-executor-cores 2 --conf spark.driver.host=spark-client --conf spark.driver.bindAddress=0.0.0.0 --conf spark.executorEnv.PYTHONPATH=/repo:/opt/wao-stream-deps)
+SUBMIT=(--conf spark.jars.ivy=/tmp/wao-ivy --repositories https://repo.maven.apache.org/maven2 --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.7 --master spark://spark-master:7077 --deploy-mode client --driver-memory 1g --executor-memory 768m --executor-cores 1 --total-executor-cores 2 --conf spark.driver.host=spark-client --conf spark.driver.bindAddress=0.0.0.0 --conf spark.executorEnv.PYTHONPATH=/repo:/opt/wao-stream-deps)
 ARGS=(/repo/processing/replay_stream.py --snapshot-id "$SNAP" --run-id "$RUN" --topic "$TOPIC" --max-offsets 50000 --shuffle-partitions 4 --trigger '5 seconds')
 "${STREAM[@]}" run -d --name "$CONTAINER" --use-aliases spark-client "${SUBMIT[@]}" "${ARGS[@]}" --mode stream
 docker logs -f "$CONTAINER"
@@ -174,25 +169,26 @@ Monitor: chờ thấy `lag=0` và `consumed=producer.acked`, sau đó `Ctrl+C`. 
 )
 ```
 
-Script download receipt + parquet từ đúng namespace, checksum, logical schema, unique output keys và totals; chỉ ghi local. Kỳ vọng `PASS: verified STREAM export`. Dùng folder mới nếu muốn export lại.
+Script yêu cầu `_SUCCESS`, tải manifest + receipt + Parquet từ đúng namespace, kiểm tra checksum, logical schema, unique output keys, totals và gọi `serving.load_history.manifest_input(..., branch="replay")`; chỉ ghi local. Kỳ vọng `PASS: verified STREAM export`. Dùng folder mới nếu muốn export lại.
 
-## 7. ClickHouse handoff và verify (cần file loader thật)
+## 7. ClickHouse handoff và verify
 
-Đầu tiên check CLI và ABI từ repo (không giả định `--artifact`, `--manifest`, `--input` là flag thật):
+Loader hiện nhận local manifest path, không phải S3 URI. Sau bước 6, thư mục artifact có đầy đủ:
 
-```bash
-python -m serving.load_replay --help
-# Kiểm tra code và fixture artifact builder:
-python - <<'PY'
-import inspect
-from serving import load_history, verify_history_loader
-print(inspect.getsource(load_history.main))
-print(inspect.getsource(load_history.load))
-print(inspect.getsource(verify_history_loader.fixture_artifact))
-PY
+```
+aggregate_manifest.json
+_SUCCESS
+stream_receipt.json
+metric=hourly_project_views/part-00000.parquet
 ```
 
-Phải xác nhận: loader nhận local path hay S3 URI; tên artifact directory/file; manifest/version/checksum/marker; physical schema Arrow/Parquet; CLI credentials; table/partition key; loader có nhận nhiều file hay không. Sau đó dùng đúng `load_replay` CLI trỏ tới output từ bước 6 hoặc artifact adapter theo ABI thật. Không thêm `_SUCCESS`/`output_manifest.json` giả. Nếu loader yêu cầu timestamp type thay string hoặc metadata khác, điều chỉnh riêng finalization/adapter, không đổi shared contract.
+Nạp chính artifact Spark vừa tạo bằng CLI thật:
+
+```bash
+python -m serving.load_replay --manifest "$EVID/artifact/aggregate_manifest.json" --endpoint http://127.0.0.1:18123 --env-file data/platform-lab/.env
+```
+
+Kỳ vọng `PUBLISHED`; chạy lại cùng manifest phải trả `ALREADY_PUBLISHED` (không cộng trùng). Với artifact đã được xuất bằng layout cũ (`hourly.parquet`), dùng run/topic/checkpoint mới thay vì sửa object immutable.
 
 Verifier fixture đã có CLI rõ ràng. Đây là lệnh thật theo file `verify_replay_loader.py` (workspace chưa tồn tại và run ID mới):
 
@@ -243,7 +239,7 @@ Vẽ đồ thị lag vs wall time (mỗi factor một curve), achieved input/pro
 
 ## 9. Thực nghiệm bắt buộc B – Failure recovery
 
-Baseline: dùng factor ở gần nhưng dưới ngưỡng overload, full run không fault. Lưu export Parquet thực `baseline/hourly.parquet`. Cùng snapshot và parameters cho fault run, RUN/TOPIC khác baseline.
+Baseline: dùng factor ở gần nhưng dưới ngưỡng overload, full run không fault. Lưu export Parquet thực `baseline/metric=hourly_project_views/part-00000.parquet`. Cùng snapshot và parameters cho fault run, RUN/TOPIC khác baseline.
 
 ### B1 – Kill worker khi stream đang chạy
 
@@ -279,7 +275,7 @@ docker rm "$CONTAINER"  # chỉ sau khi container stopped
 Sau producer xong: drain, finalize, export như bước 5–6. So sánh fault với baseline, bỏ **chỉ** run_id:
 
 ```bash
-python infra/platform/compare_replay_runs.py /path/to/baseline/artifact/hourly.parquet "$EVID/artifact/hourly.parquet" | tee "$EVID/recovery-comparison.json"
+python infra/platform/compare_replay_runs.py /path/to/baseline/artifact/metric=hourly_project_views/part-00000.parquet "$EVID/artifact/metric=hourly_project_views/part-00000.parquet" | tee "$EVID/recovery-comparison.json"
 ```
 
 Script đối chiếu keys, per-hour/project counts/views, missing windows, duplicates; expectation `MATCH`, không giả định các giờ vốn missing trong manifest là lỗi recovery. Nếu worker fault và consumer fault cả hai được test, mỗi fault run compare cùng baseline. Đo:
@@ -294,7 +290,7 @@ Recovery-to-progress = first successful committed batch after fault minus fault 
 
 ## 10. Kubernetes/cloud triển khai cuối kỳ
 
-Đề bài trang 2 yêu cầu K8s/cloud. Compose chỉ là local integration. Dùng Kafka/MinIO/ClickHouse của PLATFORM trên K8s; không triển khai thêm bản song song nếu nhóm đã có. Đưa `wao-spark:3.5.7-stream` vào registry, kiểm tra base image có Spark Kubernetes entrypoint (không có Dockerfile gốc để xác nhận). Dùng scoped Secrets `wao-replay-producer`, `wao-replay-processor`, `wao-replay-loader` trong namespace nhóm. Dùng PVC cho producer receipt và driver đọc; hoặc PLATFORM review một evidence store riêng. Raw producer policy không cho ghi evidence/outputs, nên không đẩy receipt vào đó với producer credentials.
+Đề bài trang 2 yêu cầu K8s/cloud. Compose chỉ là local integration. Dùng Kafka/MinIO/ClickHouse của PLATFORM trên K8s; không triển khai thêm bản song song nếu nhóm đã có. Đưa `wao-spark:3.5.7-stream` vào registry, kiểm tra base image có Spark Kubernetes entrypoint và đóng gói Kafka connector trước khi triển khai K8s. Dùng scoped Secrets `wao-replay-producer`, `wao-replay-processor`, `wao-replay-loader` trong namespace nhóm. Dùng PVC cho producer receipt và driver đọc; hoặc PLATFORM review một evidence store riêng. Raw producer policy không cho ghi evidence/outputs, nên không đẩy receipt vào đó với producer credentials.
 
 `infra/platform/k8s-replay-producer.example.yaml` là template Job, phải sửa namespace/registry/snapshot/run/topic/service DNS/PVC. Tạo topic mới trên Kafka thật, bảo đảm network/retention, sau đó apply job. Để thực nghiệm stream online, submit Spark driver trước, rồi producer Job; để drain, submit lại với cùng checkpoint sau khi driver cũ stopped và receipt sẵn trên PVC. Ví dụ submit (Spark 3.5.7 `spark-submit` local; điều chỉnh URI và RBAC):
 

@@ -10,7 +10,7 @@ import time
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from processing.replay_common import (MAX_I64, canonical, emit, keys, paths, put_once, read_object, require, s3_client, sha, validate_wire, validator)
+from processing.replay_common import (MAX_I64, HOURLY_DATA_FILE, canonical, emit, keys, paths, publish_aggregate, put_once, read_object, require, s3_client, sha, validate_wire, validator)
 
 
 def make_spark(args):
@@ -78,16 +78,15 @@ def finalize(args,s3,bucket,layout):
         record={'schema_version':'pageviews-hourly-v1','metric':'hourly_project_views','snapshot_id':args.snapshot_id,'run_id':args.run_id,'branch':'replay',**row,'access':'all','status':'finalized'}
         require(0<=record['views']<=MAX_I64 and 1<=record['source_event_count']<=MAX_I64,'Aggregate exceeds int64')
         validator('hourly').validate(record); final.append(record)
-    # Logical UTC strings, int64. Physical loader ABI still needs confirmation with load_history.py.
+    # Logical UTC strings and signed int64 match DATA hourly schema; loader validates row semantics.
     fields=['schema_version','metric','snapshot_id','run_id','branch','event_time','event_end_time','project','access','views','source_event_count','status']
     schema=pa.schema([pa.field(k,pa.int64() if k in ('views','source_event_count') else pa.string(),nullable=False) for k in fields])
     table=pa.Table.from_pylist(final,schema=schema)
     buf=io.BytesIO(); pq.write_table(table,buf,compression='snappy'); data=buf.getvalue()
     require(pq.read_table(io.BytesIO(data)).to_pylist()==table.to_pylist(),'Parquet round-trip mismatch')
-    put_once(s3,bucket,dest+'hourly.parquet',data,'application/octet-stream')
-    # This is a STREAM completion receipt, NOT an assumed loader output_manifest.json.
-    marker={'version':'wao-stream-final-receipt-v1','snapshot_id':args.snapshot_id,'run_id':args.run_id,'branch':'replay','topic':args.topic,'status':'finalized','schema_version':'pageviews-hourly-v1','parquet_key':dest+'hourly.parquet','parquet_sha256':sha(data),'producer_receipt_sha256':sha(raw),'last_committed_batch':last,'end_offsets':ends,'rows':len(final),'views':sum(x['views'] for x in final),'source_event_count':sum(x['source_event_count'] for x in final),'coverage':receipt['coverage'],'missing_expected_windows':0,'duplicate_output_keys':0}
-    put_once(s3,bucket,dest+'stream_receipt.json',canonical(marker)+b'\n')
+    # Publish the loader artifact only after successful reconciliation.
+    marker={'version':'wao-stream-final-receipt-v1','snapshot_id':args.snapshot_id,'run_id':args.run_id,'branch':'replay','topic':args.topic,'status':'finalized','schema_version':'pageviews-hourly-v1','parquet_key':dest+HOURLY_DATA_FILE,'parquet_sha256':sha(data),'producer_receipt_sha256':sha(raw),'last_committed_batch':last,'end_offsets':ends,'rows':len(final),'views':sum(x['views'] for x in final),'source_event_count':sum(x['source_event_count'] for x in final),'coverage':receipt['coverage'],'missing_expected_windows':0,'duplicate_output_keys':0}
+    publish_aggregate(s3,bucket,dest,data,marker)
     emit('WAO_FINALIZED',{**marker,'observed_utc_ns':time.time_ns()})
 
 
