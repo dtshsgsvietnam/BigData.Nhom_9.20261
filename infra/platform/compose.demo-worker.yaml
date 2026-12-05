@@ -1,0 +1,14 @@
+name: wao-demo-worker
+
+services:
+  spark-worker:
+    image: "${WAO_DEMO_SPARK_IMAGE:-wao-spark:3.5.7-stream}"
+    hostname: "${WAO_DEMO_WORKER_NAME:-spark-worker-remote}"
+    env_file: "${WAO_DEMO_WORKER_ENV_FILE:?Set path to the scoped Spark env file on this host}"
+    command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.worker.Worker", "--cores", "1", "--memory", "1g", "spark://spark-master:7077"]
+    mem_limit: 1792m
+
+networks:
+  default:
+    external: true
+    name: "${WAO_DEMO_NETWORK:-wao-demo-overlay}"

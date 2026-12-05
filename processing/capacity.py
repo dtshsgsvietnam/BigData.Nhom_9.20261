@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from storage.layout import read_json, require, write_json
+from storage.layout import read_json, require, sha256, write_json
 
 CAPACITY_REPORT_VERSION = "capacity-estimate-v1"
 DEFAULT_PB101_SURVEY = ROOT / "reports/pb101/survey.json"
@@ -43,7 +43,8 @@ def _mb(byte_count):
 
 
 def build_capacity_estimate(pb101_survey_path=DEFAULT_PB101_SURVEY, curated_manifest_path=None,
-                            assumed_curated_to_raw_ratio=None, assumed_local_download_mbps=20.0):
+                            assumed_curated_to_raw_ratio=None, assumed_local_download_mbps=20.0,
+                            raw_manifest_path=None):
     """Produce PB-108 report separating observed metrics from projections."""
     survey = read_json(pb101_survey_path)
     raw_bytes_per_hour = int(survey["compressed_bytes"])
@@ -62,11 +63,14 @@ def build_capacity_estimate(pb101_survey_path=DEFAULT_PB101_SURVEY, curated_mani
         cm = read_json(curated_manifest_path)
         ver = cm["verification"]
         pq_stats = cm["parquet_stats"]
-        input_manifest = read_json(cm["input_manifest"]["path"])
-        raw_sample_bytes = sum(
-            item.get("size_bytes", (Path(cm["input_manifest"]["path"]).parent / item["name"]).stat().st_size)
-            for item in input_manifest["files"]
-        )
+        raw_path = Path(raw_manifest_path or cm["input_manifest"]["path"])
+        input_manifest = read_json(raw_path)
+        require(input_manifest["snapshot_id"] == cm["snapshot_id"]
+                and sha256(raw_path) == cm["input_manifest"]["sha256"],
+                "Raw manifest does not match the curated input")
+        raw_sample_bytes = sum(item["size_bytes"] if "size_bytes" in item
+                               else (raw_path.parent / item["name"]).stat().st_size
+                               for item in input_manifest["files"])
         sample_records = int(ver["accepted_records"])
         sample_parquet_bytes = int(pq_stats["total_bytes"])
         sample_seconds = float(cm["duration_seconds"])
@@ -172,7 +176,10 @@ def build_capacity_estimate(pb101_survey_path=DEFAULT_PB101_SURVEY, curated_mani
         "recommended_progressive_rollout_with_platform": [
             "Phase A (done): Validated full pipeline on 2h contract fixture, 192h synthetic attention fixture, and 2h real Wikimedia dump (3.91M curated rows)",
             f"Phase B (after PB-202/PB-203): Publish 24h real Wikimedia dump (~{t2['projected_raw_gb']} GiB raw, ~{t2['projected_curated_gb_single_layout']} GiB curated, ~{t2['projected_total_storage_with_ab_layouts_gb']} GiB total with A/B layouts) to verify MinIO + Spark + ClickHouse",
-            f"Phase C (PB-109 freeze): Scale to 336h (14d, ~{t4['projected_raw_gb']} GiB raw, ~{t4['projected_curated_gb_single_layout']} GiB curated, ~{t4['projected_total_storage_with_ab_layouts_gb']} GiB total with A/B layouts) if cluster disk/RAM headroom >= 3x, or jointly agree with PLATFORM on reduced scope (e.g. 24h-168h or slimmed curated columns)",
+            f"Phase C (PB-109 freeze): Plan all 336h (~{t4['projected_raw_gb']} GiB raw, "
+            f"~{t4['projected_curated_gb_single_layout']} GiB per curated layout, "
+            f"~{t4['projected_total_storage_with_ab_layouts_gb']} GiB for raw, A/B and aggregates). "
+            "Measure workflow peak RAM and temporary disk on the 24h pilot before scheduling the full run.",
         ],
     }
 
@@ -181,6 +188,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--survey", type=Path, default=DEFAULT_PB101_SURVEY)
     parser.add_argument("--curated-manifest", type=Path, default=None)
+    parser.add_argument("--raw-manifest", type=Path,
+                        help="Local copy of the raw manifest when its recorded path is inside a container")
     parser.add_argument("--curated-ratio", type=float, default=None)
     parser.add_argument("--download-mbps", type=float, default=20.0)
     parser.add_argument("--out", type=Path, required=True)
@@ -191,6 +200,7 @@ def main(argv=None):
             curated_manifest_path=args.curated_manifest,
             assumed_curated_to_raw_ratio=args.curated_ratio,
             assumed_local_download_mbps=args.download_mbps,
+            raw_manifest_path=args.raw_manifest,
         )
         write_json(args.out, report)
         print(json.dumps(report, ensure_ascii=False, indent=2))

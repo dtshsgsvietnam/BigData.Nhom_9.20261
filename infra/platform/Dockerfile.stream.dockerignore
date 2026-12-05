@@ -1,0 +1,14 @@
+**
+!infra/
+!infra/platform/
+!infra/platform/requirements.stream.txt
+!ingestion/
+!ingestion/**
+!processing/
+!processing/**
+!config/
+!config/**
+!scripts/
+!scripts/**
+!storage/
+!storage/**
