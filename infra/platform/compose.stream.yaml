@@ -1,0 +1,27 @@
+# Overlay for infra/platform/compose.yaml (base image must already be built).
+x-stream: &stream
+  image: wao-spark:3.5.7-stream
+  build:
+    context: ../..
+    dockerfile: infra/platform/Dockerfile.stream
+    args:
+      RUNTIME_USER: "${WAO_STREAM_RUNTIME_USER:-185}"
+  env_file: !override
+    - "${WAO_STREAM_PROCESSOR_ENV_FILE:?Set WAO_STREAM_PROCESSOR_ENV_FILE}"
+  environment:
+    PYTHONPATH: /repo:/opt/wao-stream-deps
+    PYSPARK_PYTHON: python3
+    AWS_DEFAULT_REGION: us-east-1
+  volumes:
+    - ../..:/repo:ro
+services:
+  spark-worker-a:
+    <<: *stream
+  spark-worker-b:
+    <<: *stream
+  spark-client:
+    <<: *stream
+    volumes:
+      - ../..:/repo:ro
+    ports:
+      - "127.0.0.1:14040:4040"

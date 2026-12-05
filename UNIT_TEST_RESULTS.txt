@@ -1,0 +1,12 @@
+test_canonical (test_stream.Tests.test_canonical) ... ok
+test_ids (test_stream.Tests.test_ids) ... ok
+test_immutable_retry (test_stream.Tests.test_immutable_retry) ... ok
+test_offsets (test_stream.Tests.test_offsets) ... ok
+test_partial_merge (test_stream.Tests.test_partial_merge) ... ok
+test_policy_scope (test_stream.Tests.test_policy_scope) ... ok
+test_schema (test_stream.Tests.test_schema) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.811s
+
+OK
