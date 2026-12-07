@@ -1,6 +1,8 @@
 # Chạy Wikipedia Attention Observatory
 
 Chạy các lệnh Bash từ repo root. Cần Docker Linux/amd64, Python và `kubectl`.
+Trên Windows, xem [guide demo kèm giải thích](huong-dan-demo-windows.txt) để mở
+Bash và chọn venv, gồm cách xử lý Python MSYS2.
 Môi trường cuối dùng Kubernetes hoặc cloud. Các bước dưới đây dùng Kubernetes
 với Spark Standalone chạy trong pod. MinIO, Kafka, ClickHouse và Superset có
 volume riêng. Spark batch ghi Parquet tạm qua MinIO, driver tải về workspace
@@ -19,7 +21,13 @@ dùng chung cổng driver và chuyển thông tin truy cập theo run.
 kubectl config current-context
 kubectl get nodes -o wide
 kubectl get storageclass
-python -m pip install -r infra/platform/requirements.stream.txt
+python -m venv data/platform-lab/demo-host-venv
+if [[ -f data/platform-lab/demo-host-venv/Scripts/activate ]]; then
+  source data/platform-lab/demo-host-venv/Scripts/activate
+else
+  source data/platform-lab/demo-host-venv/bin/activate
+fi
+python -m pip install --only-binary=:all: boto3==1.40.45
 export NS=wao
 export TAG=$(git rev-parse --short HEAD)
 export REGISTRY=registry.example/team9  # thay bằng registry cụm đọc được
@@ -33,6 +41,9 @@ docker build --provenance=false --target client -t "$MC" infra/platform/minio
 docker build --provenance=false -t "$REGISTRY/wao-superset:$TAG" infra/platform/superset
 for image in wao-jobs wao-minio wao-minio-mc wao-superset; do docker push "$REGISTRY/$image:$TAG"; done
 ```
+
+Host dùng `boto3` để publish raw. PyArrow, `confluent-kafka` và các dependency
+STREAM được cài trong image Linux từ `requirements.stream.txt` khi build.
 
 Với kind cục bộ, build bốn image ứng dụng dưới tên `wao-jobs:$TAG`,
 `wao-minio:$TAG`, `wao-minio-mc:$TAG`, `wao-superset:$TAG` và nạp vào kind,
