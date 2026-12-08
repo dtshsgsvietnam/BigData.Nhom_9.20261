@@ -1,8 +1,9 @@
 # Chạy Wikipedia Attention Observatory
 
 Chạy các lệnh Bash từ repo root. Cần Docker Linux/amd64, Python và `kubectl`.
-Trên Windows, xem [guide demo kèm giải thích](huong-dan-demo-windows.txt) để mở
-Bash và chọn venv, gồm cách xử lý Python MSYS2.
+Trên Windows, xem [guide demo Windows](huong-dan-demo-windows.txt) để chọn
+giờ dữ liệu, xem đầu ra từng chặng và chạy lại đúng phạm vi. Để dựng một
+cụm trên hai máy vật lý, dùng [guide Docker và K3s hai máy](huong-dan-demo-hai-may.txt).
 Môi trường cuối dùng Kubernetes hoặc cloud. Các bước dưới đây dùng Kubernetes
 với Spark Standalone chạy trong pod. MinIO, Kafka, ClickHouse và Superset có
 volume riêng. Spark batch ghi Parquet tạm qua MinIO, driver tải về workspace
@@ -176,6 +177,9 @@ Khi đã xử lý snapshot thật đủ phạm vi PB-004, xuất manifest benchm
 nhóm dùng cùng ID/hash. Mốc pilot dùng để đo tài nguyên. Các bài replay có
 thể dùng một snapshot con đủ dài để đo backlog, với batch baseline và raw
 manifest riêng, rồi ghi rõ phạm vi đó trong bảng kết quả.
+
+Với smoke hoặc pilot nhỏ, bỏ qua khối freeze bên dưới và đi thẳng đến các
+lệnh benchmark. Gate production yêu cầu đủ lịch sử và khoảng phân tích PB-004.
 
 ```bash
 Q=/workspace/history/$HIST/quality.json
