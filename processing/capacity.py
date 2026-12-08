@@ -54,9 +54,12 @@ def build_capacity_estimate(pb101_survey_path=DEFAULT_PB101_SURVEY, curated_mani
     selectivity = selected_records_per_hour / total_lines_per_hour if total_lines_per_hour else 0.0
 
     observed_curated = None
-    ratio_source = "conservative_engineering_prior_until_full_hour_curated_measured"
-    curated_ratio = 0.65 if assumed_curated_to_raw_ratio is None else float(assumed_curated_to_raw_ratio)
-    bytes_per_curated_record = None
+    if assumed_curated_to_raw_ratio is None:
+        ratio_source = "conservative_engineering_prior_until_full_hour_curated_measured"
+        curated_ratio = 0.65
+    else:
+        ratio_source = "user_supplied_curated_to_raw_ratio"
+        curated_ratio = float(assumed_curated_to_raw_ratio)
     curated_seconds_per_record = None
 
     if curated_manifest_path is not None:
@@ -74,10 +77,19 @@ def build_capacity_estimate(pb101_survey_path=DEFAULT_PB101_SURVEY, curated_mani
         sample_records = int(ver["accepted_records"])
         sample_parquet_bytes = int(pq_stats["total_bytes"])
         sample_seconds = float(cm["duration_seconds"])
+        synthetic = bool(cm["input_manifest"].get("synthetic", False))
+        full_source_hours = input_manifest.get("integration_sample", {}).get("complete_source_hour", True)
+        if synthetic:
+            sample_note = "Synthetic fixture. The size and runtime measurements are for fixture validation only."
+        elif not full_source_hours:
+            sample_note = "Clipped Wikimedia excerpt. The size and runtime measurements are for smoke validation only."
+        else:
+            sample_note = "Observed directly from complete Wikimedia dump files."
         observed_curated = {
             "snapshot_id": cm["snapshot_id"],
             "run_id": cm["run_id"],
-            "synthetic": bool(cm["input_manifest"].get("synthetic", False)),
+            "synthetic": synthetic,
+            "complete_source_hours": bool(full_source_hours and not synthetic),
             "file_count": int(cm["input_manifest"]["file_count"]),
             "raw_sample_bytes": raw_sample_bytes,
             "curated_parquet_bytes": sample_parquet_bytes,
@@ -86,16 +98,10 @@ def build_capacity_estimate(pb101_survey_path=DEFAULT_PB101_SURVEY, curated_mani
             "parquet_file_count": int(pq_stats["file_count"]),
             "compression": cm["compression"],
             "layout": cm["layout"],
-            "note": (
-                "Small synthetic sample includes Parquet footer overhead; do not extrapolate "
-                "small-file footer ratio directly to 4M-row full hours without measuring a full-hour dump."
-                if cm["input_manifest"].get("synthetic", False)
-                else "Observed directly from real Wikimedia dump sample."
-            ),
+            "note": sample_note,
         }
-        if not cm["input_manifest"].get("synthetic", False) and raw_sample_bytes > 0 and sample_records > 0:
+        if not synthetic and full_source_hours and raw_sample_bytes > 0 and sample_records > 0:
             curated_ratio = sample_parquet_bytes / raw_sample_bytes
-            bytes_per_curated_record = sample_parquet_bytes / sample_records
             curated_seconds_per_record = sample_seconds / sample_records
             ratio_source = f"observed_real_curated_sample:{cm['snapshot_id']}"
 

@@ -1,0 +1,279 @@
+WIKIPEDIA ATTENTION OBSERVATORY
+Demo Docker trên hai máy vật lý · một cụm Kubernetes K3s
+
+MÔ HÌNH NHÓM SẼ DEMO
+
+  Máy vật lý A ─ Ubuntu A: Docker Engine + K3s server + Spark worker A
+             LAN chung, hai IP riêng, các pod đi qua mạng của Kubernetes
+  Máy vật lý B ─ Ubuntu B: Docker Engine + K3s agent  + Spark worker B
+
+  Windows A ─ kubectl qua HTTPS tới Ubuntu A:6443
+            └ trình duyệt mở Superset qua port-forward trên Windows A
+
+  Nếu hai máy dùng Windows, chạy một VM Ubuntu trên mỗi máy. Nếu máy nào
+  đã dùng Ubuntu Linux trực tiếp thì dùng Linux của máy đó, bỏ bước VM.
+  Cả hai máy cùng chạy Docker Engine và K3s dùng Docker qua cờ --docker.
+  A điều phối cụm và chạy được workload. B tham gia bằng URL + token.
+  Docker Desktop trên Windows A chỉ build image; Kubernetes trên Linux
+  dùng các Docker Engine riêng. Kubernetes tự nối pod qua Service DNS.
+  Nhóm chỉ chạy pipeline một lần vào cụm chung, từ Windows A.
+
+  Dùng kind trên một laptop để tập. Với yêu cầu Docker trên nhiều máy,
+  chuẩn bị hai máy vật lý riêng và ghi bằng chứng worker thực sự tính
+  trên cả hai. Nếu lớp có cụm Kubernetes cấp sẵn, lấy kubeconfig và cách
+  cấp image từ người quản trị rồi dùng phần triển khai/kiểm chứng bên dưới.
+  Hướng dẫn hai máy này giữ MinIO, Kafka, ClickHouse mỗi dịch vụ một replica.
+  Máy nào giữ volume local phải còn hoạt động khi demo.
+
+
+1. CHO HAI MÁY NHÌN THẤY NHAU
+
+  Cả hai máy vào cùng LAN của nhóm. Ưu tiên dây Ethernet chung router
+  nếu Wi-Fi chặn các máy thấy nhau. Cần Internet để tải gói và pull image.
+  Trên mỗi Windows, tạo một VM Ubuntu Server 24.04 LTS x86_64. Chọn
+  ổ lưu đĩa VM có đủ chỗ cho Docker image và volume. Mốc thử cho từng VM
+  là 4 vCPU, 8–12 GB RAM nếu Windows còn đủ RAM và khoảng 60 GB đĩa trống
+  cho smoke, image và file tar. Đo lại với dữ liệu thật trước khi tăng tải.
+
+  Cách nối mạng bằng VirtualBox
+  1. Tắt VM, vào Settings → Network → Adapter 1.
+  2. Bật adapter, chọn Bridged Adapter hoặc Bridged Network. Chọn card
+     Ethernet/Wi-Fi đang nối cùng router, bật Cable Connected.
+  3. Khởi động VM và dùng ip -br -4 addr để đọc IPv4 của card LAN. VM cần
+     một IP riêng do router cấp. Dùng chính IP này cho K3s/SSH.
+
+  Nếu máy đang dùng Hyper-V, tạo External virtual switch trên card mạng
+  vật lý rồi chọn switch đó ở Network Adapter của VM. Có thể xin router
+  đặt DHCP reservation để IP giữ nguyên giữa các buổi.
+
+  Ví dụ trong guide. Thay các giá trị bên dưới bằng số đọc trên máy nhóm.
+    A_IP=192.168.1.50    IP Ubuntu A, cũng là địa chỉ Kubernetes API
+    B_IP=192.168.1.51    IP Ubuntu B
+    demo                 user Ubuntu do bạn tạo lúc cài VM
+
+  Mở terminal Ubuntu trên cả hai máy. Cài Docker và OpenSSH.
+
+[BASH]
+sudo apt update && sudo apt install -y docker.io openssh-server curl
+sudo systemctl enable --now docker ssh
+ip -br -4 addr
+sudo docker version
+df -h /
+[HẾT KHỐI]
+
+  Từ Windows A, thử SSH đến từng VM bằng Git Bash. Dùng user của Ubuntu.
+  Gõ exit sau mỗi lần SSH để quay lại Git Bash Windows.
+
+[BASH]
+cd /g/BigData.Nhom_9.20261
+A_IP=192.168.1.50
+B_IP=192.168.1.51
+SSH_A="demo@$A_IP"
+SSH_B="demo@$B_IP"
+ssh "$SSH_A"
+ssh "$SSH_B"
+[HẾT KHỐI]
+
+  Nếu SSH timeout, kiểm lại IP VM, chọn đúng card bridged, dịch vụ ssh và
+  firewall. Kiểm tra cả đường B → A. Mạng trường có thể cô lập client.
+  Nếu firewall đang bật, cho phép trong LAN tin cậy: SSH TCP 22 từ máy
+  điều khiển, TCP 6443 đến A từ B và Windows điều khiển, UDP 8472 giữa
+  hai VM cho Flannel VXLAN, TCP 10250 giữa hai VM nếu đo bằng Metrics API.
+  Đối chiếu các CIDR pod/service nếu firewall lọc lưu lượng nội bộ.
+  Giữ 8472 trong mạng riêng, không chuyển tiếp cổng từ Internet.
+
+
+2. DỰNG SERVER TRÊN UBUNTU A
+
+  Đầu vào là IP LAN của A. Đầu ra là API cụm, kubeconfig quản trị và token
+  join. Cờ tls-san đưa IP LAN vào chứng chỉ để B và Windows A truy cập HTTPS.
+
+[BASH]
+A_IP=192.168.1.50
+curl -fSL https://get.k3s.io -o k3s-install.sh &&
+sudo sh ./k3s-install.sh server --docker --node-name wao-a --node-ip "$A_IP" \
+  --advertise-address "$A_IP" --tls-san "$A_IP"
+sudo k3s kubectl get nodes -o wide
+sudo k3s --version
+[HẾT KHỐI]
+
+  Đọc dòng version (giá trị dạng v…+k3s1) để B cài cùng version. Trên A,
+  chạy sudo cat /var/lib/rancher/k3s/server/node-token để xem token join.
+  Chuyển token riêng cho thành viên thao tác trên B. Tránh đưa token
+  hoặc kubeconfig vào repo, ảnh chụp hay báo cáo.
+
+
+3. CHO UBUNTU B THAM GIA CỤM
+
+  Đầu vào là IP thật A/B, version A và token join. Trên Ubuntu B, kiểm
+  đường tới API A bằng curl. Log phản hồi HTTPS 401/403 cũng cho thấy
+  đường mạng đã tới API. -k ở dòng kiểm mạng chỉ dùng để kiểm kết nối;
+  trình cài B xác minh cụm theo token được cấp.
+
+[BASH]
+A_IP=192.168.1.50
+B_IP=192.168.1.51
+curl -skS --connect-timeout 5 "https://$A_IP:6443/version"
+curl -fSL https://get.k3s.io -o k3s-install.sh
+[HẾT KHỐI]
+
+[BASH]
+read -rp 'Version in từ Ubuntu A: ' K3S_VERSION
+read -rsp 'Token join từ Ubuntu A: ' K3S_TOKEN
+printf '\n'
+sudo env INSTALL_K3S_VERSION="$K3S_VERSION" K3S_URL="https://$A_IP:6443" \
+  K3S_TOKEN="$K3S_TOKEN" sh ./k3s-install.sh agent --docker --node-name wao-b --node-ip "$B_IP"
+unset K3S_TOKEN
+[HẾT KHỐI]
+
+  Quay lại Ubuntu A và chạy các lệnh dưới. Điều kiện đi tiếp là hai dòng
+  wao-a và wao-b đều Ready, INTERNAL-IP riêng và CONTAINER-RUNTIME có
+  docker:// ở cả hai. Nếu B chưa Ready, trên B xem sudo journalctl -u
+  k3s-agent -n 60 --no-pager. Trên A xem dịch vụ k3s tương tự.
+
+[BASH]
+sudo k3s kubectl get nodes -o wide
+sudo k3s kubectl get storageclass
+[HẾT KHỐI]
+
+
+4. CHO WINDOWS A ĐIỀU KHIỂN CỤM HAI MÁY
+
+  K3s tạo kubeconfig thật dưới /etc/rancher/k3s/k3s.yaml trên Ubuntu A.
+  Tạo một bản mà user Ubuntu A có thể đọc qua SSH. Lệnh ở Ubuntu A.
+
+[BASH]
+sudo install -m 600 -o "$(id -un)" -g "$(id -gn)" /etc/rancher/k3s/k3s.yaml "$HOME/wao-demo.kubeconfig"
+[HẾT KHỐI]
+
+  Lệnh ở Git Bash Windows A, với A_IP/SSH_A từ mục 1. Kubeconfig được
+  tải vào thư mục data đã ignore. Dòng set-cluster sửa địa chỉ loopback
+  của bản copy thành IP Ubuntu A, giữ chứng chỉ đã cấp.
+
+[BASH]
+cd /g/BigData.Nhom_9.20261
+export MSYS2_ARG_CONV_EXCL='*'
+mkdir -p data/platform-lab
+scp "$SSH_A:wao-demo.kubeconfig" data/platform-lab/demo-k3s.yaml
+export KUBECONFIG="$(pwd -W)/data/platform-lab/demo-k3s.yaml"
+CLUSTER="$(kubectl config view --minify -o 'jsonpath={.contexts[0].context.cluster}')"
+kubectl config set-cluster "$CLUSTER" --server="https://$A_IP:6443"
+kubectl get nodes -o wide
+kubectl get storageclass
+[HẾT KHỐI]
+
+  Kubectl phải thấy wao-a và wao-b. Nếu thấy tên wao-platform-worker,
+  đang trỏ nhầm kubeconfig kind. local-path là StorageClass mặc định của
+  K3s với local disk. Trong guide này, dữ liệu trên volume gắn với node
+  đã cấp ổ. Sao chép bằng chứng về Windows trước khi dọn cụm.
+
+
+5. ĐƯA 4 IMAGE VÀO DOCKER CỦA CẢ HAI MÁY
+
+  Trên Windows A, mở docs/huong-dan-demo-windows.txt và làm mục 2.
+  Lượt đầu đặt MODE=smoke. Dùng venv ở mục 3A, giữ kubeconfig K3s ở
+  mục 4 của file này. Bỏ start.ps1, dòng kubeconfig kind và khối kind load.
+  Nếu chưa có image tag đích trên Docker Desktop, build theo mục 3B.
+  Nếu đã có tag của app định demo, đặt TAG theo đúng tag đó.
+
+  Dưới đây dùng tar và SSH để chuyển image vì nhóm có thể chưa có registry.
+  Archive ghi vào ổ G nếu repo ở G. Copy cho cả A và B vì scheduler có
+  thể đặt pod ở bất kỳ node nào. Hai image cơ sở Spark đã nằm trong image
+  wao-jobs khi build; chỉ chuyển bốn image dùng lúc chạy.
+
+[BASH]
+ARCHIVE="data/platform-lab/wao-$TAG.tar"
+docker image save --platform linux/amd64 -o "$ARCHIVE" \
+  "wao-jobs:$TAG" "wao-minio:$TAG" "wao-minio-mc:$TAG" "wao-superset:$TAG" &&
+scp "$ARCHIVE" "$SSH_A:wao-$TAG.tar" &&
+scp "$ARCHIVE" "$SSH_B:wao-$TAG.tar"
+[HẾT KHỐI]
+
+  Chạy trên từng Ubuntu A và B, nhập cùng TAG vừa build. Sau khi kiểm
+  đúng bốn image trên cả hai máy, có thể giữ một tar trên G để tái sử dụng
+  hoặc xóa các file tar tạm đã chỉ tên. Giữ image trong Docker.
+
+[BASH]
+read -rp 'Image tag từ Windows A: ' TAG
+sudo docker load -i "$HOME/wao-$TAG.tar" &&
+sudo docker image inspect "wao-jobs:$TAG" "wao-minio:$TAG" "wao-minio-mc:$TAG" "wao-superset:$TAG" \
+  --format '{{index .RepoTags 0}} {{.Id}}'
+[HẾT KHỐI]
+
+  Kubernetes dùng image local vì renderer đặt IfNotPresent. Kafka và
+  ClickHouse dùng image upstream nên các node vẫn cần pull được. Nếu
+  hai máy đã có đúng bốn image cho lần chạy sau, bỏ qua bước này.
+
+
+6. TRIỂN KHAI MỘT LẦN TỪ WINDOWS A
+
+  Cùng tab Git Bash Windows A, giữ biến ở mục 2/3A của guide Windows.
+  Chọn local-path nếu kubectl get storageclass cho thấy class này.
+  Cờ --require-distinct-nodes buộc hai pod Spark worker ở hai node
+  khác nhau. Các mức 4Gi minh họa cho smoke. Với pilot/final đo đĩa
+  từng VM và tăng các tham số phù hợp trước khi tạo PVC.
+
+[BASH]
+DEPLOY_ARGS=(--storage-class local-path --require-distinct-nodes
+  --workspace-size 4Gi --minio-size 4Gi --kafka-size 4Gi --clickhouse-size 4Gi)
+kubectl get nodes -o wide
+[HẾT KHỐI]
+
+  Quay lại guide Windows: 3C → 4 → 5 → 6. Các khối Bash phụ dùng
+  session.sh do mục 3C lưu; session chứa đúng kubeconfig hai máy.
+  Windows A gửi raw qua localhost:19000 tới MinIO trong cụm; Spark/Kafka
+  trao đổi qua LAN giữa các node. Windows A mở Superset qua localhost:18088.
+  Máy B chỉ cần giữ Ubuntu B và các dịch vụ đang chạy, không mở một bộ
+  MinIO/Kafka/Superset riêng. Không cần cập nhật DNS cho từng pod.
+
+
+7. CHỨNG MINH HAI MÁY THỰC SỰ XỬ LÝ
+
+  Trong Git Bash Windows A, sau batch và trước khi dừng cụm, lưu node
+  placement và log. Dùng các hàm/biến của đúng session hai máy.
+
+[BASH]
+kubectl get nodes -o wide | tee "$LOCAL_EVID/two-machines-nodes.txt"
+k get pods -l app.kubernetes.io/name=spark-worker -o wide \
+  | tee "$LOCAL_EVID/two-machines-worker-pods.txt"
+runner cat "/workspace/history/$HIST/batch.log" \
+  | grep -E 'Granted executor ID|Starting task .* executor|WAO_BATCH_CHECK' \
+  > "$LOCAL_EVID/two-machines-batch-executors.log"
+[HẾT KHỐI]
+
+  Trên mỗi Ubuntu chạy hostname và sudo docker ps để có thêm bằng chứng
+  Docker Engine trên từng máy. Trên Windows, đối chiếu NODE và IP của
+  hai pod worker với địa chỉ executor trong log của cùng Spark app.
+  Cần thấy cả hai worker được cấp executor và task thực sự chạy trên
+  chúng. Với workload nhỏ, Spark có thể giao task hữu ích cho một phần
+  executor. Nếu vậy, chạy workload pilot hoặc scale-out ở mục 5 của
+  docs/run-project.md khi scope còn history, rồi kiểm lại log và placement.
+
+  Trình tự khi thầy xem
+  1. Chỉ hai máy vật lý và kết quả hai node Ready với Docker.
+  2. Chỉ hai pod worker được đặt ở hai node. Mở log task theo app ID.
+  3. Mở manifest có giờ UTC/checksum và kết quả batch quality.
+  4. Mở Superset và bảng history/replay, dùng đúng snapshot/run.
+  5. Nếu demo recovery, mở summary và parity của baseline/fault.
+     Lưu screenshot/log cùng dataset, commit/tag và cấu hình nếu đo.
+
+  Lần sau bật lại hai VM, mở Docker Desktop nếu còn cần build, rồi kiểm
+  lại node/pod, dùng kubeconfig cũ và mở lại port-forward. Các dịch vụ
+  K3s được systemd khởi động theo VM. Nếu IP A đổi, cập nhật IP/endpoint và
+  chứng chỉ theo cấu hình cụm trước khi chạy. Ưu tiên giữ IP cố định.
+  Muốn đổi data, xem bảng chạy lại trong guide Windows.
+
+
+TÀI LIỆU ĐỐI CHIẾU
+
+  Bridged Networking
+  https://docs.oracle.com/en/virtualization/virtualbox/7.2/user/networkingdetails.html
+  External virtual switch của Hyper-V
+  https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/get-started/create-a-virtual-switch-for-hyper-v-virtual-machines
+  K3s cài server/agent và dùng Docker Runtime
+  https://docs.k3s.io/quick-start
+  https://docs.k3s.io/advanced#using-docker-as-the-container-runtime
+  Cổng mạng, kubeconfig ngoài cụm và local-path
+  https://docs.k3s.io/installation/requirements#networking
+  https://docs.k3s.io/cluster-access
+  https://docs.k3s.io/add-ons/storage

@@ -12,7 +12,7 @@ from processing.batch_curated import CURATED_SCHEMA, build_curated, read_curated
 from processing.capacity import build_capacity_estimate
 from processing.parser import parse_partition_lines, validate_all_fixtures
 from processing.quality import build_quality_report
-from storage.layout import read_json
+from storage.layout import read_json, sha256, write_json
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -25,6 +25,30 @@ def _make_gz(text):
 
 
 class Wave1BatchPipelineTests(unittest.TestCase):
+    def test_pb108_clipped_wikimedia_excerpt_does_not_drive_projections(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            raw = Path(tmp) / "manifest.json"
+            curated = Path(tmp) / "output_manifest.json"
+            write_json(raw, {
+                "snapshot_id": "excerpt",
+                "integration_sample": {"complete_source_hour": False},
+                "files": [{"size_bytes": 268}],
+            })
+            write_json(curated, {
+                "snapshot_id": "excerpt", "run_id": "curated", "duration_seconds": 17.5,
+                "compression": "snappy", "layout": "date_hour_project",
+                "input_manifest": {"path": str(raw), "sha256": sha256(raw), "file_count": 1, "synthetic": False},
+                "verification": {"accepted_records": 12},
+                "parquet_stats": {"total_bytes": 12548, "file_count": 2},
+            })
+
+            report = build_capacity_estimate(curated_manifest_path=curated, assumed_curated_to_raw_ratio=4.5)
+            sample = report["observed_measurements"]["pb206_curated_sample"]
+            self.assertFalse(sample["complete_source_hours"])
+            self.assertEqual(sample["accepted_records"], 12)
+            self.assertEqual(report["projection_assumptions"]["curated_to_raw_bytes_ratio"], 4.5)
+            self.assertTrue(all(tier["projected_local_curated_minutes"] is None for tier in report["projections"]))
+
     def test_pb103_fixtures_and_partition_streaming_provenance(self):
         res = validate_all_fixtures()
         self.assertEqual(res["status"], "PASS")

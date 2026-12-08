@@ -1,213 +1,181 @@
-HƯỚNG DẪN DEMO WIKIPEDIA ATTENTION OBSERVATORY TRÊN WINDOWS
-==========================================================
+WIKIPEDIA ATTENTION OBSERVATORY
+Demo Windows · chọn dữ liệu, xem kết quả, chạy lại
 
-Repo: G:\BigData.Nhom_9.20261
-Nhánh đã kiểm tra: feature/wao-kubernetes-integration, commit 1656fd9.
-Mỗi khối ghi rõ [BASH] hoặc [POWERSHELL]. Chỉ dán các lệnh trong khối.
-Giữ tab Bash chính mở để các biến và hàm còn hiệu lực. Chạy từng khối và
-kiểm tra kết quả trước khi sang bước kế tiếp.
+BẮT ĐẦU Ở ĐÂU
 
-MỤC LỤC
-0. Sửa lỗi cài Python
-1. Pipeline chạy gì và chạy ở đâu
-2. Chọn cụm Kubernetes và dữ liệu
-3. Build image, triển khai và cấp quyền
-4. Tạo và publish snapshot
-5. Batch, attention và dashboard history
-6. Ba thí nghiệm batch
-7. Replay, đo tốc độ và phục hồi
-8. Mở dashboard, lấy bằng chứng và trình bày
-9. Tra lỗi nhanh
+  Đã chạy xong, muốn xem biểu đồ hoặc kiểm tra đã lấy giờ nào → mục 1.
+  Muốn chạy với ngày/giờ mình chọn → mục 2, rồi làm mục 3–6.
+  Muốn biết lần sau phải đổi gì → mục 7.
+  Muốn làm demo trên hai máy thật → docs/huong-dan-demo-hai-may.txt.
+  Muốn đo benchmark hoặc chạy bộ dữ liệu nộp bài → mục 8.
+
+SƠ ĐỒ ĐỂ ĐỌC CÁC KHỐI LỆNH
+
+  Wikimedia hoặc mẫu nhỏ → manifest + raw trong MinIO
+                                ├─ Spark batch → curated → aggregate history ┐
+                                └─ Kafka → Spark Streaming → replay          ├─ ClickHouse → Superset
+                                                           → checkpoint MinIO ┘
+
+  Máy Windows điều khiển bằng kubectl, chuẩn bị và gửi raw. Kubernetes chạy
+  dịch vụ và Spark. Manifest là danh sách file nguồn, giờ UTC và checksum.
+  Snapshot là bộ file đã chốt. Run là một lượt xử lý bộ file đó.
+  Checkpoint lưu tiến độ replay để tiếp tục sau khi driver dừng.
+
+  Chỉ sao chép nội dung giữa [BASH] và [HẾT KHỐI]. Với [POWERSHELL], mở tab
+  PowerShell riêng. Trong Windows Terminal, có thể mở Git Bash từ PowerShell
+  bằng & "C:\Program Files\Git\bin\bash.exe" --login -i.
+  Khi gặp lỗi, dừng ở khối đang chạy và đọc log trước khi sang khối sau.
 
 
-0. SỬA LỖI CÀI PYTHON
+1. MỞ LẠI KẾT QUẢ ĐÃ CÓ
 
-Traceback đi qua C:/msys64/mingw64/lib/python3.12. Đây là Python của MSYS2.
-Cảnh báo externally-managed-environment cho biết Python này do MSYS2 quản lý.
-Trong log, pip vẫn thử cài nhưng chọn gói nguồn .tar.gz cho PyArrow và
-confluent-kafka. Quá trình build đi qua NumPy, Ninja rồi CMake và dừng khi bước
-tải thành phần CMake bị lỗi TLS CERTIFICATE_VERIFY_FAILED. Lỗi xảy ra trên host
-Windows, trước khi các job Spark hoặc Kafka chạy.
-
-Với đường chạy Kubernetes bên dưới, host cần boto3 cho script publish MinIO.
-Dockerfile.stream cài PyArrow, confluent-kafka và jsonschema vào image Linux
-của pod. Dùng venv riêng với boto3 và giữ nguyên xác minh TLS.
-
-Nếu terminal đã hiện MINGW64 và dấu nhắc $, hẳn bạn đang ở Bash. Nếu đang ở
-PowerShell trong Windows Terminal, mở Bash ngay trong tab đó:
-
-[POWERSHELL]
-& "C:\Program Files\Git\bin\bash.exe" --login -i
-[HẾT KHỐI]
+  Ví dụ dưới đây dùng lượt smoke của máy đã chạy guide cũ. Nếu xem lượt
+  khác, lấy tên bằng kubectl get ns và dùng đúng SNAP, HIST của lượt đó.
+  Nếu đã chạy hai máy, dùng kubeconfig của cụm hai máy từ guide riêng.
 
 [BASH]
 cd /g/BigData.Nhom_9.20261
 export MSYS2_ARG_CONV_EXCL='*'
-set -o pipefail
-
-VENV=data/platform-lab/demo-host-venv
-mkdir -p data/platform-lab
-if [[ ! -x "$VENV/bin/python.exe" && ! -x "$VENV/Scripts/python.exe" ]]; then
-  python -m venv "$VENV"
-fi
-HOST_PY="$VENV/bin/python.exe"
-if [[ ! -x "$HOST_PY" ]]; then HOST_PY="$VENV/Scripts/python.exe"; fi
-export HOST_PY
-"$HOST_PY" -m pip install --only-binary=:all: "boto3==1.40.45"
-"$HOST_PY" -c 'import sys,boto3; print(sys.executable); print(boto3.__version__)'
-"$HOST_PY" infra/platform/minio/raw_handoff.py --help
-docker info --format '{{.OSType}}'
-git log -1 --oneline
+export KUBECONFIG="$(pwd -W)/data/platform-lab/kind/kubeconfig"
+NS=wao-smoke-1208-105640
+SNAP=smoke-1208-105640
+HIST=hist-1208-105640
+kubectl -n "$NS" get pods -o wide
+kubectl -n "$NS" port-forward svc/superset 18088:8088
 [HẾT KHỐI]
 
-Kiểm tra: Python trỏ vào demo-host-venv, boto3 báo 1.40.45, Docker báo linux.
-Mình đã tạo và kiểm tra venv này trên máy hiện tại. Mở Docker Desktop nếu
-engine chưa sẵn sàng. Biến MSYS2_ARG_CONV_EXCL giữ nguyên các đối số như
-/workspace khi Git Bash gọi kubectl.exe, vì /workspace nằm bên trong pod.
+  Giữ tab port-forward chạy. Mở http://127.0.0.1:18088, vào Dashboards và
+  tìm History có đúng SNAP và HIST. History vs replay có thêm tên replay
+  run nếu đã tạo dashboard đó. Username là admin. Mật khẩu là giá trị
+  WAO_SUPERSET_ADMIN_PASSWORD trong data/platform-lab/.env trên máy dựng run.
+  Nếu log tạo dashboard in URL http://superset:8088, giữ phần đường dẫn
+  /superset/dashboard/<id>/ và dùng host http://127.0.0.1:18088 khi mở.
 
-Nếu cần chạy một bài PyArrow riêng ngay trên Windows, dùng venv CPython
-Windows x64 tương thích. PyPI có wheel PyArrow 19.0.1 cho CPython 3.12
-Windows x86-64. Hướng dẫn demo này dùng PyArrow đã đóng gói trong pod.
+  Trong tab Bash khác, đặt lại cd, KUBECONFIG, NS, SNAP và HIST như trên.
+  Dùng khối sau để đọc bằng chứng từ ổ workspace của pod. Đây là lệnh xem.
 
-Tham khảo:
-https://packaging.python.org/en/latest/specifications/externally-managed-environments/
-https://pypi.org/project/pyarrow/19.0.1/#files
+[BASH]
+kubectl -n "$NS" exec deployment/wao-runner -- cat "/workspace/raw/$SNAP/manifest.json"
+kubectl -n "$NS" exec deployment/wao-runner -- cat "/workspace/history/$HIST/quality.json"
+kubectl -n "$NS" exec deployment/wao-runner -- cat "/workspace/history/$HIST/analytics.json"
+kubectl -n "$NS" exec deployment/wao-runner -- cat "/workspace/history/$HIST/load_history.json"
+kubectl -n "$NS" exec deployment/wao-runner -- ls /workspace/replay
+RUN=fault-1208-105640
+kubectl -n "$NS" exec deployment/wao-runner -- cat "/workspace/replay/$RUN/hourly-compare.json"
+kubectl -n "$NS" exec deployment/wao-runner -- cat "/workspace/replay/$RUN/summary.json"
+[HẾT KHỐI]
 
+  Đọc theo thứ tự
+  • Manifest → utc_window cho biết bắt đầu, kết thúc, số giờ có và giờ thiếu.
+    files[].event_time là đầu giờ UTC của từng file. integration_sample
+    ghi rõ snapshot có phải excerpt hay không.
+  • quality.json → kiểm tra coverage, số record, views và các phép kiểm.
+  • load_history.json → xác nhận ClickHouse đã nhận aggregate của run.
+  • Hourly overview trên Superset → views theo giờ UTC và ngôn ngữ.
+    Hourly Top N → trang đứng đầu từng giờ. Page detail → một trang.
+    Daily/Weekly traffic → xem thêm hours_with_rows để biết độ phủ.
+    Daily Top N chỉ hiện khi có kết quả cho ngày UTC nằm trọn trong khung.
+  • Replay → thay RUN bằng tên thấy từ ls. Với fault-1208-105640, kết
+    quả so giờ là MATCH, hai nhánh đều 13 views. summary.json có số
+    cửa sổ thiếu/trùng và các mốc dừng, tiếp tục và finalize.
 
-1. PIPELINE CHẠY GÌ VÀ CHẠY Ở ĐÂU
-
-Wikimedia hourly dumps
-  -> downloader và raw manifest
-  -> MinIO raw snapshot
-      -> Spark batch -> curated Parquet -> aggregate và attention
-      -> producer -> Kafka -> Spark Structured Streaming
-         -> checkpoint và output replay trên MinIO
-  -> ClickHouse (history và replay tách bảng)
-  -> Superset (chart theo snapshot/run)
-
-Bạn gõ docker, kubectl và HOST_PY từ Windows. Docker tạo image Linux.
-Kubectl gửi cấu hình và lệnh vào cụm. Hàm runner gọi kubectl exec để chạy
-script trong pod wao-runner. Spark driver ở runner gửi công việc cho các
-executor trên worker. Những địa chỉ như minio:9000, kafka:29092 và
-superset:8088 hoạt động trong cụm. Port-forward cho phép Windows truy cập
-dịch vụ qua 127.0.0.1.
-
-Các định danh dùng xuyên suốt:
-- SNAP xác định raw snapshot. Manifest ghi file, khoảng UTC và SHA-256.
-- CUR, HIST và các replay run ID xác định từng lượt xử lý. Replay có topic
-  riêng và checkpoint riêng để theo dõi tiến độ, so sánh và phục hồi.
-- TAG xác định source revision của image. Giữ TAG, SNAP, run ID và Spark
-  application ID cùng log để người khác dựng lại chính lượt đo.
+  Mẫu smoke cố định chứa 12 dòng hợp lệ, tổng 13 views. Khoảng gốc của
+  đoạn trích là 06:00–07:00 giờ Việt Nam ngày 01/10/2026. Dùng mẫu này
+  để kiểm đường dữ liệu. Mục 2 có cách lấy đầy đủ từng giờ đã chọn.
 
 
-2. CHỌN CỤM KUBERNETES VÀ DỮ LIỆU
+2. CHỌN NGÀY GIỜ VÀ TÊN LƯỢT CHẠY
 
-Phương án A là tập trên máy Windows bằng kind. Mở Docker Desktop. Trong tab
-PowerShell riêng, chạy script tạo cụm wao-platform nếu cần. Script kiểm khả
-năng một pod đọc/ghi PVC. Đây là kiểm tra hạ tầng, pipeline lên ở mục 3.
+  Chỉnh MODE, FROM và TO trong một khối dưới đây trước khi chạy. Dataset
+  dùng [FROM, TO) theo UTC, hai mốc phải tròn giờ. Giờ VN = UTC + 7.
+  File Wikimedia đặt theo CUỐI giờ. Ví dụ giờ UTC 00:00–01:00 dùng
+  pageviews-20261001-010000.gz, manifest ghi event_time là 00:00Z.
+
+  Muốn lấy theo giờ Việt Nam            FROM UTC                     TO UTC
+  01/10/2026, 07:00–09:00               2026-10-01T00:00:00Z        2026-10-01T02:00:00Z
+  01/10/2026, 00:00–24:00               2026-09-30T17:00:00Z        2026-10-01T17:00:00Z
+
+  MODE=smoke dùng đoạn trích cố định. Lệnh tự đặt FROM/TO theo mẫu.
+  MODE=pilot tải các file đầy đủ, nên bắt đầu với 1–2 giờ đã phát hành.
+  MODE=final lấy phạm vi đã chốt ở docs/data-scope.md. Xem mục 8 trước
+  khi chạy final để chọn đúng kích thước đĩa và dung lượng PVC.
+  CHART_FROM/CHART_TO lọc dữ liệu đã nạp cho dashboard. ANALYSIS_FROM
+  là đầu khoảng tính attention ở final, sau khoảng làm lịch sử nền.
+
+[BASH]
+cd /g/BigData.Nhom_9.20261
+export MSYS2_ARG_CONV_EXCL='*'
+MODE=pilot
+FROM=2026-10-01T00:00:00Z
+TO=2026-10-01T02:00:00Z
+if [[ "$MODE" == smoke ]]; then FROM=2026-09-30T23:00:00Z; TO=2026-10-01T00:00:00Z; fi
+ANALYSIS_FROM=2026-10-01T00:00:00Z
+CHART_FROM="$FROM"
+if [[ "$MODE" == final ]]; then CHART_FROM="$ANALYSIS_FROM"; fi
+CHART_TO="$TO"
+STAMP="$(date +%m%d-%H%M%S)"
+TAG="$(git rev-parse --short HEAD)"
+NS="wao-$MODE-$STAMP"
+SNAP="$MODE-$STAMP"
+CUR="cur-$STAMP"
+HIST="hist-$STAMP"
+HISTORY_SCOPE="kube-hist-$STAMP"
+BASE_RUN="baseline-$STAMP"
+FAULT_RUN="fault-$STAMP"
+SRC="data/platform-lab/source-$SNAP"
+LOCAL_EVID="data/platform-lab/evidence-$SNAP"
+mkdir -p "$LOCAL_EVID"
+printf 'Namespace %s | Image %s | Snapshot %s | History %s\nUTC %s → %s\n' "$NS" "$TAG" "$SNAP" "$HIST" "$FROM" "$TO"
+[HẾT KHỐI]
+
+
+3. CHUẨN BỊ CỤM VÀ IMAGE
+
+  3A · Cụm và Python. Nếu đã có kind, mở Docker Desktop và kiểm hai node
+  bằng khối Bash. Nếu chưa có, chạy start.ps1 một lần từ PowerShell.
+  Với hai máy thật, làm bước 1–4 của guide hai máy. Giữ kubeconfig từ
+  guide đó, bỏ dòng KUBECONFIG của kind và dùng DEPLOY_ARGS bên đó.
 
 [POWERSHELL]
 Set-Location 'G:\BigData.Nhom_9.20261'
 .\infra\platform\kind\start.ps1
 [HẾT KHỐI]
 
-Nếu cụm cũ tồn tại nhưng API không lên, kiểm tra các container kind. Khi đúng
-hai container wao-platform đang Exited, có thể khởi động lại rồi chạy lại
-start.ps1. Tên dưới đây là tên mặc định đã thấy trên lab này.
-
-[POWERSHELL]
-docker ps -a --filter 'label=io.x-k8s.kind.cluster=wao-platform'
-docker start wao-platform-control-plane wao-platform-worker
-[HẾT KHỐI]
-
-Quay về tab Bash chính. Kubectl.exe nhận kubeconfig ở đường dẫn Windows.
-Nếu dùng kind, giữ REGISTRY rỗng và dùng dung lượng nhỏ cho smoke.
-
 [BASH]
 export KUBECONFIG="$(pwd -W)/data/platform-lab/kind/kubeconfig"
-REGISTRY=''
 DEPLOY_ARGS=(--workspace-size 4Gi --minio-size 4Gi --kafka-size 4Gi --clickhouse-size 4Gi)
 kubectl config current-context
 kubectl get nodes -o wide
 kubectl get storageclass
-[HẾT KHỐI]
+docker info --format '{{.OSType}}'
 
-Phương án B là cụm nộp bài của nhóm. Dùng kubeconfig do nhóm cấp thay cho
-khối Bash trên. Thay cả hai giá trị mẫu dưới đây bằng đường dẫn và registry
-thật. Cụm cần StorageClass cấp được PVC và quyền pull image.
-
-[BASH]
-export KUBECONFIG='C:/duong-dan/kubeconfig-nhom'
-REGISTRY='registry-nhom.example/nhom9'
-DEPLOY_ARGS=(--require-distinct-nodes)
-kubectl config current-context
-kubectl get nodes -o wide
-kubectl get storageclass
-[HẾT KHỐI]
-
-Nếu giảng viên yêu cầu nhiều máy, dùng ít nhất hai worker node ở hai máy khác
-nhau. --require-distinct-nodes tách hai Spark worker theo hostname node, nên
-cần đủ node nhận pod. Hai worker pod trên kind một laptop chỉ là smoke.
-Chọn dung lượng PVC và RAM runner theo pilot. Renderer có --storage-class,
---workspace-size, --minio-size, --kafka-size, --clickhouse-size và --runner-memory.
-
-Chọn dữ liệu. Lần đầu giữ MODE=smoke. MODE=pilot chạy một giờ dump đầy đủ.
-Sau khi đo RAM/đĩa, có thể đổi khoảng pilot thành 24 giờ. MODE=final là ví dụ
-load đủ phạm vi PB-004 hiện tại gồm 168 giờ history và 168 giờ analysis.
-STAMP tạo namespace và run ID riêng cho mỗi lượt. FROM tính, TO loại trừ.
-
-[BASH]
-MODE=smoke
-STAMP="$(date +%m%d-%H%M%S)"
-NS="wao-$MODE-$STAMP"
-TAG="$(git rev-parse --short HEAD)"
-SNAP="$MODE-$STAMP"
-CUR="cur-$STAMP"
-HIST="hist-$STAMP"
-HISTORY_SCOPE="kube-hist-$STAMP"
-SRC="data/platform-lab/source-$SNAP"
-LOCAL_EVID="data/platform-lab/evidence-$SNAP"
-mkdir -p "$LOCAL_EVID"
-FROM=2026-09-30T23:00:00Z
-TO=2026-10-01T00:00:00Z
-CHART_FROM=2026-09-30T00:00:00Z
-if [[ "$MODE" == final ]]; then
-  FROM=2026-09-24T00:00:00Z
-  TO=2026-10-08T00:00:00Z
-  CHART_FROM=2026-10-01T00:00:00Z
+VENV=data/platform-lab/demo-host-venv
+if [[ ! -x "$VENV/bin/python.exe" && ! -x "$VENV/Scripts/python.exe" ]]; then
+  python -m venv "$VENV"
 fi
-printf 'namespace=%s snapshot=%s tag=%s\n' "$NS" "$SNAP" "$TAG"
+HOST_PY="$VENV/bin/python.exe"
+if [[ ! -x "$HOST_PY" ]]; then HOST_PY="$VENV/Scripts/python.exe"; fi
+"$HOST_PY" -m pip install --only-binary=:all: 'boto3==1.40.45'
 [HẾT KHỐI]
 
-Ghi lại NS để dùng trong các tab phụ. Ví dụ pilot 24 giờ, đổi FROM thành
-2026-10-01T00:00:00Z, TO thành 2026-10-02T00:00:00Z và CHART_FROM bằng FROM.
-Với bài replay-rate, có thể dùng snapshot con đủ lớn và tạo batch baseline
-riêng cho nó. Các tốc độ và hai lượt baseline/fault phải dùng chung snapshot đó.
-
-
-3. BUILD IMAGE, TRIỂN KHAI VÀ CẤP QUYỀN
-
-Hai build đầu tạo Spark 3.5.7 có Hadoop S3A để đọc/ghi MinIO và dependency
-Python cho STREAM. wao-jobs đưa code batch/stream/serving/benchmark vào pod.
-wao-minio là kho dữ liệu. wao-minio-mc là công cụ cấp quyền theo run.
-wao-superset có driver đọc ClickHouse. Kafka và ClickHouse dùng image được
-ghim phiên bản trong render.py.
+  3B · Build khi tag chưa có hoặc code app đổi. Nếu cùng image đã có trên
+  các node thì bỏ qua cả build và load. Với thay đổi tài liệu, có thể đặt
+  TAG theo tag app đã chạy để dùng lại image. Máy này từng nạp tag 8c0e902.
+  Tag được dùng phải khớp phiên bản code app định demo. Venv trên Windows
+  phục vụ lệnh điều khiển và gửi raw. Thư viện Spark nằm bên trong image.
 
 [BASH]
-IMAGE_PREFIX=''
-if [[ -n "$REGISTRY" ]]; then IMAGE_PREFIX="$REGISTRY/"; fi
-MC="${IMAGE_PREFIX}wao-minio-mc:$TAG"
-docker build --provenance=false -t wao-spark:3.5.7-s3a infra/platform/spark
-docker build --provenance=false -f infra/platform/Dockerfile.stream -t wao-spark:3.5.7-stream .
-docker build --provenance=false -f infra/platform/kubernetes/Dockerfile -t "${IMAGE_PREFIX}wao-jobs:$TAG" .
-docker build --provenance=false --target server -t "${IMAGE_PREFIX}wao-minio:$TAG" infra/platform/minio
-docker build --provenance=false --target client -t "$MC" infra/platform/minio
-docker build --provenance=false -t "${IMAGE_PREFIX}wao-superset:$TAG" infra/platform/superset
+docker build --provenance=false -t wao-spark:3.5.7-s3a infra/platform/spark &&
+docker build --provenance=false -f infra/platform/Dockerfile.stream -t wao-spark:3.5.7-stream . &&
+docker build --provenance=false -f infra/platform/kubernetes/Dockerfile -t "wao-jobs:$TAG" . &&
+docker build --provenance=false --target server -t "wao-minio:$TAG" infra/platform/minio &&
+docker build --provenance=false --target client -t "wao-minio-mc:$TAG" infra/platform/minio &&
+docker build --provenance=false -t "wao-superset:$TAG" infra/platform/superset
 [HẾT KHỐI]
 
-Nếu dùng kind, nạp image đã build vào các node. Archive linux/amd64 giúp
-tránh lỗi import một số index đa nền tảng. Dọn đúng file archive của image
-sau khi nạp thành công.
+  Khối này dành cho kind. Tar tạm nằm dưới data/platform-lab trên ổ G.
+  Image sau khi nạp nằm trong storage của node kind trên Docker Desktop.
+  Nếu dùng cụm hai máy, thay khối này bằng bước 5 của guide hai máy.
 
 [BASH]
 KIND=./data/platform-lab/kind/kind.exe
@@ -219,361 +187,260 @@ for image in wao-jobs wao-minio wao-minio-mc wao-superset; do
 done
 [HẾT KHỐI]
 
-Nếu dùng cụm nộp bài, chạy khối sau thay cho khối nạp kind. Dùng registry đã
-được nhóm cấp quyền. Khi cần đăng nhập, làm theo cách nhóm quản lý registry.
+  3C · Khai báo lệnh dùng từ đây. cfg tạo Secret/quyền cho từng lượt.
+  k tự thêm namespace. runner chạy trong container có /repo và /workspace.
+  Lệnh init + render tạo dịch vụ và PVC mới. Khi tái sử dụng namespace
+  cũ của chính mình, đặt NS theo namespace đó, giữ tag đang deploy,
+  kiểm pod/PVC và bỏ khối init + render. Vẫn chạy mục 4 với SNAP mới.
 
 [BASH]
-for image in wao-jobs wao-minio wao-minio-mc wao-superset; do
-  docker push "$REGISTRY/$image:$TAG" || break
-done
-[HẾT KHỐI]
-
-cfg gọi configure.py trên Windows. k rút gọn kubectl theo namespace.
-runner chạy lệnh trong container. cfg init tạo namespace và Secret.
-render.py tạo Deployment, Service và PVC. PVC giữ dữ liệu khi thay pod.
-
-[BASH]
-cfg() {
-  "$HOST_PY" infra/platform/kubernetes/configure.py "$@" --namespace "$NS" --snapshot "$SNAP" --mc-image "$MC"
-}
+set -o pipefail
+MC="wao-minio-mc:$TAG"
+SE=/secrets/serving/connection.env
+cfg() { "$HOST_PY" infra/platform/kubernetes/configure.py "$@" --namespace "$NS" --snapshot "$SNAP" --mc-image "$MC"; }
 k() { kubectl -n "$NS" "$@"; }
 runner() { k exec deployment/wao-runner -- "$@"; }
+refresh_spark() {
+  k rollout restart deployment/wao-runner deployment/spark-worker &&
+  k rollout status deployment/spark-worker --timeout=180s &&
+  k rollout status deployment/wao-runner --timeout=180s
+}
+result_paths() {
+  CURATED="/workspace/store/wao/curated/history/$SNAP/$CUR"
+  HMAN="/workspace/store/wao/outputs/history/$SNAP/$HIST/aggregate_manifest.json"
+}
+result_paths
+save_session() {
+  {
+    declare -p KUBECONFIG NS MODE TAG FROM TO ANALYSIS_FROM CHART_FROM CHART_TO SNAP CUR HIST \
+      HISTORY_SCOPE BASE_RUN FAULT_RUN SRC LOCAL_EVID HOST_PY MC SE CURATED HMAN
+    declare -f cfg k runner refresh_spark result_paths save_session
+  } > "$LOCAL_EVID/session.sh"
+}
+save_session
+printf 'Để nạp các biến của lượt này ở tab phụ, chạy từ repo root: source %q\n' "$LOCAL_EVID/session.sh"
+[HẾT KHỐI]
 
-cfg init --scope "$HISTORY_SCOPE" --run "$CUR"
-"$HOST_PY" infra/platform/kubernetes/render.py --namespace "$NS" --image-prefix "$REGISTRY" \
-  --tag "$TAG" --workers 2 "${DEPLOY_ARGS[@]}" | kubectl apply -f -
-for name in minio kafka clickhouse superset spark-master spark-worker wao-runner; do
+[BASH]
+cfg init --scope "$HISTORY_SCOPE" --run "$CUR" &&
+"$HOST_PY" infra/platform/kubernetes/render.py --namespace "$NS" --tag "$TAG" \
+  --workers 2 "${DEPLOY_ARGS[@]}" | kubectl apply -f -
+[HẾT KHỐI]
+
+[BASH]
+for name in minio kafka clickhouse superset spark-master; do
   k rollout status "deployment/$name" --timeout=180s || break
 done
 k get pods,pvc -o wide
 [HẾT KHỐI]
 
-Khi các pod dịch vụ đã Ready và PVC Bound, cấp quyền MinIO cho lượt history.
-Quyền --publisher chỉ dùng trong bước nhập raw rồi sẽ bị thu hồi.
+  Runner và worker cần quyền từ mục 4 trước khi Ready. Sau khi đổi tab,
+  dùng cd về repo, export MSYS2_ARG_CONV_EXCL='*' và source file session.sh
+  của đúng lượt. File do save_session tạo chỉ chứa biến đường dẫn, ID và
+  các hàm. Có thể dùng trong tab phụ rồi gọi k với cùng namespace cụ thể.
+
+
+4. LẤY RAW VÀ ĐƯA VÀO MINIO
+
+  Đầu vào là khoảng UTC ở mục 2. Đầu ra là file local và manifest bất biến
+  trên MinIO. Cả batch và replay đọc đúng một snapshot này.
 
 [BASH]
-cfg grant --scope "$HISTORY_SCOPE" --run "$CUR" --publisher
+cfg grant --scope "$HISTORY_SCOPE" --run "$CUR" --publisher && refresh_spark
 [HẾT KHỐI]
 
-
-4. TẠO VÀ PUBLISH SNAPSHOT
-
-Mở tab Bash phụ và đặt đúng kubeconfig cùng namespace đã in ở mục 2.
-Ví dụ dưới đây dùng kind. Nếu dùng cụm nộp bài, thay dòng KUBECONFIG bằng giá
-trị ở phương án B. Giữ tab này mở trong khi publish. Cổng 19000 nối máy Windows
-với MinIO trong cụm. Nếu Compose đang dùng cùng cổng, giải phóng cổng trước.
+  Tab Bash phụ, cd về repo, export MSYS2_ARG_CONV_EXCL='*' rồi chạy dòng
+  source in ở mục 3C. Sau đó chạy dòng dưới và
+  giữ tab mở đến hết mục 4. Cổng local 19000 dẫn đến API MinIO ở cụm.
+  Nếu tab cũ vẫn forward đúng namespace, dùng luôn tab đó.
 
 [BASH]
-cd /g/BigData.Nhom_9.20261
-export MSYS2_ARG_CONV_EXCL='*'
-export KUBECONFIG="$(pwd -W)/data/platform-lab/kind/kubeconfig"
-NS_PHU='thay-bang-namespace-o-muc-2'
-kubectl -n "$NS_PHU" port-forward svc/minio 19000:9000
+k port-forward svc/minio 19000:9000
 [HẾT KHỐI]
 
-Quay về tab chính. Smoke dùng excerpt có sẵn. Pilot/final tải gzip theo giờ
-và tạo manifest. Manifest ghi giờ UTC, kích thước, checksum và coverage.
-Publisher gửi file theo manifest, công bố manifest sau cùng, sau đó thu hồi
-quyền ghi tạm. Batch và replay cùng đọc snapshot này.
+  Quay về tab chính. Smoke chép excerpt. Pilot/final tải theo giờ, kiểm
+  file và lập manifest cùng checksum. Khối này chỉ chạy khi tạo snapshot.
 
 [BASH]
 if [[ "$MODE" == smoke ]]; then
-  "$HOST_PY" -m infra.platform.spark.prepare_batch_check --snapshot "$SNAP" --output "$SRC"
   RAW="$SRC/manifest.json"
+  "$HOST_PY" -m infra.platform.spark.prepare_batch_check --snapshot "$SNAP" --output "$SRC"
 else
+  RAW="data/platform-lab/download-store-$SNAP/wao/raw/snapshots/$SNAP/manifest.json"
   "$HOST_PY" -m ingestion.downloader --start-utc "$FROM" --end-utc "$TO" \
-    --out-dir "$SRC" --report "$LOCAL_EVID/download.json"
+    --out-dir "$SRC" --report "$LOCAL_EVID/download.json" &&
   "$HOST_PY" -m ingestion.manifest --snapshot-id "$SNAP" --source-dir "$SRC" \
     --start-utc "$FROM" --end-utc "$TO" --store-root "data/platform-lab/download-store-$SNAP"
-  RAW="data/platform-lab/download-store-$SNAP/wao/raw/snapshots/$SNAP/manifest.json"
 fi
-"$HOST_PY" infra/platform/minio/raw_handoff.py "data/platform-lab/$HISTORY_SCOPE" publish "$RAW"
+"$HOST_PY" -c 'import json,sys; m=json.load(open(sys.argv[1],encoding="utf-8")); print(m["snapshot_id"],m["utc_window"]); [print(f["event_time"],f["name"]) for f in m["files"]]' "$RAW"
 [HẾT KHỐI]
 
-Lưu manifest_uri và manifest_sha256 khi publish báo PASS. Sau đó kiểm thu hồi
-quyền ghi. HTTP 403 ở bài verify-revocation là kết quả dự kiến.
+  Đọc số giờ và missing_hours trước khi gửi. Lượt pilot/final demo nên
+  đủ số giờ đã chọn. File download.json lưu tải thành công/thất bại.
+  Sau khi publish, giữ manifest_uri và manifest_sha256 để đối chiếu.
+  HTTP 403 ở bước verify-revocation là bằng chứng quyền ghi đã bị thu hồi.
 
 [BASH]
-cfg revoke-publisher --scope "$HISTORY_SCOPE" --run "$CUR"
+"$HOST_PY" infra/platform/minio/raw_handoff.py "data/platform-lab/$HISTORY_SCOPE" publish "$RAW" \
+  | tee "$LOCAL_EVID/publish.json" &&
+cfg revoke-publisher --scope "$HISTORY_SCOPE" --run "$CUR" &&
 "$HOST_PY" infra/platform/minio/raw_handoff.py "data/platform-lab/$HISTORY_SCOPE" verify-revocation
 [HẾT KHỐI]
 
-Sau khi kiểm xong, có thể Ctrl+C trong tab port-forward MinIO.
+  Có thể Ctrl+C ở tab forward MinIO khi xong. Spark vẫn truy cập MinIO
+  qua địa chỉ nội bộ minio:9000. Raw nằm ở s3://wao/raw/snapshots/<SNAP>/.
 
 
-5. BATCH, ATTENTION VÀ DASHBOARD HISTORY
+5. CHẠY BATCH VÀ MỞ DASHBOARD HISTORY
 
-batch.sh chạy trong pod runner. Script tải đúng raw theo manifest, kiểm hash
-và gọi spark-submit. Worker ghi Parquet tạm qua MinIO. Driver lấy Parquet để
-xác minh và tạo aggregate. Script tạo quality.json, analytics.json rồi nạp
-hourly, page-hour và Top N giờ/ngày vào ClickHouse. WAO_LOAD_DETAIL=1 nạp thêm
-bảng chi tiết để đo raw vs aggregate.
-
-Khi MODE=final, hai tham số cuối bật attention cho khoảng analysis. Mặc định
-metric dùng lịch sử 168 giờ và tính score từ chênh lệch views so với trung
-bình history chia cho max(độ lệch chuẩn, epsilon). Epsilon là 1. Dòng đủ
-history, tối thiểu 50 views và score từ 3 được gắn cờ theo metric. Giờ thiếu
-giữ trạng thái thiếu dữ liệu. Dùng score làm căn cứ chọn case để giải thích.
+  Đọc raw + manifest từ MinIO. Spark worker parse theo contract và ghi
+  Parquet tạm qua MinIO. Runner xác minh, tạo curated/aggregate và nạp
+  bảng history trong ClickHouse. WAO_LOAD_DETAIL=1 phục vụ benchmark
+  detail vs aggregate. Bật tham số attention cho final.
 
 [BASH]
-CURATED="/workspace/store/wao/curated/history/$SNAP/$CUR"
-AGG="/workspace/store/wao/outputs/history/$SNAP/$HIST"
-HMAN="$AGG/aggregate_manifest.json"
-SE=/secrets/serving/connection.env
 ATTENTION_ARGS=()
+if [[ "$MODE" == final ]]; then ATTENTION_ARGS=("$ANALYSIS_FROM" "$TO"); fi
+runner env WAO_LOAD_DETAIL=1 bash infra/platform/kubernetes/batch.sh "$SNAP" "$CUR" "$HIST" "${ATTENTION_ARGS[@]}"
+[HẾT KHỐI]
+
+  Mốc xem kết quả sau khi job thành công
+  • /workspace/history/<HIST>/batch.log có Spark app ID và WAO_BATCH_CHECK.
+  • Cùng thư mục có quality.json, analytics.json và load_history.json.
+  • Với attention, attention/burst_cases.json có case và chuỗi giờ;
+    attention/attention_summary.json cho biết trạng thái baseline.
+  • CURATED/output_manifest.json và HMAN là manifest của hai đầu ra batch.
+  • Nếu chuẩn bị đo raw/aggregate, layout hay scale-out, làm mục 8 ngay
+    khi quyền Spark vẫn là history, rồi quay lại mục 6.
+
+  Đoạn dưới chỉ đọc ClickHouse và tạo biểu đồ Superset. Có thể dùng lại
+  để đổi khung giờ, project hoặc trang trên dữ liệu đã nạp. Chọn --project
+  vi nếu muốn trang tiếng Việt, và --page 'Tên_trang' nếu biết token.
+  CHART_FROM/CHART_TO phải giao với dữ liệu có thật trong đúng run.
+
+[BASH]
 CHART_ARGS=()
-if [[ "$MODE" == final ]]; then ATTENTION_ARGS=("$CHART_FROM" "$TO"); fi
-runner env WAO_LOAD_DETAIL=1 bash infra/platform/kubernetes/batch.sh \
-  "$SNAP" "$CUR" "$HIST" "${ATTENTION_ARGS[@]}"
-[HẾT KHỐI]
-
-Tìm WAO_BATCH_CHECK, Spark app ID, curated_rows và curated_views. Smoke
-mong đợi 12 dòng và 13 views. Các file dưới /workspace/history/<HIST>:
-- quality.json: giờ có dữ liệu, giờ thiếu, số dòng và kiểm tra tính đúng.
-- analytics.json: lưu lượng ngày/tuần, phân phối long-tail, so EN/VI.
-- attention/burst_cases.json: case burst và chuỗi thời gian khi bật attention.
-
-Nếu đã nạp điểm attention ready cho chính run này, đặt
-CHART_ARGS=(--include-attention) trước lệnh tạo dashboard.
-
-[BASH]
+if [[ "$MODE" == final ]]; then CHART_ARGS=(--include-attention); fi
 runner python3 -m dashboard.create_history_dashboard --snapshot "$SNAP" --run-id "$HIST" \
-  --start "$CHART_FROM" --end "$TO" --env-file "$SE" \
-  --clickhouse http://clickhouse:8123 --superset http://superset:8088 "${CHART_ARGS[@]}"
+  --start "$CHART_FROM" --end "$CHART_TO" --env-file "$SE" \
+  --clickhouse http://clickhouse:8123 --superset http://superset:8088 "${CHART_ARGS[@]}" \
+  | tee "$LOCAL_EVID/history-dashboard.json"
 [HẾT KHỐI]
 
-Script tạo chart qua Superset API và kiểm kết quả chart với ClickHouse.
-Lưu ID dashboard. Daily Top N lấy những ngày UTC nằm trọn trong khoảng hiển
-thị. Một giờ smoke kiểm đường dữ liệu. Dùng analytics và quality của dữ liệu
-thật đủ coverage để kết luận về mẫu ngày và tuần.
-
-Một phần parse, aggregate và attention chạy trên runner. Đo RAM/đĩa ở pilot
-trước khi tăng số giờ. Khi tăng WAO_BATCH_DRIVER_MEMORY, vẫn cần chừa RAM cho
-Python/Arrow trong giới hạn pod.
+  Trong tab phụ đã source session.sh, chạy k port-forward svc/superset
+  18088:8088 trên cùng một dòng. Mở http://127.0.0.1:18088 như mục 1.
+  Dashboard ID nằm trong history-dashboard.json. Khi đổi khung giờ,
+  có thể lưu bằng tên JSON khác để giữ từng lần chọn.
 
 
-6. BA THÍ NGHIỆM BATCH
+6. REPLAY, SO KHỚP VÀ THU KẾT QUẢ
 
-Chạy các bài ở mục này trước khi mục 7 chuyển quyền Spark sang replay.
-Với smoke, dùng các lệnh để kiểm đường chạy. Số liệu nộp dùng workload đã chốt.
-
-6A. Chốt dữ liệu cuối. Chỉ chạy freeze production khi đã xử lý snapshot thật
-đủ phạm vi PB-004. Capacity ghi số đo và dự phóng. Freeze kiểm checksum,
-curated manifest và quality rồi ghi frozen-production.json.
-
-[BASH]
-R="/workspace/raw/$SNAP/manifest.json"
-Q="/workspace/history/$HIST/quality.json"
-CAP="/workspace/history/$HIST/capacity.json"
-runner python3 -m processing.capacity --curated-manifest "$CURATED/output_manifest.json" \
-  --raw-manifest "$R" --out "$CAP"
-runner python3 scripts/freeze_benchmark_snapshot.py freeze --raw-manifest "$R" \
-  --curated-manifest "$CURATED/output_manifest.json" --quality-report "$Q" \
-  --capacity-report "$CAP" --out "/workspace/history/$HIST/frozen-production.json"
-[HẾT KHỐI]
-
-6B. Chạy ba bài benchmark. Mỗi nhóm lệnh có câu hỏi riêng:
-- Raw vs aggregate: cùng câu hỏi, cùng ClickHouse, cùng khoảng UTC. So
-  median latency, số dòng/byte scan và kiểm tổng views khớp.
-- Layout A/B: cùng dữ liệu, đổi cách partition Parquet. Xem số file đọc,
-  pruning và runtime lặp. Engine hiện tại của bài này là PyArrow trong runner.
-- Scale-out: cùng dữ liệu và truy vấn, đổi số Spark worker. Script kiểm
-  worker có thực hiện task và kết quả bằng nhau. Có thể thêm 4 worker nếu
-  cụm đủ tài nguyên và đủ node để đáp ứng quy tắc placement.
-
-[BASH]
-E="/workspace/bench/$SNAP"
-runner mkdir -p "$E"
-runner python3 -m experiments.serving_benchmark \
-  --curated-manifest "$CURATED/output_manifest.json" --aggregate-manifest "$HMAN" \
-  --start "$FROM" --end "$TO" --endpoint http://clickhouse:8123 \
-  --env-file "$SE" --source-revision "$TAG" --report "$E/raw-agg.json"
-runner python3 -m processing.storage_layouts --curated-dir "$CURATED" --out-dir "$E/layouts"
-runner python3 -m experiments.layout_benchmark --layouts-manifest "$E/layouts/layouts_manifest.json" \
-  --workspace "$E/layout-ab" --source-revision "$TAG"
-"$HOST_PY" infra/platform/kubernetes/scale.py --namespace "$NS" \
-  --manifest "$CURATED/output_manifest.json" \
-  --input "s3a://wao/checkpoints/history/$SNAP/$CUR/batch-parquet" --commit "$TAG" \
-  --workers 1 2 --out "$LOCAL_EVID/scale"
-[HẾT KHỐI]
-
-Lưu raw-agg.json, thư mục kết quả layout-ab và LOCAL_EVID/scale. Khi đo
-chính thức, có thể mở tab Bash phụ, cấu hình cùng kubeconfig và namespace
-rồi chạy collector tài nguyên trong suốt phép đo. NS_PHU là namespace thật
-và HOST_PY_PHU là đường dẫn Python đã thấy ở mục 0.
-
-[BASH]
-HOST_PY_PHU=data/platform-lab/demo-host-venv/bin/python.exe
-if [[ ! -x "$HOST_PY_PHU" ]]; then HOST_PY_PHU=data/platform-lab/demo-host-venv/Scripts/python.exe; fi
-"$HOST_PY_PHU" infra/platform/kubernetes/watch_resources.py --namespace "$NS_PHU" \
-  > "data/platform-lab/metrics-$NS_PHU.jsonl"
-[HẾT KHỐI]
-
-Dừng bằng Ctrl+C sau phép đo. Nếu cụm thiếu Metrics API, collector ghi lỗi
-lấy mẫu. Báo rõ phần CPU/RAM chưa thu được và giữ log WAO_PROGRESS của Spark.
-
-
-7. REPLAY, ĐO TỐC ĐỘ VÀ PHỤC HỒI
-
-Hàm replay cấp quyền theo run, khởi động lại runner/worker để đọc Secret mới,
-tạo topic Kafka rỗng rồi gọi replay.sh. Sau bước này Spark dùng scope replay.
-Chạy từng job Spark tuần tự vì driver dùng chung địa chỉ/cổng.
-
-Bên trong replay.sh có các khối sau:
-- Khởi động monitor và Structured Streaming consumer. Monitor lấy broker
-  high offset trừ offset Spark đã commit để đo lag theo partition.
-- Producer đọc snapshot, giữ event_time lịch sử và phát theo speed factor.
-  Receipt ghi số ACK, offset cuối và kết quả mong đợi.
-- Với tham số lỗi, script dừng driver ở batch đã chọn. Lượt drain dùng lại
-  run/topic và checkpoint. Ledger theo batch giúp sink xử lý retry nhất quán.
-- Export đọc output đã finalized. Loader nạp lại để thử không nhân đôi.
-  Script so cửa sổ hourly và tính lại Top N từ đúng khoảng offset Kafka.
-- Ghi rate.json, lag.jsonl và summary.json để báo tốc độ và phục hồi.
+  Producer đọc đúng SNAP rồi gửi Kafka. Spark xử lý lại theo event time,
+  dùng topic và checkpoint riêng theo RUN. Khi producer xong, driver
+  drain backlog bằng checkpoint đó, finalize, nạp ClickHouse và đối chiếu
+  HMAN từ batch. Phép tiêm lỗi ở run fault minh họa phục hồi checkpoint.
+  Chạy một lượt Spark một lúc vì các driver dùng chung cổng runner.
 
 [BASH]
 WAO_MAX_OFFSETS=50000
-WAO_SPARK_KAFKA_JARS=''
 if [[ "$MODE" == smoke ]]; then WAO_MAX_OFFSETS=5; fi
 replay() {
-  local run="$1" factor="$2" fault=''
-  if [[ $# -ge 3 ]]; then fault="$3"; fi
-  cfg grant --scope "kube-$run" --run "$run" --spark-role replay || return
-  k rollout restart deployment/wao-runner deployment/spark-worker || return
-  k rollout status deployment/spark-worker --timeout=180s || return
-  k rollout status deployment/wao-runner --timeout=180s || return
-  k exec deployment/kafka -- /bin/sh /platform/kafka_replay_topic.sh "wao-replay-$run" || return
-  runner env WAO_MAX_OFFSETS="$WAO_MAX_OFFSETS" WAO_SPARK_KAFKA_JARS="$WAO_SPARK_KAFKA_JARS" \
+  local run="$1" factor="$2" fault="${3:-}"
+  cfg grant --scope "kube-$run" --run "$run" --spark-role replay &&
+  refresh_spark &&
+  k exec deployment/kafka -- /bin/sh /platform/kafka_replay_topic.sh "wao-replay-$run" &&
+  runner env WAO_MAX_OFFSETS="$WAO_MAX_OFFSETS" WAO_SPARK_KAFKA_JARS="${WAO_SPARK_KAFKA_JARS:-}" \
     bash infra/platform/kubernetes/replay.sh "$SNAP" "$run" "$factor" "$HMAN" "$fault"
 }
+FACTOR=3600
+replay "$BASE_RUN" "$FACTOR"
 [HẾT KHỐI]
 
-Nếu chạy smoke, factor 3600 giúp phát excerpt nhanh. Max offsets 5 giúp
-tách nhiều batch nhỏ. Cặp dưới dùng cùng input, lượt thứ hai dừng ở batch 1.
-Chạy từng dòng và kiểm thành công trước khi gọi lượt tiếp theo.
+  3600 là tốc độ ví dụ để trình diễn. Với fault, chạy sau khi baseline
+  thành công. Nếu lỗi chưa được kích ở batch 1, dùng đủ event và giảm
+  WAO_MAX_OFFSETS cho cả cặp benchmark mới. Với benchmark, chọn factor
+  theo mục 8 và giữ cùng cấu hình cho baseline/fault.
 
 [BASH]
-BASE_RUN="baseline-$STAMP"
-FAULT_RUN="fault-$STAMP"
-replay "$BASE_RUN" 3600
-replay "$FAULT_RUN" 3600 1
+replay "$FAULT_RUN" "$FACTOR" 1
 [HẾT KHỐI]
 
-Nếu đo chính thức, dùng khối dưới thay cho hai lượt smoke. Các factor
-60/300/600 là ví dụ. Chọn tốc độ và dữ liệu đủ để lấy nhiều mẫu backlog.
-Giữ nguyên input, partition, số worker và config giữa các tốc độ. Chọn
-RECOVERY_FACTOR sau khi xem sweep rồi chạy cặp baseline/fault cùng factor.
-Có thể chọn snapshot con đủ lớn và batch baseline riêng để thời lượng
-replay khả thi. Ghi rõ phạm vi benchmark trong báo cáo.
+  Có thể đặt REPLAY_RUN="$BASE_RUN" để mở dashboard sau lượt baseline.
 
 [BASH]
-for factor in 60 300 600; do
-  replay "rate-$STAMP-$factor" "$factor" || break
-done
-[HẾT KHỐI]
-
-[BASH]
-BASE_RUN="bench-baseline-$STAMP"
-FAULT_RUN="bench-fault-$STAMP"
-RECOVERY_FACTOR=300
-replay "$BASE_RUN" "$RECOVERY_FACTOR"
-replay "$FAULT_RUN" "$RECOVERY_FACTOR" 1
-[HẾT KHỐI]
-
-Sau khi hai lượt finalized, so lại kết quả và dựng dashboard history/replay.
-
-[BASH]
-HOURLY='artifact/metric=hourly_project_views/part-00000.parquet'
-runner python3 infra/platform/compare_replay_runs.py \
-  "/workspace/replay/$BASE_RUN/$HOURLY" "/workspace/replay/$FAULT_RUN/$HOURLY" \
-  | tee "$LOCAL_EVID/recovery-parity.json"
+REPLAY_RUN="$FAULT_RUN"
 runner python3 -m dashboard.create_run_dashboard --snapshot "$SNAP" --history-run "$HIST" \
-  --replay-run "$FAULT_RUN" --env-file "$SE" \
-  --clickhouse http://clickhouse:8123 --superset http://superset:8088
-[HẾT KHỐI]
-
-Mẫu smoke cho kết quả MATCH, mỗi nhánh có 2 dòng tổng và 13 views, thiếu và
-trùng bằng 0. Top N có 12 hàng khớp. Với dữ liệu thật, dùng tổng và phạm vi
-từ manifest của chính run. Khi thuyết trình recovery, chỉ ra thời điểm dừng,
-lần đầu quan sát commit sau restart, thời gian drain và kết quả thiếu/trùng.
-
-
-8. MỞ DASHBOARD, LẤY BẰNG CHỨNG VÀ TRÌNH BÀY
-
-Mở tab Bash phụ với đúng kubeconfig và NS_PHU như ở mục 4.
-
-[BASH]
-kubectl -n "$NS_PHU" port-forward svc/superset 18088:8088
-[HẾT KHỐI]
-
-Mở http://127.0.0.1:18088 trong trình duyệt Windows và giữ tab forward.
-Tài khoản admin dùng WAO_SUPERSET_ADMIN_PASSWORD trong data/platform-lab/.env
-của người dựng namespace. Mở /superset/dashboard/<id>/ với ID in ở mục 5 hoặc
-7. Superset đọc ClickHouse và hiển thị đúng snapshot/run đã chọn.
-
-Thu log từ tab chính. Lấy tên runner hiện tại vì pod có thể đổi sau rollout.
-
-[BASH]
+  --replay-run "$REPLAY_RUN" --env-file "$SE" \
+  --clickhouse http://clickhouse:8123 --superset http://superset:8088 \
+  | tee "$LOCAL_EVID/replay-$REPLAY_RUN-dashboard.json"
+runner cat "/workspace/history/$HIST/quality.json" > "$LOCAL_EVID/quality-$HIST.json"
+runner cat "/workspace/history/$HIST/analytics.json" > "$LOCAL_EVID/analytics-$HIST.json"
+runner cat "/workspace/replay/$REPLAY_RUN/summary.json" > "$LOCAL_EVID/summary-$REPLAY_RUN.json"
+runner cat "/workspace/replay/$REPLAY_RUN/hourly-compare.json" > "$LOCAL_EVID/hourly-compare-$REPLAY_RUN.json"
 kubectl get nodes -o wide > "$LOCAL_EVID/nodes.txt"
 k get pods -o wide > "$LOCAL_EVID/pods.txt"
-RUNNER_POD="$(k get pods -l app.kubernetes.io/name=wao-runner -o jsonpath='{.items[0].metadata.name}')"
-k cp "$RUNNER_POD:/workspace/history/$HIST" "$LOCAL_EVID/history"
-k cp "$RUNNER_POD:/workspace/replay/$BASE_RUN" "$LOCAL_EVID/replay-baseline"
-k cp "$RUNNER_POD:/workspace/replay/$FAULT_RUN" "$LOCAL_EVID/replay-fault"
 [HẾT KHỐI]
 
-Lấy thêm raw-agg.json và kết quả layout-ab dưới E nếu đã đo batch. Scale đã
-xuất dưới LOCAL_EVID/scale. Với sweep, thu rate.json, lag.jsonl, summary.json
-của từng run. Layouts chứa Parquet có thể lớn, ưu tiên lấy manifest và báo
-cáo đo. Giữ credential và dump lớn ngoài bản nộp.
-
-Thứ tự trình bày:
-1. Nêu câu hỏi phân tích pageviews EN/VI, biến động theo giờ/ngày/tuần và burst.
-2. Vẽ đường dữ liệu. Chỉ ra hai nhánh cùng raw snapshot, có output/checkpoint
-   riêng. Mở manifest, dashboard history và trình bày một case burst thật
-   gồm page, giờ UTC, views, baseline, score và thời lượng.
-3. Demo replay: producer đã nhận ACK, Spark finalized, ClickHouse đã nạp.
-   Cho xem số liệu history/replay và Top N khớp ở cùng phạm vi.
-4. Mở cặp baseline/fault, cho thấy driver restart từ checkpoint và kiểm
-   thiếu/trùng. Nêu kết quả đo thay vì suy rộng từ tên framework.
-5. Trình bày bảng năm thí nghiệm và nêu rõ dataset, config, worker và giới
-   hạn. Nếu yêu cầu nhiều máy, đối chiếu IP executor của cùng app ID với
-   các node ở trên các máy khác nhau.
-
-Chuẩn bị image, raw, batch lớn và các phép đo trước buổi demo. Lượt chạy
-trực tiếp dùng mẫu nhỏ để thao tác nhanh. Giữ log thật đã lưu làm phương
-án dự phòng và ghi rõ run nào diễn ra trước.
-
-Checklist nộp:
-[ ] Repo có commit/tag, cấu hình Kubernetes và guide chạy lại.
-[ ] Pipeline chạy trên môi trường nộp. Có placement nhiều máy nếu lớp yêu cầu.
-[ ] Có raw/curated manifest, quality, phạm vi UTC và case Wikimedia thật.
-[ ] Có năm bài đo: raw/aggregate, layout A/B, scale-out, rate sweep, recovery.
-[ ] Dashboard, log đối chiếu batch–replay và các artifact có run ID.
-[ ] Một thành viên khác chạy lại được. Báo cáo, slide và demo dùng đúng số liệu.
-
-File tham chiếu trong repo:
-- docs/run-project.md: runbook Kubernetes gốc.
-- docs/benchmark-protocol.md và docs/data-scope.md: cách đo và phạm vi dữ liệu.
-- reports/platform-lab/kubernetes-smoke.md: bằng chứng chạy kind trên một máy.
-- docs/final-report-draft.md: khung báo cáo để điền số liệu chính thức.
+  Mở thư mục data/platform-lab/evidence-<SNAP> từ Explorer trên ổ G.
+  Trong pod, /workspace/replay/<RUN>/ còn có producer.json (ACK), lag.jsonl
+  (backlog theo thời gian), rate.json (tốc độ), topn.json (đối chiếu Top N)
+  và stream.log/drain.log (driver trước và sau khi tiếp tục). Các checkpoint
+  replay nằm riêng ở s3://wao/checkpoints/replay/<SNAP>/<RUN>/.
+  Để so trực tiếp recovery với baseline, dùng compare_replay_runs.py và
+  hai artifact finalized như lệnh cặp ở mục 4 của docs/run-project.md.
 
 
-9. TRA LỖI NHANH
+7. CHẠY LẠI THÌ ĐỔI GÌ
 
-- Pip báo CMake/TLS hoặc tải .tar.gz: kiểm sys.executable và dùng HOST_PY
-  ở mục 0. Nếu pip vẫn báo TLS khi tải wheel, kiểm CA/proxy của môi trường.
-- Kubectl connection refused: kiểm Docker Desktop, node kind, KUBECONFIG và
-  context. Với cụm xa, xác minh kết nối mạng/VPN.
-- ImagePullBackOff: kiểm tag, tên registry, quyền pull hoặc image đã nạp kind.
-- Pod Pending: xem k get pvc, StorageClass, k describe pod và sự kiện.
-  Với require-distinct-nodes, kiểm đủ node có thể nhận Spark worker.
-- MinIO 403 lúc publish: kiểm endpoint và scope. 403 ở bài kiểm thu hồi là
-  trạng thái dự kiến. Nếu cổng 19000 hoặc 18088 bận, kiểm terminal forward
-  hoặc stack lab đang dùng cùng cổng.
-- Spark lỗi Maven: kiểm khả năng tải connector Kafka. Có thể nạp các JAR
-  được nhóm duyệt vào workspace và đặt WAO_SPARK_KAFKA_JARS là danh sách
-  đường dẫn JAR phân cách bằng dấu phẩy.
-- Fault chưa tới batch 1: chọn đủ sự kiện hoặc giảm max offsets. Dùng ID mới
-  khi chạy thí nghiệm mới. Khi resume trong cùng lượt, giữ topic và checkpoint.
-- Dashboard trống: kiểm snapshot/run/range và bảng đã load. Chỉ bật
-  --include-attention khi run đã có điểm attention ready.
+  Việc cần làm                 Giữ lại                       Chạy tiếp
+  Mở lại kết quả cũ             Cụm, NS, SNAP, HIST, RUN      Mục 1, mở port-forward
+  Đổi giờ/trang hiển thị        SNAP, HIST                    Lệnh dashboard ở mục 5
+  Đổi ngày/giờ dữ liệu gốc      Cụm và image nếu tương thích  Mục 2, 3C, 4–6 với ID mới
+  Chạy lại batch cùng raw       Cụm, NS, SNAP, raw MinIO      CUR/HIST/scope mới, rồi mục 5
+  Chạy replay mới cùng raw      Cụm, NS, SNAP, HMAN           RUN/topic mới, rồi mục 6
+  Code app đổi hoặc cụm mới    Khoảng dữ liệu theo mục tiêu  Tag/image hoặc nạp image ở mục 3
+
+  Với snapshot mới, dùng NS mới như mặc định để cô lập dữ liệu, hoặc dùng
+  NS cũ của mình khi PVC còn chỗ (xem 3C). Với cùng raw, muốn batch lại
+  mà không tải hoặc publish lại, source session đúng SNAP rồi chạy khối
+  dưới. cfg tạo quyền history mới. Nếu vừa chạy replay, khối này cũng
+  chuyển quyền Spark về history. save_session ghi lại biến của lượt mới.
+
+[BASH]
+AGAIN="$(date +%m%d-%H%M%S)"
+CUR="cur-$AGAIN"
+HIST="hist-$AGAIN"
+HISTORY_SCOPE="kube-hist-$AGAIN"
+BASE_RUN="baseline-$AGAIN"
+FAULT_RUN="fault-$AGAIN"
+result_paths
+cfg grant --scope "$HISTORY_SCOPE" --run "$CUR" --spark-role history && refresh_spark && save_session
+[HẾT KHỐI]
+
+  Nếu replay lỗi giữa chừng, giữ log và checkpoint. Mục 6 tạo lượt thử
+  mới với ID mới. Phục hồi cùng run nghĩa là dùng lại topic, checkpoint,
+  config và producer receipt, như nhánh drain của replay.sh. Đọc phần
+  Drain và finalize của README_STREAM.md trước khi resume thủ công.
+  Nếu Windows hoặc Bash đã đóng, mở lại Docker Desktop/cụm, nạp biến
+  của đúng lượt và mở lại port-forward. Các PVC giữ kết quả của cụm cũ.
+
+
+8. KHI CHẠY NỘP BÀI VÀ TRA LỖI
+
+  • Khoảng PB-004 hiện tại là 2026-09-24T00:00:00Z đến 2026-10-08T00:00:00Z
+    (336 giờ). Đặt ANALYSIS_FROM=2026-10-01T00:00:00Z. Tuần đầu làm baseline,
+    tuần sau phân tích. Xem docs/data-scope.md. Đo dung lượng trên pilot,
+    tính cả bản local, raw MinIO, workspace, Kafka và ClickHouse rồi mới
+    cấu hình PVC cho final. Các PVC 4Gi ở mục 3A dùng cho mẫu nhỏ.
+  • Chỉ chạy freeze production sau khi snapshot đủ phạm vi PB-004 và đủ
+    điều kiện chất lượng/dung lượng. Dùng mục 5 của docs/run-project.md
+    để freeze và chạy năm thí nghiệm. Dùng thư mục output mới mỗi lượt.
+    Nếu đo rate/recovery trên snapshot con, ghi rõ manifest, UTC range,
+    commit/tag, config, node và run IDs trong báo cáo.
+  • Lỗi Pending/ImagePullBackOff → dùng k describe pod TÊN_POD, kiểm PVC,
+    node và tag. Port-forward đứng ở Forwarding from... → nó đang chờ
+    kết nối. Giữ tab mở. Lỗi no ranked page → tra manifest/quality và
+    kiểm khoảng hiển thị, project, HIST. Lỗi replay khởi tạo lâu → đọc
+    stream.log, kiểm truy cập Maven từ pod và kiểm producer receipt.
+  • Trình bày → khoảng dữ liệu trong manifest, placement worker trên
+    cụm nộp bài, chart history, parity replay và bằng chứng recovery.
