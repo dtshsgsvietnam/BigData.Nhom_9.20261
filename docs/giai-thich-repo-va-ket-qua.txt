@@ -1,0 +1,717 @@
+WIKIPEDIA ATTENTION OBSERVATORY
+Kiến trúc, pipeline và câu hỏi bảo vệ
+====================================
+
+Cách đọc tài liệu
+  1. Kiến trúc và vị trí các dịch vụ
+  2. Nguồn Wikimedia, downloader, manifest và hợp đồng dữ liệu
+  3. Spark Batch và phân tích Attention
+  4. Kafka, Spark Streaming và phục hồi
+  5. ClickHouse, Superset và cách tìm kết quả
+  6. Benchmark và cách diễn giải
+  7. Phạm vi dữ liệu, Kubernetes local và trạng thái thực tế
+  8. Chuẩn bị nộp bài và trình bày
+  9. Câu hỏi có thể gặp khi bảo vệ
+
+Các đường dẫn code tính từ repo root. Lệnh triển khai đầy đủ nằm ở
+docs/huong-dan-demo-windows.txt và docs/run-project.md.
+
+
+1. KIẾN TRÚC VÀ VỊ TRÍ CÁC DỊCH VỤ
+===================================
+
+1.1 Bài toán
+
+Nhóm lấy thống kê pageviews theo giờ của Wikipedia tiếng Anh và tiếng Việt.
+Từ đó tìm trang đứng đầu, so lưu lượng theo thời gian, đọc phân bố long-tail
+và tìm trang tăng views bất thường so với lịch sử của chính nó. Cùng một bộ
+nguồn còn dùng để so batch với replay, đo truy vấn, khảo sát khả năng mở
+rộng và thử phục hồi sau lỗi.
+
+ ┌──────────────── Windows ────────────────┐
+ │ Downloader lấy file Wikimedia           │
+ │ Python lập danh mục manifest             │
+ │ kubectl điều khiển cụm, trình duyệt xem BI│
+ └──────────────────────┬──────────────────┘
+                        │ Publish raw
+                        ▼
+ ┌────────────── Kubernetes trên Docker Desktop ──────────────────┐
+ │ MinIO chứa raw snapshot + manifest                              │
+ │        │                                      │                 │
+ │        ▼                                      ▼                 │
+ │ HISTORY / BATCH                         REPLAY / STREAM         │
+ │ Runner đọc raw, chuẩn hóa               Producer đọc lại raw   │
+ │        │                                      │                 │
+ │ Spark ghi Parquet qua MinIO             Kafka giữ các event     │
+ │        │                                      │                 │
+ │ Runner xác minh curated                 Spark Streaming        │
+ │        │                                      │                 │
+ │ Aggregate, quality và                   Checkpoint, drain      │
+ │ Attention nếu bật                            │                 │
+ │        ▼                                      ▼                 │
+ │ History loader                           Replay loader          │
+ │        └───────────────────┬──────────────────┘                 │
+ │                            ▼                                    │
+ │                     ClickHouse → Superset                       │
+ └─────────────────────────────────────────────────────────────────┘
+
+Hai nhánh dùng cùng raw snapshot. History có tập file hữu hạn ngay từ đầu.
+Replay phát lại các file lịch sử theo tốc độ cấu hình và xử lý message đến
+theo từng đợt. Kết quả được phục vụ ở hai bảng riêng để so tính đúng.
+
+1.2 Docker, kind và Kubernetes là gì?
+
+Docker image đóng gói code, thư viện và môi trường chạy. Container là
+tiến trình chạy từ image. docker build tạo image. kind load image-archive
+đưa image vào kho của node kind. TAG chọn phiên bản image cho deployment
+và giúp tái lập cùng code. TAG không mang ý nghĩa ngày dữ liệu.
+
+Kubernetes điều phối ứng dụng theo pod. Pod là đơn vị triển khai chứa
+container. Node là nơi pod chạy. Deployment mô tả image, số pod và cấu
+hình cần duy trì. Service cấp địa chỉ mạng ổn định dù pod được tạo lại.
+PVC là yêu cầu gắn ổ lưu dữ liệu. Secret đưa thông tin đăng nhập vào pod
+được cấp quyền. Namespace gom tài nguyên của từng lượt để dễ nhắm lệnh
+đúng nơi. KUBECONFIG cho kubectl địa chỉ API và thông tin xác thực.
+
+kind tạo các Kubernetes node bằng container. Cụm đang dùng có một node
+control-plane và một node worker, đều trên Docker Desktop của một laptop.
+Control-plane chạy API và điều phối. Các pod ứng dụng trong lượt đã kiểm
+tra đang ở wao-platform-worker. Hai Spark worker pod chung node đó có thể
+chạy task song song và chia sẻ tài nguyên của cùng máy vật lý. Kubernetes
+điều phối pod. Spark master điều phối tài nguyên cho ứng dụng Spark.
+
+1.3 Các địa chỉ dùng trong demo
+
+  Dịch vụ             Trong cụm           Vai trò
+  MinIO               minio:9000          Raw, staging, checkpoint
+  Kafka               kafka:29092         Nhật ký message của replay
+  Spark master        spark-master:7077   Điều phối worker/executor
+  wao-runner           /workspace          Driver, lệnh pipeline, artifact
+  ClickHouse          clickhouse:8123     Bảng dữ liệu và truy vấn SQL
+  Superset            superset:8088       Dataset, chart, dashboard
+
+port-forward nối một cổng localhost trên Windows đến Service trong cụm.
+Cổng 19000 nối MinIO khi publish và cổng 18088 nối Superset khi xem chart.
+Các pod truy cập qua Service nội bộ. Khi forward báo mất kết nối, đợi pod
+Ready và mở lại forward đúng namespace. Giữ tab forward mở khi đang dùng.
+
+PVC minio-data, kafka-data, clickhouse-data, superset-home và wao-workspace
+giữ dữ liệu giữa các lần pod khởi động lại. Superset giữ định nghĩa chart,
+dashboard và tài khoản trong volume của nó. Dữ liệu views ở ClickHouse.
+Trong cấu hình StorageClass local, PVC lấy dung lượng từ node cấp volume.
+
+Code để chỉ khi bảo vệ
+  infra/platform/kind/cluster.yaml, start.ps1
+  infra/platform/kubernetes/render.py, configure.py, Dockerfile
+  infra/platform/superset/start.sh, superset_config.py
+
+
+2. NGUỒN WIKIMEDIA, DOWNLOADER, MANIFEST VÀ HỢP ĐỒNG DỮ LIỆU
+=============================================================
+
+2.1 Một dòng Wikimedia mang ý nghĩa gì?
+
+Ví dụ minh họa: en Example_Page 7 0
+  en              Project nguồn.
+  Example_Page    Token tên trang.
+  7               Lượt xem đã tổng hợp trong một giờ.
+  0               Trường legacy nhóm giữ khi parse.
+
+Nếu có hai dòng mang 7 và 2 views, COUNT(*) = 2 còn SUM(views) = 9. Nhóm
+phân tích SUM(views). Số lượt xem tổng hợp không cho biết chính xác số
+người dùng duy nhất. Nhóm giữ trường legacy để tương thích định dạng.
+
+Tên file đánh dấu cuối giờ. pageviews-20261001-000000.gz chứa khoảng
+[30/09 23:00, 01/10 00:00) UTC, tức [01/10 06:00, 01/10 07:00) giờ Việt
+Nam. Dấu [ nghĩa là có lấy mốc đầu, dấu ) nghĩa là kết thúc trước mốc đó.
+Chọn [00:00, 02:00) UTC thì tải hai file có suffix 010000 và 020000.
+
+2.2 Tải và công bố raw
+
+ingestion/downloader.py nhận FROM/TO và tính URL của từng file. File đang
+tải dùng hậu tố .part; đã tải đủ thì kiểm gzip/CRC và SHA-256. CRC phát
+hiện file nén lỗi. SHA-256 nhận diện byte của file đã lưu. Khi đường truyền
+gián đoạn, có retry và resume nếu metadata cho phép. Chạy lại cùng thư
+mục có thể kiểm và tái sử dụng file đã tải xong.
+
+ingestion/manifest.py ghi danh sách tên file, giờ nguồn, kích thước,
+checksum, snapshot_id và độ phủ. Manifest giúp hai nhánh chọn chính xác
+cùng các byte đầu vào, đồng thời biết kỳ vọng bao nhiêu giờ, giờ nào thiếu.
+download.json hoặc download-retry.json là báo cáo tải; manifest.json là
+danh mục snapshot phục vụ pipeline.
+
+MinIO là object storage tương thích S3. Bucket chứa object, mỗi object có
+key, prefix gom các key theo nhóm. Driver và worker có thể truy cập file
+qua mạng. Publisher gửi file raw vào bucket wao rồi công bố manifest sau
+cùng. PUT có điều kiện và quyền publisher theo phạm vi bảo vệ input đã
+công bố. Bản nguồn thay đổi cần snapshot ID mới.
+
+  s3://wao/raw/snapshots/<SNAP>/                   Raw hai nhánh dùng chung
+  s3://wao/checkpoints/history/<SNAP>/<CUR>/        Staging của batch
+  s3://wao/checkpoints/replay/<SNAP>/<RUN>/          Tiến độ và state replay
+  s3://wao/outputs/replay/<SNAP>/<RUN>/              Output replay đã chốt
+
+Trong đường chạy batch Kubernetes, curated và aggregate history được
+driver lưu trong /workspace/store/wao/curated/history/ và
+/workspace/store/wao/outputs/history/. Spark dùng thêm staging MinIO.
+Phân biệt URI logic trong config, đường dẫn file thực tế và bảng serving.
+
+  SNAP = bộ file nguồn đã chốt.  CUR = lần tạo curated.
+  HIST = lần tạo aggregate history.  RUN = lần replay có topic/checkpoint.
+  NS = nơi dịch vụ và kết quả của lượt demo đang nằm trong Kubernetes.
+
+2.3 Parser và schema hợp đồng
+
+Mã en và vi là desktop. en.m và vi.m là mobile-web. Parser chuẩn hóa về
+project en/vi và giữ rõ raw_project và access. Khi cần tổng all-access,
+mỗi dòng desktop/mobile hợp lệ chỉ đóng góp một lần. Khi đọc metric đã
+tổng hợp all-access, chọn đúng grain để tránh cộng thêm các subtotal.
+
+Giữ token tên trang theo dump. Dòng hợp lệ của project ngoài phạm vi
+được đếm excluded. Dòng sai định dạng, giá trị không hợp lệ hoặc trùng
+khóa nguồn thuộc rejected/quarantine để truy ngược. Raw được giữ nguyên.
+
+event_id là SHA-256 của tên file, checksum file và số dòng vật lý. Cùng
+byte nguồn và cùng dòng cho hai nhánh cùng event ID. Khi đổi byte hoặc
+repack file, định danh đầu vào thay đổi. event ID khác phạm vi snapshot
+và khác số run.
+
+pageviews-event-v1 mô tả event chuẩn hóa. pageviews-envelope-v1 bọc event
+khi chuyển qua Kafka với snapshot_id, run_id, branch và thời điểm gửi.
+pageviews-hourly-v1 là format output hai nhánh dùng để so. Một hàng là
+tổng của một giờ UTC và một project với access=all trong đúng snapshot,
+nhánh và run. Một bảng page-hour dùng grain chi tiết hơn và có thêm title.
+
+Code để chỉ khi bảo vệ
+  ingestion/downloader.py, ingestion/manifest.py
+  infra/platform/minio/raw_handoff.py
+  processing/parser.py, processing/contracts.py
+  config/storage-layout.json, config/data-contract.json
+  docs/data-contract.md, docs/storage-layout.md
+
+
+3. SPARK BATCH VÀ PHÂN TÍCH ATTENTION
+====================================
+
+3.1 Spark là gì và công việc chạy ở đâu?
+
+Spark là engine xử lý dữ liệu có thể chia công việc thành các task chạy
+song song. PySpark là giao diện Python của Spark. Cụm dùng Spark
+Standalone, với các vai trò:
+
+  Driver     Tạo kế hoạch, điều phối công việc và quản lý task.
+  Master     Giữ thông tin worker và cấp tài nguyên cho ứng dụng.
+  Worker     Cung cấp CPU/RAM để chạy executor.
+  Executor   Tiến trình thực thi các task, đọc/ghi và xử lý dữ liệu.
+
+batch.sh chạy trong wao-runner. Nó fetch snapshot từ MinIO, kiểm manifest
+và checksum, gọi spark-submit cho batch_entry.py. Luồng hiện tại chuẩn
+hóa raw bằng Python trên driver, sau đó Spark phân phối việc ghi curated
+Parquet qua staging MinIO. Runner tải lại, kiểm schema, số dòng,
+SUM(views), event_id rồi tạo aggregate và các báo cáo. Một phần công
+việc chạy tập trung trên runner, đặc biệt các bước giữ nhiều dữ liệu
+Python/Arrow. Tăng worker hỗ trợ task đã được phân phối. Khi thuyết
+trình, dùng app ID, executor và log Starting task để chỉ phần song song.
+
+Parquet là định dạng file theo cột. Query đọc một số cột có thể bỏ qua
+các cột còn lại. Các giá trị cùng kiểu cũng thuận lợi cho nén. Curated
+giữ chi tiết đã parse và thông tin truy vết. Aggregate là dữ liệu đã
+cộng trước theo giờ/project, trang hoặc Top N. Partition ngày, giờ hay
+project giúp loại file ngoài điều kiện. Chia quá nhỏ làm tăng chi phí
+mở nhiều file.
+
+Iceberg nằm trong kiến trúc tham chiếu của đề. Repo hiện dùng Parquet
+cùng manifest và checksum trên storage. Iceberg là lớp quản lý bảng
+trên các file, bổ sung metadata, snapshot và commit. Khi giải thích
+lựa chọn của nhóm, nói đúng lớp nhóm dùng rồi chỉ kết quả benchmark
+layout và khả năng tái lập của manifest.
+
+  /workspace/raw/<SNAP>/manifest.json
+      Snapshot runner đã fetch.
+  /workspace/store/wao/curated/history/<SNAP>/<CUR>/output_manifest.json
+      Danh mục curated và kết quả kiểm read-back.
+  /workspace/store/wao/outputs/history/<SNAP>/<HIST>/aggregate_manifest.json
+      Danh mục các metric batch và checksum của artifact.
+  /workspace/history/<HIST>/batch.log, quality.json, analytics.json
+      App ID, số dòng, views, coverage và phân tích.
+  /workspace/history/<HIST>/load_history.json
+      Kết quả đưa aggregate vào ClickHouse.
+
+3.2 Attention, burst và long-tail
+
+Top N xếp theo views tuyệt đối. Attention hỏi trang nào đang tăng mạnh
+so với nền của chính nó. Ví dụ trang thường có 20 views/giờ tăng lên
+60 có thể đáng chú ý hơn một trang luôn có khoảng 10.000 views/giờ
+và giờ này vẫn quanh mức đó.
+
+Tại giờ t, baseline xem [t-168h, t), tính mean và độ lệch chuẩn của cùng
+trang/project. Score = (views tại t - mean) / max(độ lệch chuẩn, epsilon).
+Mặc định epsilon = 1. Khi baseline ready, burst cần views >= 50 và
+score >= 3. Ví dụ views 60, mean 20, độ lệch chuẩn 10, score bằng 4.
+Giờ có raw đầy đủ mà trang vắng mặt có thể tính 0 theo policy. Giờ thiếu
+nguồn là unknown, làm baseline thiếu coverage.
+
+Mỗi episode gom các giờ burst gần nhau theo quy tắc gap. Một episode
+dưới 4 giờ là short_lived, từ 4 giờ là sustained. Có ít nhất hai episode
+riêng là recurring. Giờ thiếu ngắt episode. Episode chạm biên phân tích
+có cờ censored để người đọc biết khoảng quan sát có thể bị cắt.
+
+Long-tail mô tả việc nhiều trang có ít views và nhóm ít trang dẫn đầu
+đóng góp tỷ lệ lớn. So EN/VI với cùng khoảng giờ, điều kiện coverage và
+metric. Muốn so cùng chủ đề ở hai ngôn ngữ cần thêm thông tin liên kết,
+vì title giống hoặc khác nhau chưa đủ để ghép hai bài.
+
+Khi bảo vệ, một historical burst cần title, project, giờ UTC, số views,
+baseline, score, duration và snapshot. Xem attention_summary.json và
+burst_cases.json của lượt thật. Fixture PB-405 dùng để kiểm thuật toán
+và cách phân loại.
+
+Code để chỉ khi bảo vệ
+  infra/platform/kubernetes/batch.sh và fetch_snapshot.py
+  infra/platform/spark/batch_entry.py
+  processing/batch_curated.py, batch_aggregates.py, quality.py
+  processing/analytics.py, attention.py
+  reports/pb405/evidence.md
+
+
+4. KAFKA, SPARK STREAMING VÀ PHỤC HỒI
+====================================
+
+4.1 Producer, broker, partition, offset
+
+Kafka lưu nhật ký message để bên phát và bên đọc chạy độc lập. Producer
+gửi message, broker lưu message. Topic là luồng logic của một nhóm
+message. Partition chia topic thành các nhật ký riêng để xử lý song
+song. Offset là vị trí message trong một partition. Kafka giữ thứ tự
+trong từng partition. Mỗi replay topic của repo có 4 partition,
+replication factor 1, dùng một broker cho lab.
+
+Replay producer đọc cùng snapshot như batch, dùng chung parser rồi
+gửi event vào topic wao-replay-<RUN>. Key dùng project và page_title.
+Receipt ghi số gửi/ACK, offset cuối, snapshot ID và tổng kỳ vọng.
+ACK cho biết broker đã xác nhận việc phát theo cấu hình. Khi kiểm
+Spark đã xử lý xong, xem thêm commit, drain và output cuối.
+
+  Event time       Giờ lịch sử của lượt xem, dùng để nhóm cửa sổ.
+  Send time        Giờ producer gửi message lúc chạy replay.
+  Processing time Giờ Spark xử lý micro-batch.
+
+speed_factor nén lịch phát mô phỏng. Tốc độ thật phụ thuộc I/O, producer
+và broker. Đo bằng ACK/giây và các chỉ số thực tế, bên cạnh factor đặt.
+Replay dùng lại raw lịch sử, nên điểm trên biểu đồ vẫn nằm ở ngày nguồn.
+
+4.2 Spark Structured Streaming và lag
+
+Spark Structured Streaming xử lý các message đến qua micro-batch.
+Mỗi micro-batch đọc một tập offset, kiểm schema, dedup theo event_id và
+cộng views theo giờ lịch sử/project. Tiến độ đã commit được ghi trong
+checkpoint. Lag là chênh lệch giữa end offset của broker và offset đã
+commit cho từng partition. Lag tăng liên tục trong lúc producer còn
+phát là dấu hiệu để kiểm khả năng theo kịp. Sau khi producer kết thúc,
+Spark drain phần backlog còn lại.
+
+4.3 Lỗi có chủ đích và tính đúng sau restart
+
+Checkpoint lưu offset, commit và state để query tiếp tục cùng topic
+và cấu hình. Checkpoint của replay nằm tách theo SNAP/RUN trong MinIO.
+Lượt độc lập dùng ID, topic và checkpoint mới. Lượt phục hồi dùng lại
+state của chính nó.
+
+Phép thử fault dừng driver của Spark consumer sau khi ghi kết quả
+tạm của một micro-batch và trước khi Spark commit batch đó. Sau khi
+restart, Spark có thể xử lý lại batch. Bản ghi theo batch ID có nội
+dung kiểm được nên retry giữ kết quả nhất quán. Finalize chỉ public
+artifact khi ACK, offset cuối, batch ledger và tổng kỳ vọng đều khớp.
+Sau khi public, loader đưa output finalized vào ClickHouse.
+
+Thí nghiệm này đo phục hồi tiến trình streaming và tính đúng của sink
+trong kịch bản đã thử. Lab có một Kafka broker, MinIO một replica và ổ
+local. Khi trình bày, nói đúng lỗi nào được tiêm và điều kiện nào giúp
+query phục hồi. Một run đúng vẫn cần kiểm các cửa sổ thiếu, khóa trùng
+và giá trị theo nhóm, bên cạnh dấu hiệu query đã chạy lại.
+
+  /workspace/replay/<RUN>/producer.json       ACK và offsets cuối
+  /workspace/replay/<RUN>/lag.jsonl            Backlog theo thời gian
+  /workspace/replay/<RUN>/stream.log           Batch và mốc tiêm lỗi
+  /workspace/replay/<RUN>/drain.log            Lần chạy tiếp và finalize
+  /workspace/replay/<RUN>/summary.json         Tổng và các mốc recovery
+  /workspace/replay/<RUN>/hourly-compare.json  So kết quả với history
+  /workspace/replay/<RUN>/topn.json            Đối chiếu Top N của replay
+
+Code để chỉ khi bảo vệ
+  ingestion/replay_producer.py, infra/platform/kafka_replay_topic.sh
+  processing/replay_stream.py, processing/replay_common.py
+  infra/platform/kubernetes/replay.sh, README_STREAM.md
+
+
+5. CLICKHOUSE, SUPERSET VÀ CÁCH TÌM KẾT QUẢ
+==========================================
+
+5.1 Serving và cơ chế nạp
+
+ClickHouse là cơ sở dữ liệu SQL theo cột cho truy vấn phân tích. MinIO
+giữ file đầu vào và artifact. ClickHouse phục vụ câu hỏi lọc, nhóm và
+tổng hợp trên các bảng. Loader kiểm manifest, marker _SUCCESS, schema,
+checksum, khóa và số liệu kỳ vọng. Sau khi ghi vào staging, loader
+công bố partition của snapshot/run bằng REPLACE PARTITION. Nạp lại cùng
+artifact đã công bố có thể trả ALREADY_PUBLISHED. Đây là tính idempotent:
+thử lại cùng dữ liệu vẫn giữ đúng số liệu đã được xác nhận.
+
+  Bảng ClickHouse          Grain / nội dung
+  wao.pageview_detail      Dòng chuẩn hóa, event_id, provenance
+  wao.history_hourly       Tổng views batch theo giờ/project
+  wao.history_page_metrics Page-hour và Top N giờ/ngày
+  wao.replay_hourly        Tổng views replay theo giờ/project
+  wao.attention_scores     Điểm Attention theo trang/project/giờ
+
+Superset là công cụ BI. Dataset trong Superset định nghĩa bảng hoặc
+truy vấn SQL làm đầu vào. Chart lấy số liệu từ dataset; dashboard bố trí
+chart. Script trong dashboard/ tạo các đối tượng này qua API và kiểm dữ
+liệu chart. Dashboard history chọn SNAP/HIST, branch và khoảng UTC.
+Dashboard đối chiếu đặt hai run cạnh nhau. Để đối chiếu, chọn đúng
+snapshot, hai run và metric hourly_project_views, rồi kiểm khóa,
+source_event_count và SUM(views) theo nhóm giờ/project.
+
+Code để chỉ khi bảo vệ
+  serving/sql/, serving/load_history.py, serving/load_replay.py
+  serving/compare_hourly.py, serving/README.md
+  dashboard/create_history_dashboard.py, create_run_dashboard.py
+
+5.2 Đọc một lượt cụ thể
+
+Lượt smoke-1208-105640 dùng excerpt của giờ 30/09/2026 23:00 UTC,
+tức 01/10/2026 06:00 giờ Việt Nam. Batch nhận 12 dòng và 13 views.
+Bảng Hourly overview có en=7, vi=6. Replay theo giờ đối chiếu ra
+MATCH cho snapshot cùng phạm vi. Đây là bộ số nhỏ để dò từng chặng.
+
+Tiêu đề dashboard có thể chọn cả ngày dù nguồn chỉ có excerpt một
+giờ. Trong Daily/Weekly traffic, xem hours_with_rows và coverage
+trước khi đọc con số như tổng cả ngày hoặc cả tuần. Modified trên
+Superset là lúc cấu hình dashboard được lưu. hour_utc và manifest
+cho biết dữ liệu thuộc thời gian nào. complete_source_hour=false
+đánh dấu nguồn smoke là excerpt.
+
+  FROM/TO                 Khoảng UTC của đầu vào pilot/final.
+  CHART_FROM/CHART_TO     Khoảng truy vấn chart trên bảng đã nạp.
+  ANALYSIS_FROM           Bắt đầu phần tính Attention.
+  MODE=smoke              Excerpt cố định, dùng kiểm pipeline.
+  MODE=pilot              File Wikimedia đầy đủ theo giờ tự chọn.
+  MODE=final              Giờ tự chọn và có bước Attention.
+
+Mục 1 của guide mở NS/SNAP/HIST đã nhập. Dán nguyên ví dụ sẽ mở lượt
+smoke cũ. Lượt mới ở mục 2–6 có session.sh do mục 3C in lệnh source.
+Nạp đúng session trong tab phụ, mở k port-forward svc/superset 18088:8088
+và xem dashboard_id trong history-dashboard.json. Mục 5 có History.
+Mục 6 bổ sung Replay và dashboard đối chiếu. Dashboard ID chỉ có ý
+nghĩa trong Superset của đúng namespace.
+
+5.3 Quan sát một lượt từ đầu đến cuối
+
+  File/log                              Mốc có thể xác nhận
+  source-<SNAP>/*.gz                    Raw đã tải trên Windows
+  download.json / download-retry.json   Số giờ tải được, thiếu, lỗi
+  manifest.json                         Bộ file và checksum đã ghim
+  publish.json                          Raw đã công bố trên MinIO
+  batch.log và quality.json             Spark job và kết quả kiểm batch
+  load_history.json                     Đã nạp bảng history
+  history-dashboard.json                ID dashboard History
+  summary.json và hourly-compare.json   Replay đã finalize, đã so kết quả
+
+Giữ cùng SNAP khi so hai nhánh. Khi đổi ngày giờ nguồn, tạo SNAP mới.
+Khi chỉ đổi giờ/trang hiển thị, dùng lại đúng dữ liệu đã nạp và chạy
+lại lệnh tạo dashboard với filter mới. Khi mở lại hệ thống đã chạy,
+giữ namespace/PVC, nạp session và mở lại port-forward.
+
+
+6. BENCHMARK VÀ CÁCH DIỄN GIẢI
+==============================
+
+Mỗi phép đo giữ chung dataset và những điều kiện có thể so. Báo
+snapshot/hash, commit/tag, số record, cấu hình, CPU/RAM, node/worker,
+cách warm-up, lần lặp và số đo. Kiểm correctness trước khi nói nhanh
+hơn. Dùng median hoặc phân bố cùng mẫu gốc, để người đọc kiểm được.
+
+  1. Chi tiết và aggregate
+     Cùng câu hỏi SQL và phạm vi. Query chi tiết với GROUP BY/SUM và
+     query bảng tổng hợp tương ứng. So giá trị trả về, rồi đo latency
+     và rows/bytes scanned. Aggregate tiết kiệm truy vấn bằng cách
+     tính trước và lưu thêm kết quả.
+
+  2. Storage layout A/B
+     Cùng byte logic, đổi partition ngày/project và ngày/giờ/project.
+     So số file, kích thước, bytes scanned, pruning và runtime. Một
+     truy vấn một giờ có thể hưởng lợi từ partition giờ. Truy vấn
+     cả ngày có thể mở nhiều file nhỏ hơn và tốn overhead.
+
+  3. Scale-out Spark
+     Giữ workload, thay 1, 2 hoặc nhiều worker nếu cụm đủ tài nguyên.
+     Speedup = T1/Tn. Ghi vị trí executor, task và môi trường. Trên một
+     laptop, worker logic vẫn chia tài nguyên vật lý với nhau. Khi
+     driver hoặc I/O là nút nghẽn, thêm worker có thể ít tác dụng.
+
+  4. Replay-rate
+     Phát cùng snapshot ở nhiều factor. Đọc offered/ACKed/processed
+     rate, lag và thời gian drain. Để xác định điểm hệ thống hụt hơi,
+     cần đủ thời gian quan sát lag tăng trong lúc producer còn phát.
+
+  5. Failure/recovery
+     So baseline thường và fault run cùng workload. Ghi giờ tiêm lỗi,
+     lúc query chạy tiếp, commit đầu tiên và finalize. So offsets,
+     missing/duplicate windows, số event và views cuối cùng.
+
+Evidence có sẵn ở reports/platform-lab/kubernetes-smoke.md,
+reports/pb301/real-2h-result.json và reports/pb702/real-2h-ab/.
+Xem thêm docs/benchmark-protocol.md, experiments/ và mục benchmark
+của docs/run-project.md. Smoke cho thấy pipeline và công cụ đo chạy
+ở quy mô nhỏ. Báo cáo kết quả tốc độ và khả năng mở rộng theo đúng
+workload, môi trường và số lần lặp đã ghi.
+
+
+7. PHẠM VI DỮ LIỆU, KUBERNETES LOCAL VÀ TRẠNG THÁI THỰC TẾ
+===========================================================
+
+7.1 Đọc đúng khuyến nghị của đề
+
+Trang 2 phần Common Requirements khuyến nghị 20–100 GB dữ liệu đã
+xử lý. Bộ nhỏ hơn có thể chấp nhận nếu số record, tốc độ hoặc độ phức
+tạp vẫn tạo bài toán xử lý phân tán có ý nghĩa. Trang 11 của Project 5
+khuyến nghị Wikimedia EN/VI trong 1–3 năm tùy hạ tầng. Một con số đo
+dung lượng, một con số đo độ dài lịch sử. Raw chứa cả project ngoài
+EN/VI. Lọc, chuyển schema và nén đều tác động dung lượng, nên không
+thể quy đổi 1–3 năm sang GB curated bằng riêng độ dài.
+
+Chọn dữ liệu theo ba việc:
+  - Có lịch sử nền và khoảng phân tích đủ cho câu hỏi. Với 10 ngày
+    và nền 168 giờ, còn 72 giờ để tính attention. Để kết luận về mẫu
+    lặp theo tuần cần thêm tuần quan sát.
+  - Đo raw nén và một layout curated đã xử lý, kèm số dòng và phạm vi
+    UTC. Ghi riêng bản sao raw, staging, aggregate, Kafka, ClickHouse
+    và layout A/B khi tính dung lượng máy.
+  - Báo workload thực tế cho các phép đo phân tán. Nếu dataset nhỏ
+    hơn khuyến nghị, giải thích bằng số record, tốc độ, log task và
+    độ phức tạp thí nghiệm.
+
+PB-004 đặt mục tiêu 336 giờ, một tuần nền và một tuần phân tích.
+Tool freeze production kiểm đúng phạm vi PB-004 cùng chất lượng dữ
+liệu. Lượt 240 giờ là phạm vi thu hẹp cần ghi rõ khi báo cáo.
+
+7.2 Cụm local có hợp lệ không?
+
+Tin nhắn thầy phản hồi vào câu hỏi cụ thể về k3d/K3s trên Docker local
+và xác nhận triển khai Kubernetes là OK. PDF yêu cầu Kubernetes
+hoặc cloud. Về hình thức triển khai, kind local hiện tại đáp ứng
+xác nhận đó vì có Kubernetes thật để lập lịch pod, Service và PVC.
+Ghi đúng cấu hình nhóm dùng: kind trên Docker Desktop, một máy vật
+lý, một node control-plane, một node worker, hai Spark worker pod.
+Câu hỏi gửi thầy dùng k3d làm ví dụ, còn môi trường đã chạy ở repo
+này dùng kind. Lệnh get nodes, get pods -o wide, get pvc và log task
+là bằng chứng triển khai và chạy Spark.
+
+Đạt yêu cầu triển khai là một phần của bài. Các nhóm vẫn cần cho thấy
+batch, replay, phục hồi, benchmark, case burst lịch sử và README tái
+dựng được. Khi nói scale-out, nêu worker count và tài nguyên chung
+của một máy ở điều kiện kind local.
+
+7.3 Trạng thái kiểm tra ngày 08/12/2026
+
+  - kind có hai node Ready. Các Spark worker pod hiện được đặt trên
+    wao-platform-worker của cùng một máy vật lý.
+  - smoke đã có history, replay và bằng chứng fault recovery. Số để
+    đối chiếu mẫu là 13 views.
+  - Mẫu batch thật 2 giờ trong repo ghi 3.912.129 bản ghi curated và
+    16.023.077 views. Báo cáo PB-108 đo 73 MB raw nén và 326 MB
+    curated Parquet cho một layout.
+  - Lượt final-1208-193320 đã có 240 file .gz nguồn ở ổ G, tổng
+    11.273.469.522 bytes (11,27 GB, khoảng 10,50 GiB). Manifest local
+    xác nhận 240/240 giờ và đủ coverage, và đã kiểm lại đủ raw/manifest
+    trên MinIO sau khi khởi động lại Docker. Đây là số đo raw. Lượt
+    này còn cần kết quả batch và Attention trọn phạm vi.
+  - Pilot pilot-1208-222856 có một giờ Wikimedia thật, 1.946.543 bản
+    ghi và 7.818.116 views. Spark ghi thành công 9 file Parquet staging,
+    runner hết RAM sau bước này. Đọc lại Parquet Spark cho số liệu
+    khớp với lượt PyArrow tham chiếu đã nạp Superset. Bài đo ClickHouse
+    detail/aggregate có kết quả giống nhau. ID và cách chạy lại ở mục
+    4.4 của docs/huong-dan-demo-windows.txt.
+  - Driver và Attention có đoạn đưa tập dữ liệu lớn vào RAM. Code
+    hiện tại cần kiểm tài nguyên trước khi chạy đủ 240 giờ trên máy
+    này. Sau khi hoàn tất mới ghi curated bytes, kỳ phân tích, case
+    burst và kết quả benchmark của lượt 10 ngày.
+  - PB-405 đã kiểm thuật toán bằng fixture tổng hợp. Trang 12 của đề
+    yêu cầu ít nhất một historical attention burst. Nhóm cần mở
+    case trên dữ liệu lịch sử thật và ghi rõ provenance của nó.
+
+
+8. CHUẨN BỊ NỘP BÀI VÀ TRÌNH BÀY
+=================================
+
+Ghi chú theo thông báo của thầy
+
+  - Mỗi nhóm cử một đại diện upload báo cáo trước deadline của môn.
+    Nộp chậm bị trừ 1 điểm mỗi 24 giờ.
+  - Thứ tự bảo vệ ngẫu nhiên. Các nhóm cùng chủ đề bảo vệ gần nhau.
+  - Chuẩn bị slide cho 10 phút trình bày và 5 phút hỏi đáp. Slide dùng
+    để trình chiếu, thông báo không yêu cầu nộp bản slide.
+  - Kiểm cổng, dây HDMI/VGA và khả năng trình chiếu trước buổi.
+  - Publish code lên GitHub, cấp quyền truy cập, đặt link GitHub trong
+    báo cáo. README phải hướng dẫn tái dựng và dẫn tới guide phù hợp.
+  - Báo cáo ghi rõ phân công từng thành viên và phần người đó phụ trách.
+  - Ghi các công cụ AI nhóm dùng, vị trí và mục đích sử dụng. Ghi theo
+    thực tế. Ví dụ phần đã làm bằng Codex trong chat này gồm giải thích
+    repo, soạn guide Windows, chẩn đoán chứng chỉ tải và kiểm lệnh.
+  - Mỗi thành viên biết giải thích nội dung đưa vào báo cáo và bảo vệ.
+
+Luồng 10 phút tham khảo
+
+  1 phút  Bài toán, EN/VI, phạm vi và số record thực tế.
+  2 phút  Kiến trúc, một raw snapshot đi vào hai nhánh, chỉ pod trên K8s.
+  2 phút  Manifest, Spark batch và ClickHouse.
+  2 phút  Kafka replay, checkpoint, lỗi chủ đích và kết quả sau restart.
+  2 phút  Dashboard, ca burst và cách đọc baseline/score/duration.
+  1 phút  Số đo chính, giới hạn local và hướng dẫn tái dựng.
+
+Chuẩn bị trước dashboard và log của kết quả sẽ chiếu. Lượt chạy trực
+tiếp nên dùng snapshot đã tập với đúng cấu hình. Khi cần kiểm pipeline
+nhanh, dùng smoke. Khi trình bày số đo, mở đúng evidence của workload
+đã đo, nêu snapshot/run trước rồi mới đọc kết quả.
+
+
+9. CÂU HỎI CÓ THỂ GẶP KHI BẢO VỆ
+=================================
+
+01. Dữ liệu đi từ đâu đến đâu?
+    Wikimedia dump → downloader/manifest → MinIO → batch hoặc
+    Kafka/Spark replay → ClickHouse → Superset. Chỉ cùng SNAP ở hai
+    nhánh và file bằng chứng ở từng chặng.
+
+02. 20–100 GB và 1–3 năm khác gì? Nhóm chọn bao nhiêu?
+    Dung lượng xử lý và độ dài lịch sử là hai khuyến nghị. Trả lời
+    bằng UTC range, raw nén, curated của một layout, record count
+    và workload đã chạy. Tách dự kiến khỏi kết quả thực đo.
+
+03. Tải 240 file rồi có dashboard ngay chưa?
+    240 file là kết quả ingestion trên Windows. Chỉ thêm manifest
+    công bố, batch.log, quality, kết quả load và dashboard theo RUN
+    để chứng minh chuyển dữ liệu qua từng bước.
+
+04. Nhóm dùng Kubernetes thật ở đâu?
+    Mở get nodes, get pods -o wide và get pvc. Nêu Deployment, Service,
+    Secret và volume. Gọi tên đúng môi trường triển khai là kind local
+    trên Docker Desktop và chỉ lệnh tái dựng.
+
+05. Hai Spark worker có nghĩa là hai laptop không?
+    Worker là tiến trình Spark trong pod. get pods -o wide cho thấy
+    vị trí. Lượt đã kiểm có hai worker pod trên cùng một node của kind,
+    thuộc một máy vật lý. Log executor cho biết worker chạy task nào.
+
+06. Cần cả MinIO, Kafka và ClickHouse để làm gì?
+    MinIO giữ file, staging và checkpoint. Kafka giữ message theo
+    partition/offset. ClickHouse giữ bảng phục vụ truy vấn phân tích.
+
+07. Vì sao có manifest và SHA-256?
+    Manifest ghim file và giờ đầu vào. SHA-256 kiểm file nhận được
+    có cùng byte đã chốt. Batch và replay đọc đúng một bộ nguồn.
+
+08. Tại sao 12 dòng mà 13 views?
+    Một dòng là số lượt xem đã tổng hợp của một trang/project/giờ.
+    COUNT(*) đếm dòng, SUM(views) đếm lượt xem. Chỉ bảng en=7, vi=6.
+
+09. Tên file pageviews-20261001-000000.gz nghĩa là gì?
+    Timestamp là cuối giờ. Khoảng dữ liệu là 30/09 23:00 đến 01/10
+    00:00 UTC, tức 06:00–07:00 ngày 01/10 giờ Việt Nam.
+
+10. Phân biệt 0 lượt xem và thiếu dữ liệu bằng cách nào?
+    Quality report và manifest cho biết hour file có đầy đủ. Trang
+    vắng mặt trong giờ đã có đủ nguồn có thể tính là 0. Giờ thiếu
+    nguồn mang trạng thái unknown và ảnh hưởng baseline.
+
+11. event_id, snapshot_id và run_id khác gì?
+    Event ID ghim một dòng nguồn. Snapshot ID ghim một bộ file.
+    Run ID nhận diện một lần xử lý. Cùng snapshot có nhiều run.
+
+12. Spark chạy phân tán đoạn nào?
+    Chỉ Spark executors và task ghi Parquet qua staging MinIO.
+    Parser và một phần tổng hợp vẫn chạy trên driver/runner.
+    Dùng Spark app ID và log task của đúng run để trình bày.
+
+13. Kafka partition và offset dùng để làm gì?
+    Partition cho phép song song và có thứ tự riêng. Offset là vị trí
+    trong partition. So end offset với commit của Spark để đo lag.
+
+14. Replay có phải nguồn Wikimedia live không?
+    Replay phát lại dump lịch sử theo tốc độ mô phỏng. Event time là
+    giờ của dữ liệu gốc. Send time là thời điểm phát để đo vận hành.
+
+15. Biết Spark đã đọc hết Kafka bằng gì?
+    Receipt có ACK và offsets cuối. Đối chiếu với offsets committed,
+    ledger và tổng kỳ vọng sau drain. Mở summary của đúng run.
+
+16. Nếu consumer chết giữa batch thì xử lý lặp thế nào?
+    Dùng checkpoint cũ cùng RUN, topic và cấu hình. Kết quả tạm ghi
+    theo batch ID, retry kiểm nội dung. Dedup và kiểm finalized giúp
+    xác nhận không thiếu hoặc trùng trong kịch bản thử.
+
+17. Vì sao history và replay dùng hai bảng?
+    Hai nhánh xử lý cùng raw theo hai cách. Bảng riêng giữ provenance
+    từng run. Muốn so kết quả, ghép theo project và giờ, kiểm khóa,
+    count và views. Cộng chung sẽ tính hai bản của cùng lượt xem.
+
+18. Loader chạy lại làm tăng dữ liệu không?
+    Loader kiểm artifact cũ và có thể trả ALREADY_PUBLISHED. Khi cần
+    công bố, ghi staging rồi replace partition của đúng snapshot/run.
+    Mở log load/reload để kiểm số dòng và total views.
+
+19. Tại sao dùng Parquet? Nhóm dùng Iceberg ở đâu?
+    Parquet là định dạng theo cột có nén và hỗ trợ pruning theo
+    layout. Repo dùng Parquet cùng manifest. Iceberg là lớp quản lý
+    bảng trong kiến trúc tham chiếu của đề, có thêm metadata/commit.
+
+20. Chứng minh aggregate nhanh hơn bằng gì?
+    Dùng cùng câu hỏi SQL, snapshot, window và kết quả. Chỉ warm-up,
+    số lần lặp, latency và rows/bytes scanned. Nói rõ chi phí tạo
+    aggregate và lưu thêm dữ liệu.
+
+21. Khi nào partition theo giờ có lợi?
+    Query một giờ có thể bỏ qua file ngoài giờ. Query cả ngày có thể
+    mở nhiều file nhỏ. Dùng benchmark A/B của chính dataset để kết luận.
+
+22. Thêm worker sao không nhanh gấp đôi?
+    Nêu khâu đọc/ghi, startup, shuffle, phần driver và tài nguyên
+    chia sẻ. So cùng workload và dùng executor log để giải thích speedup.
+
+23. Tốc độ replay nào thì hệ thống bắt đầu tụt?
+    Mở số liệu rate và lag của các factor đã đo. Đọc tốc độ ACK và xử
+    lý, xem lag trong lúc producer còn hoạt động. Nếu workload quá ngắn
+    thì nói rõ chưa xác định ngưỡng.
+
+24. Score Attention tính ra sao?
+    So views tại giờ hiện tại với mean và độ lệch chuẩn của 168 giờ
+    trước. Nêu epsilon, ngưỡng views 50 và score 3. Chỉ trạng thái
+    baseline ready và cách xử lý giờ thiếu.
+
+25. Case burst lịch sử thật của nhóm là trường hợp nào?
+    Chuẩn bị title, project, snapshot, series trước/sau, score, giờ
+    bắt đầu/kết thúc và cách phân loại. Nêu dữ liệu thật hay fixture
+    theo đúng artifact của case.
+
+26. Dashboard lọc cả ngày sao chỉ có một mốc?
+    Khoảng chart dài một ngày có thể chỉ có một giờ nguồn. Mở
+    Hourly overview, utc_window và hours_with_rows để kiểm độ phủ.
+
+27. Chạy lượt mới rồi copy mục 1 có thấy kết quả mới?
+    Mục 1 dùng namespace và ID đã nhập. Lượt mới có session.sh và
+    history-dashboard.json. Nạp đúng session và kiểm tiêu đề dashboard.
+
+28. Thầy clone repo phải dùng lệnh nào?
+    Mở README và guide Windows. Chỉ cách chuẩn bị Kubernetes, nạp
+    image, tạo .env local và chạy mục 2–6. Giải thích chọn smoke để
+    kiểm đường chạy, pilot để dùng dữ liệu thật và nơi đọc evidence.
+
+29. AI đã hỗ trợ phần nào?
+    Nói đúng công cụ, vị trí và mục đích đã dùng. Sau đó chỉ phần
+    nhóm đã kiểm chứng, một quyết định của mình và log/code giải thích
+    quyết định đó.
+
+30. Hạn chế lớn nhất là gì?
+    Nêu giới hạn đã quan sát, ví dụ RAM driver, đĩa, tài nguyên dùng
+    chung của laptop hoặc sweep quá ngắn. Nối mỗi giới hạn với số
+    liệu và phạm vi kết luận tương ứng.
