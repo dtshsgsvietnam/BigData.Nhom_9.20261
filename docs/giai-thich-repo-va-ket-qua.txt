@@ -524,21 +524,24 @@ của một máy ở điều kiện kind local.
   - Lượt final-1208-193320 đã có 240 file .gz nguồn ở ổ G, tổng
     11.273.469.522 bytes (11,27 GB, khoảng 10,50 GiB). Manifest local
     xác nhận 240/240 giờ và đủ coverage, và đã kiểm lại đủ raw/manifest
-    trên MinIO sau khi khởi động lại Docker. Đây là số đo raw. Lượt
-    này còn cần kết quả batch và Attention trọn phạm vi.
+    trên MinIO sau khi khởi động lại Docker. History hist-compact-240h
+    đọc từng file bằng ClickHouse Local, đếm đủ 2.011.344.472 views EN/VI.
+    Kết quả lưu trên ClickHouse và dashboard số 2 trong namespace
+    wao-final-1208-193320. Cả 9 biểu đồ/bảng đã đối chiếu dữ liệu trả về.
   - Pilot pilot-1208-222856 có một giờ Wikimedia thật, 1.946.543 bản
     ghi và 7.818.116 views. Spark ghi thành công 9 file Parquet staging,
     runner hết RAM sau bước này. Đọc lại Parquet Spark cho số liệu
     khớp với lượt PyArrow tham chiếu đã nạp Superset. Bài đo ClickHouse
     detail/aggregate có kết quả giống nhau. ID và cách chạy lại ở mục
     4.4 của docs/huong-dan-demo-windows.txt.
-  - Driver và Attention có đoạn đưa tập dữ liệu lớn vào RAM. Code
-    hiện tại cần kiểm tài nguyên trước khi chạy đủ 240 giờ trên máy
-    này. Sau khi hoàn tất mới ghi curated bytes, kỳ phân tích, case
-    burst và kết quả benchmark của lượt 10 ngày.
-  - PB-405 đã kiểm thuật toán bằng fixture tổng hợp. Trang 12 của đề
-    yêu cầu ít nhất một historical attention burst. Nhóm cần mở
-    case trên dữ liệu lịch sử thật và ghi rõ provenance của nó.
+  - Đường xử lý 10 ngày chia theo giờ để vừa RAM. Tổng hợp giờ, ngày
+    và thứ hạng dùng đủ dữ liệu EN/VI. Attention chấm điểm 123 trang
+    thuộc Top 20 theo ngày và các trang minh họa, với 168 giờ lịch sử
+    nền cho mỗi điểm. Chỉ số benchmark Spark/Kafka nằm ở các lượt riêng.
+  - PB-405 có ca lịch sử thật Sebastian_Croft (EN). Burst kéo dài
+    13 giờ ngày 01/10/2026 UTC, đạt 132.428 views ở giờ đỉnh, với nền
+    101,27 views/giờ. Mục 4.2 trong guide Windows dẫn tới bằng chứng
+    từ đúng snapshot và chỉ cách mở biểu đồ lúc bảo vệ.
 
 
 8. CHUẨN BỊ NỘP BÀI VÀ TRÌNH BÀY

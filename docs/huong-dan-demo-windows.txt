@@ -27,6 +27,42 @@ Sơ đồ của buổi demo
 1. XEM LẠI KẾT QUẢ ĐÃ CHUẨN BỊ
 ===============================
 
+1.1 Mở dashboard 10 ngày để bảo vệ
+
+Lượt final-1208-193320, history hist-compact-240h, có dữ liệu Wikimedia
+EN/VI từ 24/09/2026 00:00 UTC đến trước 04/10/2026 00:00 UTC.
+Dashboard đã lưu tại http://127.0.0.1:18089/superset/dashboard/2/.
+Mở Docker Desktop và chờ engine Linux sẵn sàng. Trong PowerShell,
+chạy các lệnh sau để lấy link và mở đường truyền tới Superset.
+
+[POWERSHELL]
+Set-Location 'G:\BigData.Nhom_9.20261'
+$waoKubeconfig = 'data/platform-lab/kind/kubeconfig'
+$waoNamespace = 'wao-final-1208-193320'
+$waoEvidence = 'data/platform-lab/evidence-final-1208-193320/compact-history/hist-compact-240h'
+$waoDashboard = Get-Content "$waoEvidence/dashboard.json" -Raw -Encoding UTF8 | ConvertFrom-Json
+"http://127.0.0.1:18089/superset/dashboard/$($waoDashboard.dashboard_id)/"
+kubectl --kubeconfig $waoKubeconfig -n $waoNamespace port-forward svc/superset 18089:8088
+[HẾT KHỐI]
+
+Mở link in ra và giữ tab PowerShell mở. Nếu cổng 18089 đã forward tới
+đúng namespace thì dùng link luôn. Đăng nhập admin với giá trị
+WAO_SUPERSET_ADMIN_PASSWORD trong data/platform-lab/.env trên máy.
+ClickHouse lưu số liệu và Superset lưu dashboard trên PVC của
+namespace. Khi Docker khởi động lại, đợi các pod Ready rồi mở lại
+port-forward. Nếu docker ps -a báo hai container kind là Exited, dùng
+docker start wao-platform-control-plane wao-platform-worker và đợi
+kubectl get nodes báo Ready. Khi xem kết quả đã lưu, dừng ở mục 1.
+
+Biểu đồ cột Hourly batch views dùng toàn bộ 240 giờ và hai ngôn ngữ.
+Daily traffic (UTC) có 10 ngày, hai dòng EN/VI mỗi ngày. Hourly Top 4
+và Daily Top 4 cho xem các trang dẫn đầu theo từng khoảng UTC.
+Attention ranked by score sử dụng 7 ngày làm nền và 3 ngày để chấm
+điểm, trên 123 trang thuộc Top 20 theo ngày và các trang minh họa.
+Đổi UTC sang giờ Việt Nam bằng cách cộng 7 giờ.
+
+1.2 Mở lượt pilot một giờ hoặc smoke để minh họa
+
 Chọn đúng lượt và giữ namespace/PVC đã lưu. Mở Docker Desktop, đợi kind
 hoạt động. Nếu có session.sh, lấy đường dẫn đúng lượt trong
 data/platform-lab/evidence-<SNAP>/. Dùng session thực của lượt vừa chạy.
@@ -522,23 +558,78 @@ có trong mục 5 docs/run-project.md. Chạy bài layout/scale khi Spark
 đang ở quyền history. Ghi scope, commit/tag, node/worker, số lần lặp
 và log. Dữ liệu smoke cho bằng chứng pipeline/recovery chức năng.
 
-4.2 Lượt 10 ngày và yêu cầu của đề
+4.2 Lượt 10 ngày và cách dựng lại số liệu
 
 final-1208-193320 có 240 file Wikimedia, 11.273.469.522 byte raw,
 [2026-09-24T00:00Z, 2026-10-04T00:00Z). MinIO đã nhận đủ file và
 manifest SHA-256 đã kiểm khớp. Evidence publish và revoke nằm trong
-data/platform-lab/evidence-final-1208-193320. Đây là kết quả ingestion.
-Batch 240 giờ và Attention thật cần kết quả riêng. Runner tại thời
-điểm kiểm có đường code giữ nhiều bản ghi trong RAM; Docker trên máy
-dùng khoảng 15,4 GiB RAM khả dụng. Công bố raw và tính xong toàn bộ
-stat là các mốc riêng.
+data/platform-lab/evidence-final-1208-193320. Trên máy này, history
+hist-compact-240h đọc bản sao đã kiểm checksum của từng file trên ổ G,
+dùng ClickHouse Local tổng hợp lần lượt từng giờ thành Parquet. Bước
+rollup cộng đủ view EN/VI và tính Top 20 giờ/ngày. Bước publish dùng
+loader của repo đưa các bảng vào ClickHouse trong Kubernetes và lưu
+dashboard Superset. Đây là đường history dành cho máy có giới hạn RAM.
+Bằng chứng Spark và Kafka Replay dùng các lượt riêng ở mục 4.4 và 2.6.
 
 10 ngày cho 168 giờ lịch sử nền và 72 giờ phân tích nếu đặt
-ANALYSIS_FROM=2026-10-01T00:00Z. Phạm vi freeze production PB-004 trong
-repo là 336 giờ. Đề khuyến nghị 20–100 GB đã xử lý và EN/VI trong 1–3
-năm tùy hạ tầng. Báo raw, curated, số dòng và workload thực đo. Một
-historical burst thật cần title, dữ liệu nền, views, điểm, thời lượng
-và provenance. Bằng chứng fixture synthetic dùng để kiểm công thức.
+ANALYSIS_FROM=2026-10-01T00:00Z. Attention dùng chuỗi đủ giờ của
+nhóm trang Top 20 từng ngày và các trang minh họa. Tổng traffic và
+bảng xếp hạng được tính từ tất cả bản ghi EN/VI trong snapshot.
+Tổng cộng 2.011.344.472 views, gồm 1.999.351.569 EN và 11.992.903 VI.
+Hai ngôn ngữ đều có thống kê cho đủ 240 giờ. Superset trả đúng dữ liệu
+ClickHouse ở cả 9 biểu đồ/bảng. Attention phân loại 48 trang có burst
+trong nhóm 123 trang theo dõi.
+
+Ca dùng lúc bảo vệ là Sebastian_Croft (EN). Thuật toán ghi nhận burst
+13 giờ, từ 08:00 đến hết giờ 20:00 UTC ngày 01/10/2026. Ở đỉnh 19:00
+UTC, trang có 132.428 views so với trung bình nền 101,27 views/giờ.
+Xem Attention ranked by score và attention/burst_cases.json dưới
+thư mục hist-compact-240h để thấy số đo, chuỗi thời gian và quy tắc.
+
+Phạm vi freeze production PB-004 trong repo là 336 giờ. Đề khuyến nghị
+20–100 GB đã xử lý và EN/VI trong 1–3 năm tùy hạ tầng. Khi báo cáo
+lượt demo, ghi số byte raw, số giờ, engine và phạm vi Attention thực tế.
+
+Muốn dựng lại trên cùng máy, từ repo root trong PowerShell, chạy ba
+bước dưới. Dùng Python 3.11 trở lên. Nếu đã có kết quả ở mục 1.1 thì
+chỉ cần chạy lại các bước này khi muốn kiểm quy trình.
+
+[POWERSHELL]
+$waoSnapshot = 'final-1208-193320'
+$waoNamespace = "wao-$waoSnapshot"
+$waoKubeconfig = 'data/platform-lab/kind/kubeconfig'
+$waoRaw = (Resolve-Path "data/platform-lab/download-store-$waoSnapshot/wao/raw/snapshots/$waoSnapshot/manifest.json").Path
+$waoWork = "data/platform-lab/evidence-$waoSnapshot/compact-history"
+
+# 1. Parquet từng giờ. Lượt chạy tiếp dùng lại các file đã hoàn tất.
+python scripts/compact_history_scan.py --manifest $waoRaw --output $waoWork --workers 3
+if ($LASTEXITCODE -ne 0) { throw 'Kiểm tra lỗi scan trước khi chạy bước 2' }
+
+# 2. Gom tổng theo giờ/ngày, Top 20 và chuỗi cho Attention.
+python scripts/compact_history_rollup.py --manifest $waoRaw --output $waoWork
+if ($LASTEXITCODE -ne 0) { throw 'Kiểm tra lỗi rollup trước khi chạy bước 3' }
+
+# 3. Nạp bảng và lưu dashboard trong namespace đã dựng.
+$waoWork = (Resolve-Path $waoWork).Path
+$waoEnv = (Resolve-Path 'data/platform-lab/.env').Path
+$waoScript = (Resolve-Path 'scripts/publish_compact_history.py').Path
+$waoClickHouse = kubectl --kubeconfig $waoKubeconfig -n $waoNamespace get svc clickhouse -o 'jsonpath={.spec.clusterIP}'
+$waoSuperset = kubectl --kubeconfig $waoKubeconfig -n $waoNamespace get svc superset -o 'jsonpath={.spec.clusterIP}'
+$waoNode = kubectl --kubeconfig $waoKubeconfig -n $waoNamespace get pods -l app.kubernetes.io/name=clickhouse -o 'jsonpath={.items[0].spec.nodeName}'
+docker run --rm --memory=1400m --network "container:$waoNode" `
+  --mount "type=bind,source=$waoWork,target=/work" `
+  --mount "type=bind,source=$waoRaw,target=/raw-manifest.json,readonly" `
+  --mount "type=bind,source=$waoEnv,target=/wao-serving.env,readonly" `
+  --mount "type=bind,source=$waoScript,target=/repo/scripts/publish_compact_history.py,readonly" `
+  wao-jobs:0a42b30 python3 /repo/scripts/publish_compact_history.py `
+  --work /work --manifest /raw-manifest.json --run-id hist-compact-240h `
+  --analysis-from 2026-10-01T00:00:00Z --env-file /wao-serving.env `
+  --clickhouse "http://$($waoClickHouse):8123" --superset "http://$($waoSuperset):8088"
+[HẾT KHỐI]
+
+Đọc coverage.json và dashboard.json trong thư mục hist-compact-240h
+để đối chiếu số giờ và ID dashboard. Giữ cùng raw manifest và thư
+mục compact-history để dùng lại kết quả từng giờ nếu bị ngắt.
 
 4.3 Buổi demo trên lớp
 
@@ -550,7 +641,7 @@ minh triển khai, rồi chỉ Spark app ID và log task. Xem thêm
 docs/giai-thich-repo-va-ket-qua.txt để ôn kiến trúc và câu hỏi bảo vệ.
 
 Với quỹ chuẩn bị khoảng 2 giờ, tới sớm kiểm trình chiếu, bật Docker,
-mở sẵn History pilot thật và dashboard smoke/replay. Tập lại đường
+mở sẵn History 10 ngày và dashboard smoke/replay. Tập lại đường
 mở kết quả bằng mục 1 và để sẵn evidence. Dành phần chiếu 10 phút
 cho kiến trúc, một manifest, thống kê batch, replay/phục hồi và số
 đo; chuẩn bị thêm 5 phút hỏi đáp theo thông báo. Chạy smoke trực tiếp
@@ -620,14 +711,14 @@ thay đổi theo tài nguyên và cache của máy.
     - Dựng local Kubernetes bằng kind theo xác nhận thầy. Node/pod/PVC
       và thực thi task trong log Spark đã kiểm tra.
     - Ingestion 10 ngày và snapshot có đủ 240 file/manifest trên MinIO.
+      History EN/VI đủ 240 giờ đã nạp và kiểm 9 biểu đồ/bảng Superset.
+      Có ca burst thật trong nhóm 123 trang theo dõi ở mục 4.2.
     - Thống kê Wikimedia thật một giờ và dashboard History, phép đo
       ClickHouse detail/aggregate khớp kết quả.
     - Lượt smoke riêng có replay, kiểm khớp history và kết quả phục hồi
       checkpoint. Một số phép đo layout và scale có evidence trong repo.
 
   Hoàn thiện trước báo cáo cuối
-    - Một ca burst lịch sử thật với baseline, score và thời lượng;
-      chạy workload đủ độ phủ ngày/tuần cho kết luận phân tích.
     - Bộ benchmark có phạm vi đủ ý nghĩa, gồm scale nhiều cấu hình
       worker, replay-rate đủ để quan sát backlog và recovery cùng
       điều kiện so sánh rõ. Ghi dataset, máy, config và run IDs.
