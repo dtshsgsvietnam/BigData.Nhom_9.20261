@@ -27,6 +27,34 @@ Sơ đồ của buổi demo
 1. XEM LẠI KẾT QUẢ ĐÃ CHUẨN BỊ
 ===============================
 
+Mở dashboard 30 ngày
+
+Lượt month-20260924-30d, history hist-compact-720h, dùng dữ liệu
+Wikimedia EN/VI từ 24/09/2026 00:00 UTC đến trước 24/10/2026 00:00 UTC.
+Đủ 720 giờ, tổng 5.877.792.009 views EN/VI. ClickHouse Local tổng hợp
+theo từng giờ. Raw lưu trên MinIO là 33,47 GB gzip, tương ứng 119,28 GB
+đầu vào giải nén trước khi lọc ngôn ngữ.
+Dashboard đã lưu tại http://127.0.0.1:18090/superset/dashboard/1/.
+Mở Docker Desktop và chờ cụm kind sẵn sàng. Dùng PowerShell để lấy
+đường dẫn dashboard đã lưu và mở cổng Superset.
+
+[POWERSHELL]
+Set-Location 'G:\BigData.Nhom_9.20261'
+$waoEvidence = 'data/platform-lab/evidence-month-20260924-30d/compact-history/hist-compact-720h'
+$waoDashboard = Get-Content "$waoEvidence/dashboard.json" -Raw -Encoding UTF8 | ConvertFrom-Json
+"http://127.0.0.1:18090/superset/dashboard/$($waoDashboard.dashboard_id)/"
+kubectl --kubeconfig data/platform-lab/kind/kubeconfig -n wao-month-20260924-30d port-forward svc/superset 18090:8088
+[HẾT KHỐI]
+
+Mở link in ra và giữ tab đang forward. Nếu cổng 18090 đã forward tới
+namespace này thì mở link trực tiếp. Đăng nhập Superset bằng admin và
+giá trị WAO_SUPERSET_ADMIN_PASSWORD trong data/platform-lab/.env.
+Số giờ, views và dung lượng thực đo nằm trong dataset-size.json tại
+thư mục bằng chứng trên. Xem long-tail-30d.json ở thư mục compact-history
+để trình bày tỷ lệ lượt xem của các nhóm trang dẫn đầu. Dữ liệu và
+dashboard nằm trên các volume của cụm nên mục này chỉ cần mở lại cổng
+khi chuẩn bị bảo vệ.
+
 1.1 Mở dashboard 10 ngày để bảo vệ
 
 Lượt final-1208-193320, history hist-compact-240h, có dữ liệu Wikimedia

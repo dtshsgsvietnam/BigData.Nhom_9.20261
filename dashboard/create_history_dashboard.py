@@ -50,9 +50,11 @@ def register_table(admin, client, database, title, query, columns, order, limit)
 
 def run(args):
     snapshot, run_id = identity(args.snapshot), identity(args.run_id)
-    start, end = (datetime.strptime(value, "%Y-%m-%dT%H:00:00Z").isoformat(sep=" ")
-                  for value in (args.start, args.end))
-    require(start < end and 1 <= args.top_n <= 100, "Invalid UTC range or TopN")
+    start_utc, end_utc = (datetime.strptime(value, "%Y-%m-%dT%H:00:00Z")
+                          for value in (args.start, args.end))
+    require(start_utc < end_utc and 1 <= args.top_n <= 100, "Invalid UTC range or TopN")
+    start, end = start_utc.isoformat(sep=" "), end_utc.isoformat(sep=" ")
+    hours = int((end_utc - start_utc).total_seconds() // 3600)
     scope = (f"snapshot_id = '{snapshot}' AND run_id = '{run_id}' AND branch = 'history' "
              f"AND event_time >= toDateTime('{start}', 'UTC') AND event_time < toDateTime('{end}', 'UTC')")
     hourly = (f"FROM {TABLE} WHERE {scope} AND schema_version = '{VERSION}' AND metric = '{METRIC}' "
@@ -71,11 +73,14 @@ def run(args):
     key_parts = ["history-views-v1", snapshot, run_id, start, end, args.project, page, args.top_n, args.include_attention]
     key = hashlib.sha256(json.dumps(key_parts).encode()).hexdigest()[:16]
     label = f"{snapshot[:70]} · {run_id[:70]}"
+    # The two project rows per hour must fit across the entire dashboard window.
+    overview_limit = min(10000, max(2000, hours * 2))
+    ranked_limit = min(10000, max(2000, hours * 2 * args.top_n))
     overview = (f"SELECT {HOUR}, project, views {hourly}",
-                ["hour_utc", "project", "views"], [("hour_utc", True), ("project", True)], 2000)
+                ["hour_utc", "project", "views"], [("hour_utc", True), ("project", True)], overview_limit)
     top_pages = (f"SELECT {HOUR}, project, rank, page_title, views {top}",
                  ["hour_utc", "project", "rank", "page_title", "views"],
-                 [("hour_utc", True), ("project", True), ("rank", True)], 2000)
+                 [("hour_utc", True), ("project", True), ("rank", True)], ranked_limit)
     page_detail = (f"""SELECT {HOUR}, project, page_title, views, desktop_views, mobile_views {page_data}
         AND metric = '{PAGES}' AND schema_version = '{VERSIONS[PAGES]}'
         AND project = '{args.project}' AND page_title = {page_literal}""",
