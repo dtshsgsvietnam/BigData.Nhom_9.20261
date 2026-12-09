@@ -150,7 +150,7 @@ def publish(args):
         write_json(target / "load_attention.json", load_attention(client, attention / "attention_summary.json"))
         print(f"Loaded Attention for {selected_count} tracked pages", flush=True)
 
-    # Four ranks per hour keep all ten days visible within the standard table's 2,000-row limit.
+    # Show four ranks per period in the dashboard while retaining the Top 20 in Parquet.
     chart = create_dashboard(SimpleNamespace(
         snapshot=snapshot, run_id=run_id, start=start, end=end, project="en", page=None,
         top_n=4, include_attention=include_attention, env_file=args.env_file,
