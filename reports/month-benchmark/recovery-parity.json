@@ -1,0 +1,15 @@
+{
+  "status": "MATCH",
+  "missing_windows": 0,
+  "missing_project_windows": [],
+  "extra_project_windows": [],
+  "changed_project_windows": [],
+  "duplicate_output_keys": 0,
+  "baseline_duplicate_output_keys": 0,
+  "baseline_rows": 2,
+  "recovered_rows": 2,
+  "baseline_views": 2144915,
+  "recovered_views": 2144915,
+  "baseline_source_events": 513339,
+  "recovered_source_events": 513339
+}

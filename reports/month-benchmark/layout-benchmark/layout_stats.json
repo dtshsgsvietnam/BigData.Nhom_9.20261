@@ -1,0 +1,86 @@
+{
+  "layout_a": {
+    "name": "date_project",
+    "stats": {
+      "file_count": 2,
+      "partition_count": 2,
+      "total_bytes": 517596179,
+      "min_file_bytes": 6851371,
+      "median_file_bytes": 258798089.5,
+      "max_file_bytes": 510744808,
+      "mean_file_bytes": 258798089.5
+    }
+  },
+  "layout_b": {
+    "name": "date_hour_project",
+    "stats": {
+      "file_count": 6,
+      "partition_count": 6,
+      "total_bytes": 517821561,
+      "min_file_bytes": 1916171,
+      "median_file_bytes": 86295829.0,
+      "max_file_bytes": 170443892,
+      "mean_file_bytes": 86303593.5
+    }
+  },
+  "scan_stats_by_query": {
+    "Q1_single_hour_project": {
+      "layout_a": {
+        "total_files": 2,
+        "files_scanned": 1,
+        "files_pruned": 1,
+        "pruning_ratio": 0.5,
+        "total_bytes": 517596179,
+        "bytes_scanned": 510744808
+      },
+      "layout_b": {
+        "total_files": 6,
+        "files_scanned": 1,
+        "files_pruned": 5,
+        "pruning_ratio": 0.833333,
+        "total_bytes": 517821561,
+        "bytes_scanned": 170443892
+      }
+    },
+    "Q2_full_day_project_sum": {
+      "layout_a": {
+        "total_files": 2,
+        "files_scanned": 1,
+        "files_pruned": 1,
+        "pruning_ratio": 0.5,
+        "total_bytes": 517596179,
+        "bytes_scanned": 510744808
+      },
+      "layout_b": {
+        "total_files": 6,
+        "files_scanned": 3,
+        "files_pruned": 3,
+        "pruning_ratio": 0.5,
+        "total_bytes": 517821561,
+        "bytes_scanned": 510689576
+      }
+    },
+    "Q3_multi_day_topn": {
+      "layout_a": {
+        "total_files": 2,
+        "files_scanned": 1,
+        "files_pruned": 1,
+        "pruning_ratio": 0.5,
+        "total_bytes": 517596179,
+        "bytes_scanned": 510744808
+      },
+      "layout_b": {
+        "total_files": 6,
+        "files_scanned": 3,
+        "files_pruned": 3,
+        "pruning_ratio": 0.5,
+        "total_bytes": 517821561,
+        "bytes_scanned": 510689576
+      }
+    }
+  },
+  "interpretation": {
+    "pruning_tradeoff": "An hour partition can prune other hours of the same date for Q1. A broad scan may open more files. Use the per-query file counts and bytes above to see whether either effect occurred on this snapshot. A one-hour sample cannot demonstrate hour-of-day pruning.",
+    "cluster_caveat": "Local OS filesystem overhead differs from S3/MinIO object-listing & HTTP GET latency; re-run on Spark + MinIO (PB-202/PB-203) before finalizing PB-903 cluster comparison."
+  }
+}

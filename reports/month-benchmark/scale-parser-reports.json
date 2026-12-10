@@ -1,0 +1,164 @@
+[
+  {
+    "filename": "pageviews-20260924-010000.gz",
+    "sha256": "7278222614d0c332203bb2337af004acdb414c4f53edb2237635b39f5cb84a8e",
+    "size_bytes": 38369411,
+    "event_time": "2026-09-24T00:00:00Z",
+    "event_end_time": "2026-09-24T01:00:00Z",
+    "total_lines": 4394116,
+    "accepted": 2053352,
+    "rejected": 332,
+    "excluded": 2340432,
+    "rejected_by_reason": {
+      "invalid_title": 332
+    },
+    "records_by_raw_project": {
+      "en": 961193,
+      "en.m": 1070673,
+      "vi": 8511,
+      "vi.m": 12975
+    },
+    "views_by_raw_project": {
+      "en": 2515531,
+      "en.m": 5729199,
+      "vi": 12556,
+      "vi.m": 25112
+    },
+    "total_views": 8282398
+  },
+  {
+    "filename": "pageviews-20260924-020000.gz",
+    "sha256": "090cfcb03048f99726d0e9ae21ff18bde8e1a5b0c170e4784f5a3de1c4ec4d72",
+    "size_bytes": 38099019,
+    "event_time": "2026-09-24T01:00:00Z",
+    "event_end_time": "2026-09-24T02:00:00Z",
+    "total_lines": 4364975,
+    "accepted": 2061996,
+    "rejected": 338,
+    "excluded": 2302641,
+    "rejected_by_reason": {
+      "invalid_title": 338
+    },
+    "records_by_raw_project": {
+      "en": 946327,
+      "en.m": 1087588,
+      "vi": 12935,
+      "vi.m": 15146
+    },
+    "views_by_raw_project": {
+      "en": 2506349,
+      "en.m": 6115253,
+      "vi": 21120,
+      "vi.m": 30368
+    },
+    "total_views": 8673090
+  },
+  {
+    "filename": "pageviews-20260924-030000.gz",
+    "sha256": "73d76e02315070333ddbde8f38fdc90fb7c5836c16eee07d525d53949cda5af8",
+    "size_bytes": 38319737,
+    "event_time": "2026-09-24T02:00:00Z",
+    "event_end_time": "2026-09-24T03:00:00Z",
+    "total_lines": 4381125,
+    "accepted": 2057071,
+    "rejected": 335,
+    "excluded": 2323719,
+    "rejected_by_reason": {
+      "invalid_title": 335
+    },
+    "records_by_raw_project": {
+      "en": 935325,
+      "en.m": 1090981,
+      "vi": 14609,
+      "vi.m": 16156
+    },
+    "views_by_raw_project": {
+      "en": 2472317,
+      "en.m": 6013470,
+      "vi": 23703,
+      "vi.m": 32433
+    },
+    "total_views": 8541923
+  },
+  {
+    "filename": "pageviews-20260924-040000.gz",
+    "sha256": "5be35432af7d116a2cfd7c1aea1900f2f01fe94b4e2d6eb4f3a9146a902f359f",
+    "size_bytes": 39766341,
+    "event_time": "2026-09-24T03:00:00Z",
+    "event_end_time": "2026-09-24T04:00:00Z",
+    "total_lines": 4520137,
+    "accepted": 2031272,
+    "rejected": 340,
+    "excluded": 2488525,
+    "rejected_by_reason": {
+      "invalid_title": 340
+    },
+    "records_by_raw_project": {
+      "en": 933373,
+      "en.m": 1063986,
+      "vi": 17039,
+      "vi.m": 16874
+    },
+    "views_by_raw_project": {
+      "en": 2386406,
+      "en.m": 5487620,
+      "vi": 27194,
+      "vi.m": 34150
+    },
+    "total_views": 7935370
+  },
+  {
+    "filename": "pageviews-20260924-050000.gz",
+    "sha256": "3f338edc67e23ef462a37ceccb99fb1c9a3b48aa465b43f932dbc447d4a9ed86",
+    "size_bytes": 40319678,
+    "event_time": "2026-09-24T04:00:00Z",
+    "event_end_time": "2026-09-24T05:00:00Z",
+    "total_lines": 4576102,
+    "accepted": 1921465,
+    "rejected": 346,
+    "excluded": 2654291,
+    "rejected_by_reason": {
+      "invalid_title": 346
+    },
+    "records_by_raw_project": {
+      "en": 870015,
+      "en.m": 1019764,
+      "vi": 14232,
+      "vi.m": 17454
+    },
+    "views_by_raw_project": {
+      "en": 2126054,
+      "en.m": 4889880,
+      "vi": 21596,
+      "vi.m": 35595
+    },
+    "total_views": 7073125
+  },
+  {
+    "filename": "pageviews-20260924-060000.gz",
+    "sha256": "0eb8000f5ed12961921472ff5f0e08d1b6d993593dbba0610ee3f1b28b7da44a",
+    "size_bytes": 42892778,
+    "event_time": "2026-09-24T05:00:00Z",
+    "event_end_time": "2026-09-24T06:00:00Z",
+    "total_lines": 4889863,
+    "accepted": 1889311,
+    "rejected": 346,
+    "excluded": 3000206,
+    "rejected_by_reason": {
+      "invalid_title": 346
+    },
+    "records_by_raw_project": {
+      "en": 872245,
+      "en.m": 985963,
+      "vi": 11172,
+      "vi.m": 19931
+    },
+    "views_by_raw_project": {
+      "en": 2047690,
+      "en.m": 4415402,
+      "vi": 15907,
+      "vi.m": 41892
+    },
+    "total_views": 6520891
+  }
+]

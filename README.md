@@ -4,11 +4,11 @@
 
 Phân tích cách mức độ chú ý trên Wikipedia thay đổi theo thời gian bằng dữ liệu pageview theo giờ, đồng thời đánh giá hệ thống batch/stream về tính đúng, tốc độ, khả năng mở rộng và phục hồi sau lỗi.
 
-**Tình trạng tài liệu:** bản thiết kế và kế hoạch cập nhật ngày 10/11/2026. Các công nghệ, đường dữ liệu và checklist dưới đây là mục tiêu triển khai; chưa xác nhận chúng đã hoạt động trong repository hiện tại. Tiến độ thực tế được cập nhật trên issue board.
+**Kết quả đã kiểm chứng.** Nhóm đã triển khai MinIO, Kafka, Spark, ClickHouse và Superset trên cụm Kubernetes kind chạy trên một máy vật lý. Dashboard lịch sử dùng đủ 720 giờ dump Wikimedia, từ 24/09 đến hết 23/10/2026 UTC. Lượt này tổng hợp từng giờ bằng ClickHouse Local rồi nạp kết quả vào ClickHouse trên Kubernetes cho Superset.
 
-- Quản lý công việc: [PRODUCT_BACKLOG.md](./PRODUCT_BACKLOG.md).
-- Nguồn yêu cầu: đề Project Topics 2026, Common Requirements và Project 5.
-- Nhóm triển khai theo các mốc chạy được, tích hợp sớm và tăng dữ liệu dần.
+- [Bằng chứng 30 ngày và benchmark](./reports/month-benchmark/README.md) ghi snapshot, checksum, phạm vi dữ liệu, cấu hình và kết quả đo.
+- [Hướng dẫn demo Windows](./docs/huong-dan-demo-windows.txt) có lệnh mở lại dashboard History và các bước dựng một lượt demo mới.
+- [Backlog và phân công theo vai trò](./PRODUCT_BACKLOG.md) theo dõi các đầu việc theo đề Project 5.
 
 ## 1. Mục tiêu và phạm vi
 
@@ -62,7 +62,7 @@ flowchart TD
 
 ### Nhánh batch
 
-Downloader lưu file nén nguyên gốc vào MinIO. Spark dùng parser chung để chuẩn hóa, tạo curated detail, aggregate và attention output. Dữ liệu lịch sử là kết quả phân tích và là mốc đối chiếu cho replay.
+Downloader lưu file nén nguyên gốc vào MinIO. Luồng batch Spark dùng parser chung để chuẩn hóa và ghi curated detail, sau đó các bước phân tích tạo aggregate và attention output. Lượt History 30 ngày dùng đường tổng hợp từng giờ bằng ClickHouse Local. Trong các lượt kiểm tra replay, batch baseline được dựng từ cùng manifest với producer để đối chiếu kết quả.
 
 ### Nhánh replay
 
@@ -70,7 +70,7 @@ Producer đọc cùng raw snapshot, dùng cùng quy tắc parse/filter và phát
 
 Checkpoint đặt ở storage bền vững, tách khỏi output. Cùng một lần chạy tiếp tục thì dùng lại checkpoint; lần thí nghiệm độc lập phải có `run_id`, output và checkpoint riêng.
 
-MVP ghi Parquet cho các window đã chốt, dùng chế độ Append phù hợp file sink. Cần xác định cách chốt các window cuối khi replay hữu hạn kết thúc và đo riêng độ trễ chốt window. Dashboard phải nói rõ đang hiển thị kết quả đã chốt hay tạm thời. Đường cập nhật tạm thời vào serving chỉ thêm sau khi có quy tắc upsert/retry được kiểm chứng.
+Khi producer phát xong, Spark tiếp tục từ checkpoint để xử lý đến offset cuối trong receipt Kafka. Lượt replay chỉ công bố Parquet sau khi khớp offset, số bản ghi và tổng lượt xem. Dashboard so sánh History/Replay dùng kết quả đã chốt. Thông lượng, Kafka lag và thời gian phục hồi nằm trong hồ sơ benchmark của lượt chạy.
 
 ### Serving và kiểm chứng
 

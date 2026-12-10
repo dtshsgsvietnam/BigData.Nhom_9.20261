@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "scope": "local-pyarrow-layout-ab",
+  "run_id": "layout-benchmark",
+  "snapshot_id": "month-layout-3h",
+  "artifact_checksums_verified": 8,
+  "queries_verified": 3,
+  "total_samples": 42,
+  "correctness": "PASS"
+}

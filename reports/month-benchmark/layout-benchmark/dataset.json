@@ -1,0 +1,11 @@
+{
+  "snapshot_id": "month-layout-3h",
+  "layouts_manifest_path": "/bench/layouts-3h-disk/layouts_manifest.json",
+  "layouts_manifest_sha256": "a50bd9575590a2fe150384d2d94e5d5a18e71a138de42e7e118658c01a43284f",
+  "equivalence_verification": {
+    "status": "PASS",
+    "source_logical_sha256": "c26cff59f98160d964dc6312b5e83551b6e4b6b394da9fffdd4038282ab4920b",
+    "row_count": 6172419,
+    "total_views": 25497411
+  }
+}

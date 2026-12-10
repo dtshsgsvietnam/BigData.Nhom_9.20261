@@ -1,0 +1,9 @@
+NAME                           READY   STATUS    RESTARTS   AGE     IP            NODE                  NOMINATED NODE   READINESS GATES
+clickhouse-688bd5c88b-qvp2f    1/1     Running   0          2m43s   10.244.1.44   wao-platform-worker   <none>           <none>
+kafka-667c4c8499-vhrr8         1/1     Running   0          2m43s   10.244.1.46   wao-platform-worker   <none>           <none>
+minio-8659b4877b-x2nsl         1/1     Running   0          2m43s   10.244.1.47   wao-platform-worker   <none>           <none>
+spark-master-d57b495db-f6n7d   1/1     Running   0          2m43s   10.244.1.37   wao-platform-worker   <none>           <none>
+spark-worker-69b9f6956-s5xv9   1/1     Running   0          2m43s   10.244.1.38   wao-platform-worker   <none>           <none>
+spark-worker-69b9f6956-t8t4f   1/1     Running   0          2m43s   10.244.1.39   wao-platform-worker   <none>           <none>
+superset-69b667d8d9-bl994      1/1     Running   0          2m43s   10.244.1.48   wao-platform-worker   <none>           <none>
+wao-runner-6bc6bcd99c-l7nvp    1/1     Running   0          2m43s   10.244.1.49   wao-platform-worker   <none>           <none>

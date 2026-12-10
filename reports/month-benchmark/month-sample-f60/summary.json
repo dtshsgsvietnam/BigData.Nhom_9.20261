@@ -1,0 +1,28 @@
+{
+  "snapshot_id": "month-rate-quarterhour",
+  "run_id": "month-sample-f60",
+  "topic": "wao-replay-month-sample-f60",
+  "finalized_utc_ns": 1796898235936594624,
+  "source_events": 513339,
+  "views": 2144915,
+  "rows": 2,
+  "duplicate_output_keys": 0,
+  "missing_expected_windows": 0,
+  "recovery": null,
+  "worst_batch_group_p95_send_to_batch_start_ms": 34334.120846,
+  "rate": {
+    "snapshot_id": "month-rate-quarterhour",
+    "run_id": "month-sample-f60",
+    "speed_factor": 60.0,
+    "acked": 513339,
+    "producer_duration_s": 82.748088396,
+    "producer_acked_per_s": 6203.635757038402,
+    "active_samples": 40,
+    "sample_errors": 0,
+    "peak_lag": 150839,
+    "active_lag_slope_records_per_s": 1153.9618189636892,
+    "active_consumed_per_s": 4920.753914215185,
+    "observed_drain_seconds_after_producer": 36.487462416,
+    "drained_observed": true
+  }
+}

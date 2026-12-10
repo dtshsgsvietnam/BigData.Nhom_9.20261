@@ -1,0 +1,61 @@
+{
+  "format_version": "1",
+  "status": "COMPLETE",
+  "scope": "local-pyarrow-layout-ab",
+  "workload_id": "local-parquet-layout-ab-v1",
+  "run_id": "layout-benchmark",
+  "baseline_run_id": "layout-benchmark",
+  "snapshot_id": "month-layout-3h",
+  "compression": "snappy",
+  "fault_injection": false,
+  "started_at_utc": "2026-12-10T10:38:36.869747+00:00",
+  "command": [
+    "python3",
+    "-m",
+    "experiments.layout_benchmark",
+    "--layouts-manifest",
+    "/bench/layouts-3h-disk/layouts_manifest.json",
+    "--workspace",
+    "/bench/layout-benchmark",
+    "--source-revision",
+    "0a42b30d141cb8591c3daf4ec7482895b0e51e8c"
+  ],
+  "git": {
+    "commit": "0a42b30d141cb8591c3daf4ec7482895b0e51e8c",
+    "working_tree_dirty": null,
+    "source": "declared image revision"
+  },
+  "queries": [
+    {
+      "name": "Q1_single_hour_project",
+      "description": "Single-hour point filter on (event_date, event_hour, project)",
+      "event_time": "2026-09-24T01:00:00Z",
+      "event_date": "2026-09-24",
+      "event_hour": "01",
+      "project": "en"
+    },
+    {
+      "name": "Q2_full_day_project_sum",
+      "description": "Full-day hourly rollup for one project (event_date, project)",
+      "event_date": "2026-09-24",
+      "project": "en"
+    },
+    {
+      "name": "Q3_multi_day_topn",
+      "description": "Full-snapshot Top-10 pages for one project (views DESC, page_title ASC)",
+      "project": "en",
+      "top_n": 10
+    }
+  ],
+  "finished_at_utc": "2026-12-10T10:39:15.571308+00:00",
+  "artifacts": {
+    "protocol.json": "1115cdc57f9bc463af95baace76121f9aabf4703fb392ae47dc46758c842df90",
+    "dataset.json": "b96d4fce824c2d8d080ead498843f46bdf8ba8852a4feb8ae4449f641d76f6ce",
+    "machine.json": "fd7a44061e9d9e226d4157cb25e119a548ffdf6be2f2905531175b4850bc2656",
+    "sources.json": "366babd2ae53c907c08d7226caf19dc10c0bdad88c26153bb870810f8a6cd6f8",
+    "measurements.csv": "ea789e317a70020443b9eb93b2c9beee0f33459483632892f9212c49bcfb25db",
+    "correctness.json": "0635e497bd036c441f5bcbce5185673b91d4745484a68640090d2b4f1b7abeb1",
+    "summary.json": "c43ba4c4e4374b5027ec262ce54bb4edfcaf9167fc6788ea49bfad985ad622bd",
+    "layout_stats.json": "5f8079de0a41cc1d2d1c027256909d67dc6d4852f621e9aaf92c2a5a646cc454"
+  }
+}

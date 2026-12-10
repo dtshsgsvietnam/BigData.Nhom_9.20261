@@ -1,0 +1,30 @@
+[
+  {
+    "schema_version": "pageviews-hourly-v1",
+    "metric": "hourly_project_views",
+    "snapshot_id": "month-rate-quarterhour",
+    "run_id": "hist-month-rate-sample",
+    "branch": "history",
+    "event_time": "2026-09-24T00:00:00Z",
+    "event_end_time": "2026-09-24T01:00:00Z",
+    "project": "en",
+    "access": "all",
+    "views": 2135837,
+    "source_event_count": 507967,
+    "status": "finalized"
+  },
+  {
+    "schema_version": "pageviews-hourly-v1",
+    "metric": "hourly_project_views",
+    "snapshot_id": "month-rate-quarterhour",
+    "run_id": "hist-month-rate-sample",
+    "branch": "history",
+    "event_time": "2026-09-24T00:00:00Z",
+    "event_end_time": "2026-09-24T01:00:00Z",
+    "project": "vi",
+    "access": "all",
+    "views": 9078,
+    "source_event_count": 5372,
+    "status": "finalized"
+  }
+]

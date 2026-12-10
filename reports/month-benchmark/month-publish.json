@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "snapshot_id": "month-20260924-30d",
+  "hours": 720,
+  "bytes": 33468183182,
+  "manifest_sha256": "05b949f2e39cd4ca00fcf18a2592a2a85dc6b28106a094111eec3a7b6fa70fa7",
+  "manifest_uri": "s3://wao/raw/snapshots/month-20260924-30d/manifest.json",
+  "uploaded": 720
+}

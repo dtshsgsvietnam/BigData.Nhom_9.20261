@@ -1,0 +1,15 @@
+{
+  "snapshot_id": "month-rate-quarterhour",
+  "run_id": "month-sample-f60",
+  "speed_factor": 60.0,
+  "acked": 513339,
+  "producer_duration_s": 82.748088396,
+  "producer_acked_per_s": 6203.635757038402,
+  "active_samples": 40,
+  "sample_errors": 0,
+  "peak_lag": 150839,
+  "active_lag_slope_records_per_s": 1153.9618189636892,
+  "active_consumed_per_s": 4920.753914215185,
+  "observed_drain_seconds_after_producer": 36.487462416,
+  "drained_observed": true
+}

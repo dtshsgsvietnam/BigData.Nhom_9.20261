@@ -1,0 +1,19 @@
+{
+  "machine_id": "abfcf75b23b4",
+  "os": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+  "architecture": "x86_64",
+  "processor": "x86_64",
+  "logical_cpu_count": 22,
+  "total_ram_bytes": 16561897472,
+  "python": "3.10.12 (main, Mar  3 2026, 11:56:32) [GCC 11.4.0]",
+  "sqlite": "3.37.2",
+  "engine": "pyarrow-dataset-19.0.1",
+  "workers": 1,
+  "pid": 1,
+  "clock": {
+    "name": "perf_counter_ns",
+    "monotonic": true,
+    "resolution_seconds": 1e-09,
+    "implementation": "clock_gettime(CLOCK_MONOTONIC)"
+  }
+}

@@ -13,3 +13,5 @@ infra/platform/**/*.sh text eol=lf
 # Evidence checksums must survive a Windows checkout unchanged.
 reports/pb006/baseline/* -text
 reports/pb105/policies/* -text
+reports/month-benchmark/**/*-manifest.json -text
+reports/month-benchmark/layout-benchmark/* -text

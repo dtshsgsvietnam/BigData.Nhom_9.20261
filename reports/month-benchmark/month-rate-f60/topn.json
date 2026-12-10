@@ -1,0 +1,22 @@
+{
+  "status": "MATCH",
+  "snapshot_id": "month-rate-1h",
+  "history_run": "hist-month-rate-1h",
+  "replay_run": "month-rate-f60",
+  "topic": "wao-replay-month-rate-f60",
+  "top_n": 20,
+  "spark_application_id": "app-20261210094817-0002",
+  "history_rows": 40,
+  "replay_rows": 40,
+  "end_offsets": {
+    "0": 513443,
+    "1": 512229,
+    "2": 513223,
+    "3": 514457
+  },
+  "final_totals_match": true,
+  "duplicate_history_keys": 0,
+  "missing": [],
+  "extra": [],
+  "changed": []
+}

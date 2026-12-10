@@ -1,0 +1,23 @@
+{
+  "snapshot": "month-rate-1h",
+  "history_run": "hist-month-rate-1h",
+  "replay_run": "month-rate-f60",
+  "status": "MATCH",
+  "history": {
+    "rows": 2,
+    "views": 8282398,
+    "keys": 2,
+    "hashes": [
+      "4e06cd94bf38fa4b66b38bb419afa5eea5c7ab8841754fc5cc2fe184c2e331dc"
+    ]
+  },
+  "replay": {
+    "rows": 2,
+    "views": 8282398,
+    "keys": 2,
+    "hashes": [
+      "c6ec0c147060417bfa8952af2beadec4b43eedd8b37f920204e87ba292fb6281"
+    ]
+  },
+  "differences": []
+}

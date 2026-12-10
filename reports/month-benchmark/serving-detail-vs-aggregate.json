@@ -1,0 +1,201 @@
+{
+  "run_id": "serving-detail-vs-aggregate",
+  "git": {
+    "commit": "0a42b30d141cb8591c3daf4ec7482895b0e51e8c",
+    "working_tree_dirty": null,
+    "source": "declared image revision"
+  },
+  "status": "PASS",
+  "scope": "ClickHouse lab comparison",
+  "snapshot_id": "month-layout-3h",
+  "utc_bounds": [
+    "2026-09-24T00:00:00Z",
+    "2026-09-24T03:00:00Z"
+  ],
+  "dataset": {
+    "detail_run": "cur-month-layout-3h",
+    "aggregate_run": "hist-month-layout-3h",
+    "detail": {
+      "rows": 6172419,
+      "views": 25497411,
+      "unique_ids": 6172419
+    },
+    "raw_manifest_sha256": "51470699b4ba37719b5902e20e9e47093d9833a2531de8bbabf01a2f4d612772",
+    "curated_manifest_sha256": "c14bbd875dfaee3446033038082e37547c463e97a6263aae241f0bdb16849e66",
+    "aggregate_manifest_sha256": "7e19873e3e980d4a0a14636104e1fef9658114dc5d3b1b84fccf20319632edbc",
+    "aggregate": {
+      "rows": 6,
+      "views": 25497411,
+      "keys": 6,
+      "hashes": [
+        "4c7204b9436d421ea21e11471f2757df2beb9ebe3847fcca0b859571da7bd613"
+      ],
+      "status": "PUBLISHED",
+      "snapshot_id": "month-layout-3h",
+      "run_id": "hist-month-layout-3h"
+    }
+  },
+  "engine": "25.8.1.5101",
+  "machine": {
+    "os": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+    "architecture": "x86_64",
+    "logical_cpu_count": 22,
+    "total_ram_bytes": 16561897472,
+    "clock": {
+      "name": "perf_counter_ns",
+      "monotonic": true,
+      "resolution_seconds": 1e-09,
+      "implementation": "clock_gettime(CLOCK_MONOTONIC)"
+    }
+  },
+  "config": {
+    "threads": 2,
+    "query_cache": false,
+    "warmup_pairs": 2,
+    "measured_pairs": 5
+  },
+  "correctness": [
+    {
+      "event_time": "2026-09-24 00:00:00",
+      "project": "en",
+      "views": 8244730
+    },
+    {
+      "event_time": "2026-09-24 00:00:00",
+      "project": "vi",
+      "views": 37668
+    },
+    {
+      "event_time": "2026-09-24 01:00:00",
+      "project": "en",
+      "views": 8621602
+    },
+    {
+      "event_time": "2026-09-24 01:00:00",
+      "project": "vi",
+      "views": 51488
+    },
+    {
+      "event_time": "2026-09-24 02:00:00",
+      "project": "en",
+      "views": 8485787
+    },
+    {
+      "event_time": "2026-09-24 02:00:00",
+      "project": "vi",
+      "views": 56136
+    }
+  ],
+  "measurements": {
+    "detail": [
+      {
+        "phase": "warmup",
+        "pair": 1,
+        "duration_ns": 342034310,
+        "read_rows": 6172419,
+        "read_bytes": 395034939
+      },
+      {
+        "phase": "warmup",
+        "pair": 2,
+        "duration_ns": 149938510,
+        "read_rows": 6172419,
+        "read_bytes": 395034939
+      },
+      {
+        "phase": "measured",
+        "pair": 3,
+        "duration_ns": 273554546,
+        "read_rows": 6172419,
+        "read_bytes": 395034939
+      },
+      {
+        "phase": "measured",
+        "pair": 4,
+        "duration_ns": 197489890,
+        "read_rows": 6172419,
+        "read_bytes": 395034939
+      },
+      {
+        "phase": "measured",
+        "pair": 5,
+        "duration_ns": 199190943,
+        "read_rows": 6172419,
+        "read_bytes": 395034939
+      },
+      {
+        "phase": "measured",
+        "pair": 6,
+        "duration_ns": 187665991,
+        "read_rows": 6172419,
+        "read_bytes": 395034939
+      },
+      {
+        "phase": "measured",
+        "pair": 7,
+        "duration_ns": 179305620,
+        "read_rows": 6172419,
+        "read_bytes": 395034939
+      }
+    ],
+    "aggregate": [
+      {
+        "phase": "warmup",
+        "pair": 1,
+        "duration_ns": 5490359,
+        "read_rows": 6,
+        "read_bytes": 580
+      },
+      {
+        "phase": "warmup",
+        "pair": 2,
+        "duration_ns": 5225574,
+        "read_rows": 6,
+        "read_bytes": 580
+      },
+      {
+        "phase": "measured",
+        "pair": 3,
+        "duration_ns": 5172582,
+        "read_rows": 6,
+        "read_bytes": 580
+      },
+      {
+        "phase": "measured",
+        "pair": 4,
+        "duration_ns": 5109332,
+        "read_rows": 6,
+        "read_bytes": 580
+      },
+      {
+        "phase": "measured",
+        "pair": 5,
+        "duration_ns": 7194147,
+        "read_rows": 6,
+        "read_bytes": 580
+      },
+      {
+        "phase": "measured",
+        "pair": 6,
+        "duration_ns": 5190363,
+        "read_rows": 6,
+        "read_bytes": 580
+      },
+      {
+        "phase": "measured",
+        "pair": 7,
+        "duration_ns": 5371603,
+        "read_rows": 6,
+        "read_bytes": 580
+      }
+    ]
+  },
+  "median_ns": {
+    "detail": 197489890,
+    "aggregate": 5190363
+  },
+  "preparation": {
+    "aggregate_compute_seconds": 39.693277,
+    "detail_stage_seconds": 25.043133327
+  }
+}
