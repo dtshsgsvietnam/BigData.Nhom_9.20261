@@ -1,0 +1,111 @@
+{
+  "status": "PASS",
+  "snapshot_id": "month-20260924-30d",
+  "run_id": "hist-compact-720h",
+  "window_utc": [
+    "2026-09-24T00:00:00Z",
+    "2026-10-24T00:00:00Z"
+  ],
+  "raw_manifest_sha256": "05b949f2e39cd4ca00fcf18a2592a2a85dc6b28106a094111eec3a7b6fa70fa7",
+  "complete_hours": 720,
+  "raw_gzip_bytes": 33468183182,
+  "raw_uncompressed_bytes": 119282390554,
+  "raw_scope": "All project codes in Wikimedia dumps before EN/VI filter",
+  "en_vi_hourly_page_aggregate_parquet_bytes": 13784862293,
+  "projects": {
+    "en": {
+      "views": 5841768803,
+      "records": 1447272446
+    },
+    "vi": {
+      "views": 36023206,
+      "records": 20055058
+    }
+  },
+  "long_tail": {
+    "en": {
+      "distinct_pages": 29243808,
+      "total_views": 5841768803,
+      "mean_views_per_page": 199.7609,
+      "median_views_per_page": 3.0,
+      "gini": 0.961053,
+      "top_shares": {
+        "top_1_pct": {
+          "page_count": 292439,
+          "views": 4210299554,
+          "share_of_total_views": 0.720723
+        },
+        "top_5_pct": {
+          "page_count": 1462191,
+          "views": 5306334269,
+          "share_of_total_views": 0.908344
+        },
+        "top_10_pct": {
+          "page_count": 2924381,
+          "views": 5580187307,
+          "share_of_total_views": 0.955222
+        },
+        "top_20_pct": {
+          "page_count": 5848762,
+          "views": 5737948241,
+          "share_of_total_views": 0.982228
+        }
+      },
+      "view_buckets": {
+        "views_eq_1": 10152997,
+        "views_2_to_9": 9872453,
+        "views_10_to_99": 6215388,
+        "views_100_to_999": 2321631,
+        "views_ge_1000": 681339
+      }
+    },
+    "vi": {
+      "distinct_pages": 1556390,
+      "total_views": 36023206,
+      "mean_views_per_page": 23.1454,
+      "median_views_per_page": 1.0,
+      "gini": 0.914852,
+      "top_shares": {
+        "top_1_pct": {
+          "page_count": 15564,
+          "views": 22238164,
+          "share_of_total_views": 0.617329
+        },
+        "top_5_pct": {
+          "page_count": 77820,
+          "views": 30747671,
+          "share_of_total_views": 0.853552
+        },
+        "top_10_pct": {
+          "page_count": 155639,
+          "views": 32878317,
+          "share_of_total_views": 0.912698
+        },
+        "top_20_pct": {
+          "page_count": 311278,
+          "views": 34097808,
+          "share_of_total_views": 0.946551
+        }
+      },
+      "view_buckets": {
+        "views_eq_1": 788005,
+        "views_2_to_9": 571446,
+        "views_10_to_99": 147624,
+        "views_100_to_999": 43919,
+        "views_ge_1000": 5396
+      }
+    }
+  },
+  "dashboard_url": "http://127.0.0.1:18090/superset/dashboard/1/",
+  "dashboard_charts": {
+    "Hourly batch views": 1440,
+    "Hourly overview (UTC)": 1440,
+    "Hourly Top 4": 5760,
+    "Page detail (en)": 720,
+    "Language share": 2,
+    "Daily traffic (UTC)": 60,
+    "Weekly traffic (UTC)": 10,
+    "Daily Top 4 (UTC)": 240,
+    "Attention ranked by score": 20
+  }
+}

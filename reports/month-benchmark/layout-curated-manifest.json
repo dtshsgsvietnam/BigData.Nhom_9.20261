@@ -1,0 +1,209 @@
+{
+  "manifest_version": "curated-manifest-v1",
+  "status": "COMPLETE",
+  "started_at_utc": "2026-12-10T10:29:56.230588+00:00",
+  "finished_at_utc": "2026-12-10T10:31:25.737774+00:00",
+  "duration_seconds": 89.508338,
+  "snapshot_id": "month-layout-3h",
+  "run_id": "cur-month-layout-3h",
+  "branch": "history",
+  "schema_version": "pageviews-event-v1",
+  "parser_version": "shared-parser-v1",
+  "layout": "date_hour_project",
+  "partition_columns": [
+    "event_date",
+    "event_hour",
+    "project"
+  ],
+  "compression": "snappy",
+  "engine_meta": {
+    "engine": "pyarrow",
+    "runtime_scope": "local-pyarrow-offline",
+    "pyarrow_version": "19.0.1"
+  },
+  "input_manifest": {
+    "path": "/bench/store/wao/raw/snapshots/month-layout-3h/manifest.json",
+    "sha256": "51470699b4ba37719b5902e20e9e47093d9833a2531de8bbabf01a2f4d612772",
+    "synthetic": false,
+    "file_count": 3
+  },
+  "storage": {
+    "logical_uri": "s3://wao/curated/history/month-layout-3h/cur-month-layout-3h/",
+    "local_dir": "/bench/artifacts/wao/curated/history/month-layout-3h/cur-month-layout-3h",
+    "data_dir": "/bench/artifacts/wao/curated/history/month-layout-3h/cur-month-layout-3h/data",
+    "quarantine_dir": "/bench/artifacts/wao/curated/history/month-layout-3h/cur-month-layout-3h/quarantine"
+  },
+  "verification": {
+    "status": "PASS",
+    "schema_verified": true,
+    "unique_event_ids": 6172419,
+    "accepted_records": 6172419,
+    "rejected_records": 1005,
+    "excluded_records": 6966792,
+    "total_views": 25497411,
+    "by_raw_project": {
+      "en": 7494197,
+      "en.m": 17857922,
+      "vi": 57379,
+      "vi.m": 87913
+    },
+    "records_by_project_access": {
+      "en:desktop": 2842845,
+      "en:mobile-web": 3249242,
+      "vi:desktop": 36055,
+      "vi:mobile-web": 44277
+    },
+    "views_by_project_access": {
+      "en:desktop": 7494197,
+      "en:mobile-web": 17857922,
+      "vi:desktop": 57379,
+      "vi:mobile-web": 87913
+    }
+  },
+  "parquet_stats": {
+    "file_count": 6,
+    "total_bytes": 517821561,
+    "files": [
+      {
+        "path": "event_date=2026-09-24/event_hour=00/project=en/part-00000.parquet",
+        "partition": {
+          "event_date": "2026-09-24",
+          "event_hour": "00",
+          "project": "en"
+        },
+        "rows": 2031866,
+        "size_bytes": 170371185,
+        "sha256": "0ab12e0cc0f12a0a77aed034f6e0d882e2f377e59563765750725b123e721e2f"
+      },
+      {
+        "path": "event_date=2026-09-24/event_hour=00/project=vi/part-00000.parquet",
+        "partition": {
+          "event_date": "2026-09-24",
+          "event_hour": "00",
+          "project": "vi"
+        },
+        "rows": 21486,
+        "size_bytes": 1916171,
+        "sha256": "3e9137a2b4a46443173e19cf948d38fada91e16bc5b67a4c90f7aa285aa0ca31"
+      },
+      {
+        "path": "event_date=2026-09-24/event_hour=01/project=en/part-00000.parquet",
+        "partition": {
+          "event_date": "2026-09-24",
+          "event_hour": "01",
+          "project": "en"
+        },
+        "rows": 2033915,
+        "size_bytes": 170443892,
+        "sha256": "977b78f41268d67ce2b2192e6e58eb9a94a07a26e63cae4a016bd6d6d7b33a99"
+      },
+      {
+        "path": "event_date=2026-09-24/event_hour=01/project=vi/part-00000.parquet",
+        "partition": {
+          "event_date": "2026-09-24",
+          "event_hour": "01",
+          "project": "vi"
+        },
+        "rows": 28081,
+        "size_bytes": 2498655,
+        "sha256": "d4448b6706d751d040b1aa5929ea1dc8ebc25c25d719a33ce4355d194389b415"
+      },
+      {
+        "path": "event_date=2026-09-24/event_hour=02/project=en/part-00000.parquet",
+        "partition": {
+          "event_date": "2026-09-24",
+          "event_hour": "02",
+          "project": "en"
+        },
+        "rows": 2026306,
+        "size_bytes": 169874499,
+        "sha256": "fe3f3b41b0dbb0ae4c6aadc6012e1b6d207258412a4d5af7de651ab8d89481ea"
+      },
+      {
+        "path": "event_date=2026-09-24/event_hour=02/project=vi/part-00000.parquet",
+        "partition": {
+          "event_date": "2026-09-24",
+          "event_hour": "02",
+          "project": "vi"
+        },
+        "rows": 30765,
+        "size_bytes": 2717159,
+        "sha256": "382adefbe5ea51cf16eb9b5937fcdb58e46443c831c1745c595ff824a56a42db"
+      }
+    ]
+  },
+  "schema_fields": [
+    {
+      "name": "schema_version",
+      "type": "string"
+    },
+    {
+      "name": "event_id",
+      "type": "string"
+    },
+    {
+      "name": "event_time",
+      "type": "string"
+    },
+    {
+      "name": "event_end_time",
+      "type": "string"
+    },
+    {
+      "name": "event_date",
+      "type": "string"
+    },
+    {
+      "name": "event_hour",
+      "type": "string"
+    },
+    {
+      "name": "project",
+      "type": "string"
+    },
+    {
+      "name": "raw_project",
+      "type": "string"
+    },
+    {
+      "name": "access",
+      "type": "string"
+    },
+    {
+      "name": "page_title",
+      "type": "string"
+    },
+    {
+      "name": "views",
+      "type": "int64"
+    },
+    {
+      "name": "content_size",
+      "type": "int64"
+    },
+    {
+      "name": "source_filename",
+      "type": "string"
+    },
+    {
+      "name": "source_sha256",
+      "type": "string"
+    },
+    {
+      "name": "source_line_number",
+      "type": "int64"
+    },
+    {
+      "name": "snapshot_id",
+      "type": "string"
+    },
+    {
+      "name": "run_id",
+      "type": "string"
+    },
+    {
+      "name": "branch",
+      "type": "string"
+    }
+  ]
+}

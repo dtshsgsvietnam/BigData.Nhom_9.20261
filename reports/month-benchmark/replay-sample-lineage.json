@@ -1,0 +1,9 @@
+{
+  "source_snapshot_id": "month-20260924-30d",
+  "source_file": "pageviews-20260924-010000.gz",
+  "source_sha256": "7278222614d0c332203bb2337af004acdb414c4f53edb2237635b39f5cb84a8e",
+  "source_lines": 4394116,
+  "derived_raw_lines": 1098529,
+  "selection": "0-based source line number modulo 4 == 0",
+  "sample_sha256": "a64e5d8284c6b2753aee5ca1d61792dbbaeb97bc69ef884eba40d2e8d07203b7"
+}

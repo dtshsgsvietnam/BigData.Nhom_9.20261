@@ -1,0 +1,253 @@
+{
+  "status": "PASS",
+  "snapshot_id": "month-scale-6h",
+  "curated_run": "cur-month-scale-6h",
+  "curated_manifest_sha256": "e72cee92eca573159683be8afa52e8632e2e3198989a7d7766ad04c5898ed5a6",
+  "input": "s3a://wao/checkpoints/history/month-scale-6h/cur-month-scale-6h/batch-parquet",
+  "image": "wao-jobs:0a42b30",
+  "source_commit": "0a42b30d141cb8591c3daf4ec7482895b0e51e8c",
+  "runs": [
+    {
+      "worker_count": 1,
+      "app_id": "app-20261210095444-0000",
+      "spark_version": "3.5.7",
+      "placement": [
+        {
+          "id": "0",
+          "host_port": "10.244.1.63:7079",
+          "cores": 1,
+          "completed_tasks": 686
+        }
+      ],
+      "results": [
+        {
+          "project": "en",
+          "rows": 11837433,
+          "views": 46705171
+        },
+        {
+          "project": "vi",
+          "rows": 177034,
+          "views": 321626
+        }
+      ],
+      "timings": [
+        {
+          "phase": "warmup",
+          "duration_ns": 10927535933
+        },
+        {
+          "phase": "warmup",
+          "duration_ns": 3160472911
+        },
+        {
+          "phase": "measured",
+          "duration_ns": 2755819074
+        },
+        {
+          "phase": "measured",
+          "duration_ns": 2619817229
+        },
+        {
+          "phase": "measured",
+          "duration_ns": 2313060720
+        },
+        {
+          "phase": "measured",
+          "duration_ns": 2298200235
+        },
+        {
+          "phase": "measured",
+          "duration_ns": 2345502809
+        }
+      ],
+      "median_ns": 2345502809,
+      "speedup": 1.0,
+      "log": "workers-1.log",
+      "spark_conf": [
+        "spark.driver.host=wao-runner",
+        "spark.driver.bindAddress=0.0.0.0",
+        "spark.driver.port=7078",
+        "spark.blockManager.port=7079",
+        "spark.sql.files.maxPartitionBytes=16777216",
+        "spark.sql.sources.partitionColumnTypeInference.enabled=false",
+        "spark.sql.adaptive.enabled=false",
+        "spark.sql.shuffle.partitions=16",
+        "spark.hadoop.fs.s3a.endpoint=http://minio:9000",
+        "spark.hadoop.fs.s3a.path.style.access=true",
+        "spark.hadoop.fs.s3a.connection.ssl.enabled=false",
+        "spark.hadoop.fs.s3a.aws.credentials.provider=com.amazonaws.auth.EnvironmentVariableCredentialsProvider"
+      ]
+    },
+    {
+      "worker_count": 2,
+      "app_id": "app-20261210095518-0001",
+      "spark_version": "3.5.7",
+      "placement": [
+        {
+          "id": "1",
+          "host_port": "10.244.1.69:7079",
+          "cores": 1,
+          "completed_tasks": 303
+        },
+        {
+          "id": "0",
+          "host_port": "10.244.1.63:7079",
+          "cores": 1,
+          "completed_tasks": 383
+        }
+      ],
+      "results": [
+        {
+          "project": "en",
+          "rows": 11837433,
+          "views": 46705171
+        },
+        {
+          "project": "vi",
+          "rows": 177034,
+          "views": 321626
+        }
+      ],
+      "timings": [
+        {
+          "phase": "warmup",
+          "duration_ns": 13454931800
+        },
+        {
+          "phase": "warmup",
+          "duration_ns": 3172164621
+        },
+        {
+          "phase": "measured",
+          "duration_ns": 2322244455
+        },
+        {
+          "phase": "measured",
+          "duration_ns": 1993996225
+        },
+        {
+          "phase": "measured",
+          "duration_ns": 2154220391
+        },
+        {
+          "phase": "measured",
+          "duration_ns": 1813999408
+        },
+        {
+          "phase": "measured",
+          "duration_ns": 1748139475
+        }
+      ],
+      "median_ns": 1993996225,
+      "speedup": 1.176282472149615,
+      "log": "workers-2.log",
+      "spark_conf": [
+        "spark.driver.host=wao-runner",
+        "spark.driver.bindAddress=0.0.0.0",
+        "spark.driver.port=7078",
+        "spark.blockManager.port=7079",
+        "spark.sql.files.maxPartitionBytes=16777216",
+        "spark.sql.sources.partitionColumnTypeInference.enabled=false",
+        "spark.sql.adaptive.enabled=false",
+        "spark.sql.shuffle.partitions=16",
+        "spark.hadoop.fs.s3a.endpoint=http://minio:9000",
+        "spark.hadoop.fs.s3a.path.style.access=true",
+        "spark.hadoop.fs.s3a.connection.ssl.enabled=false",
+        "spark.hadoop.fs.s3a.aws.credentials.provider=com.amazonaws.auth.EnvironmentVariableCredentialsProvider"
+      ]
+    },
+    {
+      "worker_count": 4,
+      "app_id": "app-20261210095554-0002",
+      "spark_version": "3.5.7",
+      "placement": [
+        {
+          "id": "3",
+          "host_port": "10.244.1.70:7079",
+          "cores": 1,
+          "completed_tasks": 171
+        },
+        {
+          "id": "2",
+          "host_port": "10.244.1.69:7079",
+          "cores": 1,
+          "completed_tasks": 151
+        },
+        {
+          "id": "1",
+          "host_port": "10.244.1.63:7079",
+          "cores": 1,
+          "completed_tasks": 135
+        },
+        {
+          "id": "0",
+          "host_port": "10.244.1.71:7079",
+          "cores": 1,
+          "completed_tasks": 229
+        }
+      ],
+      "results": [
+        {
+          "project": "en",
+          "rows": 11837433,
+          "views": 46705171
+        },
+        {
+          "project": "vi",
+          "rows": 177034,
+          "views": 321626
+        }
+      ],
+      "timings": [
+        {
+          "phase": "warmup",
+          "duration_ns": 12509247464
+        },
+        {
+          "phase": "warmup",
+          "duration_ns": 3081182797
+        },
+        {
+          "phase": "measured",
+          "duration_ns": 2322488460
+        },
+        {
+          "phase": "measured",
+          "duration_ns": 2103722125
+        },
+        {
+          "phase": "measured",
+          "duration_ns": 2062831031
+        },
+        {
+          "phase": "measured",
+          "duration_ns": 1797943923
+        },
+        {
+          "phase": "measured",
+          "duration_ns": 1821540203
+        }
+      ],
+      "median_ns": 2062831031,
+      "speedup": 1.1370309898154718,
+      "log": "workers-4.log",
+      "spark_conf": [
+        "spark.driver.host=wao-runner",
+        "spark.driver.bindAddress=0.0.0.0",
+        "spark.driver.port=7078",
+        "spark.blockManager.port=7079",
+        "spark.sql.files.maxPartitionBytes=16777216",
+        "spark.sql.sources.partitionColumnTypeInference.enabled=false",
+        "spark.sql.adaptive.enabled=false",
+        "spark.sql.shuffle.partitions=16",
+        "spark.hadoop.fs.s3a.endpoint=http://minio:9000",
+        "spark.hadoop.fs.s3a.path.style.access=true",
+        "spark.hadoop.fs.s3a.connection.ssl.enabled=false",
+        "spark.hadoop.fs.s3a.aws.credentials.provider=com.amazonaws.auth.EnvironmentVariableCredentialsProvider"
+      ]
+    }
+  ],
+  "warmup": 2,
+  "repeats": 5
+}

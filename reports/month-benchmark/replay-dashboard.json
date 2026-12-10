@@ -1,0 +1,39 @@
+{
+  "dashboard_id": 1,
+  "dashboard_url": "http://superset:8088/superset/dashboard/1/",
+  "charts": [
+    {
+      "snapshot_id": "month-rate-1h",
+      "run_id": "hist-month-rate-1h",
+      "count": 2,
+      "sum_views": 8282398,
+      "views_by_project": {
+        "en": 8244730,
+        "vi": 37668
+      },
+      "branch": "history",
+      "chart_title": "Hourly batch views · month-rate-1h · hist-month-rate-1h",
+      "chart_id": 1,
+      "chart_url": "http://superset:8088/explore/?slice_id=1",
+      "sql": "SELECT event_time, project, views FROM wao.history_hourly WHERE snapshot_id = 'month-rate-1h' AND run_id = 'hist-month-rate-1h' AND branch = 'history' AND status = 'finalized' AND schema_version = 'pageviews-hourly-v1' AND metric = 'hourly_project_views' AND access = 'all'",
+      "chart_data_check": "PASS"
+    },
+    {
+      "snapshot_id": "month-rate-1h",
+      "run_id": "month-rate-f60",
+      "count": 2,
+      "sum_views": 8282398,
+      "views_by_project": {
+        "en": 8244730,
+        "vi": 37668
+      },
+      "branch": "replay",
+      "chart_title": "Hourly replay views · month-rate-1h · month-rate-f60",
+      "chart_id": 2,
+      "chart_url": "http://superset:8088/explore/?slice_id=2",
+      "sql": "SELECT event_time, project, views FROM wao.replay_hourly WHERE snapshot_id = 'month-rate-1h' AND run_id = 'month-rate-f60' AND branch = 'replay' AND status = 'finalized' AND schema_version = 'pageviews-hourly-v1' AND metric = 'hourly_project_views' AND access = 'all'",
+      "chart_data_check": "PASS"
+    }
+  ],
+  "comparison_status": "MATCH"
+}

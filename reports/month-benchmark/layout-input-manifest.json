@@ -1,0 +1,67 @@
+{
+  "report_version": "storage-layouts-v1",
+  "generated_at_utc": "2026-12-10T10:38:29.389972+00:00",
+  "status": "PASS",
+  "snapshot_id": "month-layout-3h",
+  "run_id": "cur-month-layout-3h",
+  "compression": "snappy",
+  "source_curated_manifest": {
+    "path": "/bench/artifacts/wao/curated/history/month-layout-3h/cur-month-layout-3h/output_manifest.json",
+    "sha256": "c14bbd875dfaee3446033038082e37547c463e97a6263aae241f0bdb16849e66"
+  },
+  "equivalence_verification": {
+    "status": "PASS",
+    "source_logical_sha256": "c26cff59f98160d964dc6312b5e83551b6e4b6b394da9fffdd4038282ab4920b",
+    "row_count": 6172419,
+    "total_views": 25497411
+  },
+  "layouts": {
+    "layout_a": {
+      "layout": "date_project",
+      "partition_columns": [
+        "event_date",
+        "project"
+      ],
+      "compression": "snappy",
+      "dir": "/bench/layouts-3h-disk/layout_a_date_project",
+      "stats": {
+        "file_count": 2,
+        "partition_count": 2,
+        "total_bytes": 517596179,
+        "min_file_bytes": 6851371,
+        "median_file_bytes": 258798089.5,
+        "max_file_bytes": 510744808,
+        "mean_file_bytes": 258798089.5
+      },
+      "digest": {
+        "row_count": 6172419,
+        "total_views": 25497411,
+        "logical_sha256": "c26cff59f98160d964dc6312b5e83551b6e4b6b394da9fffdd4038282ab4920b"
+      }
+    },
+    "layout_b": {
+      "layout": "date_hour_project",
+      "partition_columns": [
+        "event_date",
+        "event_hour",
+        "project"
+      ],
+      "compression": "snappy",
+      "dir": "/bench/layouts-3h-disk/layout_b_date_hour_project",
+      "stats": {
+        "file_count": 6,
+        "partition_count": 6,
+        "total_bytes": 517821561,
+        "min_file_bytes": 1916171,
+        "median_file_bytes": 86295829.0,
+        "max_file_bytes": 170443892,
+        "mean_file_bytes": 86303593.5
+      },
+      "digest": {
+        "row_count": 6172419,
+        "total_views": 25497411,
+        "logical_sha256": "c26cff59f98160d964dc6312b5e83551b6e4b6b394da9fffdd4038282ab4920b"
+      }
+    }
+  }
+}

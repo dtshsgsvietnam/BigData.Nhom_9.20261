@@ -1,0 +1,165 @@
+{
+  "manifest_version": "curated-manifest-v1",
+  "status": "COMPLETE",
+  "started_at_utc": "2026-12-10T09:29:20.414158+00:00",
+  "finished_at_utc": "2026-12-10T09:29:54.735629+00:00",
+  "duration_seconds": 34.323616,
+  "snapshot_id": "month-rate-1h",
+  "run_id": "cur-month-rate-1h",
+  "branch": "history",
+  "schema_version": "pageviews-event-v1",
+  "parser_version": "shared-parser-v1",
+  "layout": "date_hour_project",
+  "partition_columns": [
+    "event_date",
+    "event_hour",
+    "project"
+  ],
+  "compression": "snappy",
+  "engine_meta": {
+    "engine": "pyarrow",
+    "runtime_scope": "local-pyarrow-offline",
+    "pyarrow_version": "19.0.1"
+  },
+  "input_manifest": {
+    "path": "/workspace/raw/month-rate-1h/manifest.json",
+    "sha256": "89784149d28e4dac40a1d7db1913b8ff26ab058fd851655bfe61c5775cf60993",
+    "synthetic": false,
+    "file_count": 1
+  },
+  "storage": {
+    "logical_uri": "s3://wao/curated/history/month-rate-1h/cur-month-rate-1h/",
+    "local_dir": "/workspace/store/wao/curated/history/month-rate-1h/cur-month-rate-1h",
+    "data_dir": "/workspace/store/wao/curated/history/month-rate-1h/cur-month-rate-1h/data",
+    "quarantine_dir": "/workspace/store/wao/curated/history/month-rate-1h/cur-month-rate-1h/quarantine"
+  },
+  "verification": {
+    "status": "PASS",
+    "schema_verified": true,
+    "unique_event_ids": 2053352,
+    "accepted_records": 2053352,
+    "rejected_records": 332,
+    "excluded_records": 2340432,
+    "total_views": 8282398,
+    "by_raw_project": {
+      "en": 2515531,
+      "en.m": 5729199,
+      "vi": 12556,
+      "vi.m": 25112
+    },
+    "records_by_project_access": {
+      "en:desktop": 961193,
+      "en:mobile-web": 1070673,
+      "vi:desktop": 8511,
+      "vi:mobile-web": 12975
+    },
+    "views_by_project_access": {
+      "en:desktop": 2515531,
+      "en:mobile-web": 5729199,
+      "vi:desktop": 12556,
+      "vi:mobile-web": 25112
+    }
+  },
+  "parquet_stats": {
+    "file_count": 2,
+    "total_bytes": 172287296,
+    "files": [
+      {
+        "path": "event_date=2026-09-24/event_hour=00/project=en/part-00000.parquet",
+        "partition": {
+          "event_date": "2026-09-24",
+          "event_hour": "00",
+          "project": "en"
+        },
+        "rows": 2031866,
+        "size_bytes": 170371145,
+        "sha256": "809242570e8ff08377f32f4eabb9c114f9fb18bf136d8605dbd62a86fde77f2f"
+      },
+      {
+        "path": "event_date=2026-09-24/event_hour=00/project=vi/part-00000.parquet",
+        "partition": {
+          "event_date": "2026-09-24",
+          "event_hour": "00",
+          "project": "vi"
+        },
+        "rows": 21486,
+        "size_bytes": 1916151,
+        "sha256": "407fe51711d4575cf78fc673e890235ce80c370bcddfe3fe2d43320ef4c4e9df"
+      }
+    ]
+  },
+  "schema_fields": [
+    {
+      "name": "schema_version",
+      "type": "string"
+    },
+    {
+      "name": "event_id",
+      "type": "string"
+    },
+    {
+      "name": "event_time",
+      "type": "string"
+    },
+    {
+      "name": "event_end_time",
+      "type": "string"
+    },
+    {
+      "name": "event_date",
+      "type": "string"
+    },
+    {
+      "name": "event_hour",
+      "type": "string"
+    },
+    {
+      "name": "project",
+      "type": "string"
+    },
+    {
+      "name": "raw_project",
+      "type": "string"
+    },
+    {
+      "name": "access",
+      "type": "string"
+    },
+    {
+      "name": "page_title",
+      "type": "string"
+    },
+    {
+      "name": "views",
+      "type": "int64"
+    },
+    {
+      "name": "content_size",
+      "type": "int64"
+    },
+    {
+      "name": "source_filename",
+      "type": "string"
+    },
+    {
+      "name": "source_sha256",
+      "type": "string"
+    },
+    {
+      "name": "source_line_number",
+      "type": "int64"
+    },
+    {
+      "name": "snapshot_id",
+      "type": "string"
+    },
+    {
+      "name": "run_id",
+      "type": "string"
+    },
+    {
+      "name": "branch",
+      "type": "string"
+    }
+  ]
+}

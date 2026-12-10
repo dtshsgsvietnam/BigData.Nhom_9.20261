@@ -1,0 +1,44 @@
+{
+  "snapshot_id": "month-rate-quarterhour",
+  "run_id": "month-sample-f60-fault",
+  "topic": "wao-replay-month-sample-f60-fault",
+  "finalized_utc_ns": 1796898563386477643,
+  "source_events": 513339,
+  "views": 2144915,
+  "rows": 2,
+  "duplicate_output_keys": 0,
+  "missing_expected_windows": 0,
+  "recovery": {
+    "fault_utc_ns": 1796898419424848759,
+    "restart_query_utc_ns": 1796898476328850870,
+    "first_observed_commit_utc_ns": 1796898488610767257,
+    "fault_batch": 3,
+    "first_observed_committed_batch": 3,
+    "last_observed_commit_before_fault": 2,
+    "seconds_to_first_observed_commit": 69.185918498,
+    "seconds_to_finalization": 143.961628884,
+    "checkpoint_query_id": "d15cc589-39d1-40ac-bbd6-505a71245983",
+    "committed_end_offsets": {
+      "0": 128154,
+      "1": 128020,
+      "2": 128573,
+      "3": 128592
+    }
+  },
+  "worst_batch_group_p95_send_to_batch_start_ms": 90453.471456,
+  "rate": {
+    "snapshot_id": "month-rate-quarterhour",
+    "run_id": "month-sample-f60-fault",
+    "speed_factor": 60.0,
+    "acked": 513339,
+    "producer_duration_s": 72.62156752,
+    "producer_acked_per_s": 7068.685206479829,
+    "active_samples": 36,
+    "sample_errors": 0,
+    "peak_lag": 474594,
+    "active_lag_slope_records_per_s": 6766.78414672643,
+    "active_consumed_per_s": 535.9062845292561,
+    "observed_drain_seconds_after_producer": 92.971642959,
+    "drained_observed": true
+  }
+}

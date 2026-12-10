@@ -1,0 +1,168 @@
+{
+  "status": "PASS",
+  "queries": {
+    "Q1_single_hour_project": {
+      "match": true,
+      "layout_a": [
+        {
+          "event_time": "2026-09-24T01:00:00Z",
+          "project": "en",
+          "rows": 2033915,
+          "views": 8621602
+        }
+      ],
+      "layout_b": [
+        {
+          "event_time": "2026-09-24T01:00:00Z",
+          "project": "en",
+          "rows": 2033915,
+          "views": 8621602
+        }
+      ]
+    },
+    "Q2_full_day_project_sum": {
+      "match": true,
+      "layout_a": [
+        {
+          "event_time": "2026-09-24T00:00:00Z",
+          "project": "en",
+          "views": 8244730
+        },
+        {
+          "event_time": "2026-09-24T01:00:00Z",
+          "project": "en",
+          "views": 8621602
+        },
+        {
+          "event_time": "2026-09-24T02:00:00Z",
+          "project": "en",
+          "views": 8485787
+        }
+      ],
+      "layout_b": [
+        {
+          "event_time": "2026-09-24T00:00:00Z",
+          "project": "en",
+          "views": 8244730
+        },
+        {
+          "event_time": "2026-09-24T01:00:00Z",
+          "project": "en",
+          "views": 8621602
+        },
+        {
+          "event_time": "2026-09-24T02:00:00Z",
+          "project": "en",
+          "views": 8485787
+        }
+      ]
+    },
+    "Q3_multi_day_topn": {
+      "match": true,
+      "layout_a": [
+        {
+          "rank": 1,
+          "page_title": "Main_Page",
+          "views": 471435
+        },
+        {
+          "rank": 2,
+          "page_title": "Lizzie_Borden",
+          "views": 97757
+        },
+        {
+          "rank": 3,
+          "page_title": "Special:Search",
+          "views": 94222
+        },
+        {
+          "rank": 4,
+          "page_title": "Elizabeth_Holmes",
+          "views": 39656
+        },
+        {
+          "rank": 5,
+          "page_title": "Wikipedia:Featured_pictures",
+          "views": 30590
+        },
+        {
+          "rank": 6,
+          "page_title": "Aileen_Wuornos",
+          "views": 28085
+        },
+        {
+          "rank": 7,
+          "page_title": "Woody_Harrelson",
+          "views": 23857
+        },
+        {
+          "rank": 8,
+          "page_title": "Brothers_(2026_TV_series)",
+          "views": 21831
+        },
+        {
+          "rank": 9,
+          "page_title": "Monster:_The_Lizzie_Borden_Story",
+          "views": 21725
+        },
+        {
+          "rank": 10,
+          "page_title": "Riley_Green",
+          "views": 21661
+        }
+      ],
+      "layout_b": [
+        {
+          "rank": 1,
+          "page_title": "Main_Page",
+          "views": 471435
+        },
+        {
+          "rank": 2,
+          "page_title": "Lizzie_Borden",
+          "views": 97757
+        },
+        {
+          "rank": 3,
+          "page_title": "Special:Search",
+          "views": 94222
+        },
+        {
+          "rank": 4,
+          "page_title": "Elizabeth_Holmes",
+          "views": 39656
+        },
+        {
+          "rank": 5,
+          "page_title": "Wikipedia:Featured_pictures",
+          "views": 30590
+        },
+        {
+          "rank": 6,
+          "page_title": "Aileen_Wuornos",
+          "views": 28085
+        },
+        {
+          "rank": 7,
+          "page_title": "Woody_Harrelson",
+          "views": 23857
+        },
+        {
+          "rank": 8,
+          "page_title": "Brothers_(2026_TV_series)",
+          "views": 21831
+        },
+        {
+          "rank": 9,
+          "page_title": "Monster:_The_Lizzie_Borden_Story",
+          "views": 21725
+        },
+        {
+          "rank": 10,
+          "page_title": "Riley_Green",
+          "views": 21661
+        }
+      ]
+    }
+  }
+}

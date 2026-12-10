@@ -1,0 +1,23 @@
+{
+  "snapshot": "month-rate-quarterhour",
+  "history_run": "hist-month-rate-sample",
+  "replay_run": "month-sample-f15",
+  "status": "MATCH",
+  "history": {
+    "rows": 2,
+    "views": 2144915,
+    "keys": 2,
+    "hashes": [
+      "10b07b07535b32c7844ea715d7b1a76565ca9a0598356c6b3072f3cd21b8af7e"
+    ]
+  },
+  "replay": {
+    "rows": 2,
+    "views": 2144915,
+    "keys": 2,
+    "hashes": [
+      "1b176315231f5d91b5eaa1b58552b2d38b2b74470e64cbfaff75e912167f68de"
+    ]
+  },
+  "differences": []
+}

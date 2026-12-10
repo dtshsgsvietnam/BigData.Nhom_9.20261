@@ -1,0 +1,5 @@
+snapshot_id,run_id,speed_factor,acked,ack_per_second,commit_per_second,peak_lag,active_samples,lag_slope_per_second,lag_slope_after_30s,drain_seconds,hourly_parity
+month-rate-quarterhour,month-sample-f15,15.0,513339,2138.33,2080.601,33213,116,26.046,27.131,15.618,MATCH
+month-rate-quarterhour,month-sample-f30,30.0,513339,4274.734,4074.898,116289,58,62.354,-582.722,20.833,MATCH
+month-rate-quarterhour,month-sample-f60,60.0,513339,6203.636,4920.754,150839,40,1153.962,736.877,36.487,MATCH
+month-rate-1h,month-rate-f60,60.0,2053352,5651.663,4612.955,378957,176,859.477,841.106,85.765,MATCH

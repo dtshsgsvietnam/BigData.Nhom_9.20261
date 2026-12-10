@@ -15,6 +15,7 @@ import json
 from pathlib import Path
 import statistics
 import sys
+from tempfile import TemporaryFile
 
 import pyarrow as pa
 import pyarrow.compute as pc
@@ -51,10 +52,13 @@ def _canonical_table_digest(table):
         ]).combine_chunks()
 
     hasher = hashlib.sha256()
-    sink = pa.BufferOutputStream()
-    with pa.ipc.new_stream(sink, CURATED_SCHEMA) as writer:
-        writer.write_table(canonical)
-    hasher.update(sink.getvalue().to_pybytes())
+    # Spill the serialized table so verification only adds a small read buffer.
+    with TemporaryFile() as sink:
+        with pa.ipc.new_stream(sink, CURATED_SCHEMA) as writer:
+            writer.write_table(canonical)
+        sink.seek(0)
+        while block := sink.read(1024 * 1024):
+            hasher.update(block)
 
     total_views = int(pc.sum(canonical["views"]).as_py() or 0) if canonical.num_rows > 0 else 0
     by_hour_project = Counter()

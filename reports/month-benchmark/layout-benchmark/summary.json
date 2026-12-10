@@ -1,0 +1,65 @@
+{
+  "Q1_single_hour_project": {
+    "layout_a": {
+      "n": 5,
+      "min_ns": 69619059,
+      "median_ns": 82506247,
+      "p95_nearest_rank_ns": 105584639,
+      "max_ns": 105584639,
+      "mean_ns": 86338584.4,
+      "sample_stdev_ns": 14737759.65
+    },
+    "layout_b": {
+      "n": 5,
+      "min_ns": 37250806,
+      "median_ns": 42606022,
+      "p95_nearest_rank_ns": 58966878,
+      "max_ns": 58966878,
+      "mean_ns": 46500326.4,
+      "sample_stdev_ns": 8732699.84
+    },
+    "median_ratio_b_over_a": 0.5164
+  },
+  "Q2_full_day_project_sum": {
+    "layout_a": {
+      "n": 5,
+      "min_ns": 134866561,
+      "median_ns": 165863130,
+      "p95_nearest_rank_ns": 185026413,
+      "max_ns": 185026413,
+      "mean_ns": 162522335.2,
+      "sample_stdev_ns": 23376742.47
+    },
+    "layout_b": {
+      "n": 5,
+      "min_ns": 116963095,
+      "median_ns": 166361066,
+      "p95_nearest_rank_ns": 184019979,
+      "max_ns": 184019979,
+      "mean_ns": 154296288.6,
+      "sample_stdev_ns": 28560087.07
+    },
+    "median_ratio_b_over_a": 1.003
+  },
+  "Q3_multi_day_topn": {
+    "layout_a": {
+      "n": 5,
+      "min_ns": 2453990164,
+      "median_ns": 2471685345,
+      "p95_nearest_rank_ns": 2757074484,
+      "max_ns": 2757074484,
+      "mean_ns": 2572456360.4,
+      "sample_stdev_ns": 148813090.4
+    },
+    "layout_b": {
+      "n": 5,
+      "min_ns": 2335065744,
+      "median_ns": 2423789224,
+      "p95_nearest_rank_ns": 2539286344,
+      "max_ns": 2539286344,
+      "mean_ns": 2421582379.6,
+      "sample_stdev_ns": 83541244.29
+    },
+    "median_ratio_b_over_a": 0.9806
+  }
+}

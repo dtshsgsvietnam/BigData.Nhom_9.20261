@@ -1,0 +1,2 @@
+NAME                            READY   STATUS    RESTARTS   AGE     IP            NODE                  NOMINATED NODE   READINESS GATES
+spark-worker-5cb478c57b-v59n2   1/1     Running   0          4m42s   10.244.1.63   wao-platform-worker   <none>           <none>

@@ -1,0 +1,6 @@
+{
+  "experiments/layout_benchmark.py": "a81eb5a3ef88274bce3451ca544f1e3a4893703aa6768a02ea632f8019ab9420",
+  "experiments/protocol.py": "bdf3ef88812da314d34c046c962121ebedae28e92d7019d9d42fbf6b79b16d01",
+  "processing/storage_layouts.py": "ea15410edc76f96c93b70a0763c6022b66dcbec51af911d3af8d8ec5224d82b2",
+  "processing/batch_curated.py": "97157850e3548a7dc5ca6d5a625dc7522e0ec9c007687e88965deb6a8bea165d"
+}
