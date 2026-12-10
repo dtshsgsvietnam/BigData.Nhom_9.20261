@@ -8,6 +8,13 @@ Các lệnh bắt đầu bằng powershell.exe gọi script PowerShell ngay từ
 Bash đó. Có hai tab khi mở Superset: tab chính chạy pipeline, tab phụ
 giữ port-forward. Publish MinIO của kind đi qua mạng nội bộ, ở tab chính.
 
+Pilot Wikimedia 2 giờ trên máy này
+  Mở kết quả đã lưu                  Mục 1.0
+  Tạo một lượt mới từ Git Bash       Mục 2.1 → 2.2 → 2.3 → 2.4A → 2.4B
+                                     → 2.5A → 2.5C
+  2.4A tạo manifest. 2.4B kiểm lại manifest trước khi publish MinIO.
+  Trong mục 2.5, A là batch PyArrow của pilot và C là tạo dashboard.
+
 1. XEM LẠI KẾT QUẢ ĐÃ CHUẨN BỊ
 2. CHẠY MỚI TỪ ĐẦU TRÊN KIND
 3. CHẠY LẠI SAU KHI ĐÃ CHẠY HOẶC BỊ LỖI
@@ -26,6 +33,36 @@ Sơ đồ của buổi demo
 
 1. XEM LẠI KẾT QUẢ ĐÃ CHUẨN BỊ
 ===============================
+
+1.0 Mở lại dashboard pilot 2 giờ
+
+Lượt pilot-1210-154258, history hist-1210-154258. Hai giờ dữ liệu từ
+23:00 UTC ngày 30/09 đến trước 01:00 UTC ngày 01/10/2026, tức 06:00
+đến trước 08:00 giờ Việt Nam ngày 01/10. Dashboard đã lưu ở
+http://127.0.0.1:18091/superset/dashboard/1/ và có 16.023.077 views.
+
+Bật Docker Desktop và chờ kind Ready. Nếu link đang mở được, dùng
+luôn tab trình duyệt đó. Khi cần nối lại cổng, dán khối này ở tab
+Git Bash phụ và giữ tab đó mở.
+
+[BASH]
+cd /g/BigData.Nhom_9.20261
+export MSYS2_ARG_CONV_EXCL='*'
+source data/platform-lab/evidence-pilot-1210-154258/session.sh &&
+  k rollout status deployment/superset --timeout=120s &&
+  k port-forward svc/superset 18091:8088
+[HẾT KHỐI]
+
+Khi terminal in Forwarding from 127.0.0.1:18091, mở link dashboard
+ở trên. Nếu báo cổng 18091 đang được dùng, mở link trước để kiểm tra
+tab forward cũ. Tên trên dashboard phải có pilot-1210-154258 và
+hist-1210-154258. Đăng nhập admin bằng WAO_SUPERSET_ADMIN_PASSWORD
+trong file local data/platform-lab/.env nếu Superset hỏi mật khẩu.
+
+Xem Hourly overview (UTC) để thấy hai mốc giờ và hai edition EN/VI.
+Kết quả nằm trên volume của cụm. Việc mở lại chỉ cần Docker, kind và
+port-forward. Log của lượt này nằm trong
+data/platform-lab/evidence-pilot-1210-154258/.
 
 Mở dashboard 30 ngày
 
@@ -134,71 +171,101 @@ mai, tập phần này trước. Các khối mục 2 tạo lượt mới.
 2. CHẠY MỚI TỪ ĐẦU TRÊN KIND
 =============================
 
-2.1 Kiểm cụm, Python và image (làm một lần cho máy)
+2.1 Tab chính · kiểm cụm, Python và image
+
+Mở Docker Desktop. Dán hai khối dưới trong cùng một tab Git Bash.
+Khối đầu kiểm cụm có sẵn, hoặc dựng kind nếu máy chưa có cụm này.
 
 [BASH]
 cd /g/BigData.Nhom_9.20261
 export MSYS2_ARG_CONV_EXCL='*'
 export KUBECONFIG="$(pwd -W)/data/platform-lab/kind/kubeconfig"
-kubectl get nodes -o wide
-docker info --format '{{.OSType}}'
+set -o pipefail
+
+prepare_host() {
+  local attempt
+  if [[ "$(docker info --format '{{.OSType}}' 2>/dev/null)" != linux ]]; then
+    echo 'Mở Docker Desktop, đợi Linux engine sẵn sàng rồi dán lại khối này.' >&2
+    return 1
+  fi
+  if ! kubectl --request-timeout=5s get nodes >/dev/null 2>&1; then
+    if [[ -s "$KUBECONFIG" ]] &&
+        docker container inspect wao-platform-control-plane wao-platform-worker >/dev/null 2>&1; then
+      docker start wao-platform-control-plane wao-platform-worker || return
+    else
+      powershell.exe -NoProfile -File "$(pwd -W)/infra/platform/kind/start.ps1" || return
+    fi
+  fi
+  for attempt in {1..30}; do
+    kubectl --request-timeout=3s get nodes >/dev/null 2>&1 && break
+    sleep 3
+  done
+  kubectl wait --for=condition=Ready nodes --all --timeout=180s &&
+    kubectl get nodes -o wide || return
+
+  VENV=data/platform-lab/demo-host-venv
+  if [[ ! -x "$VENV/bin/python.exe" && ! -x "$VENV/Scripts/python.exe" ]]; then
+    python -m venv "$VENV" || return
+  fi
+  HOST_PY="$VENV/bin/python.exe"
+  if [[ ! -x "$HOST_PY" ]]; then HOST_PY="$VENV/Scripts/python.exe"; fi
+  if ! "$HOST_PY" -c 'import boto3' 2>/dev/null; then
+    "$HOST_PY" -m pip install --only-binary=:all: 'boto3==1.40.45' || return
+  fi
+  "$HOST_PY" --version
+}
+prepare_host
 [HẾT KHỐI]
 
-Nếu chưa có kind/kubeconfig, chạy lệnh dưới trong cùng tab Bash. Nếu
-đã có cụm nhưng Docker mới bật, đợi hai node Ready rồi đi tiếp.
+Khối thứ hai ưu tiên tag a587887 đã kiểm trên máy này. Nếu đủ bốn
+image trên Docker Desktop và node kind, bước này chỉ kiểm và in TAG.
+Trên máy mới, khối tự build và nạp image từ checkout hiện tại.
 
 [BASH]
-powershell.exe -NoProfile -File "$(pwd -W)/infra/platform/kind/start.ps1"
+demo_images_ready() {
+  local image
+  for image in wao-jobs wao-minio wao-minio-mc wao-superset; do
+    docker image inspect "$image:$TAG" >/dev/null 2>&1 &&
+      docker exec wao-platform-worker crictl inspecti "docker.io/library/$image:$TAG" >/dev/null 2>&1 ||
+      return 1
+  done
+}
+
+prepare_demo_images() {
+  local image archive
+  TAG='a587887'
+  if ! demo_images_ready; then
+    TAG="$(git rev-parse --short HEAD)" || return
+    if ! demo_images_ready; then
+      docker build --provenance=false -t wao-spark:3.5.7-s3a infra/platform/spark &&
+      docker build --provenance=false -f infra/platform/Dockerfile.stream -t wao-spark:3.5.7-stream . &&
+      docker build --provenance=false -f infra/platform/kubernetes/Dockerfile -t "wao-jobs:$TAG" . &&
+      docker build --provenance=false --target server -t "wao-minio:$TAG" infra/platform/minio &&
+      docker build --provenance=false --target client -t "wao-minio-mc:$TAG" infra/platform/minio &&
+      docker build --provenance=false -t "wao-superset:$TAG" infra/platform/superset || return
+      KIND=./data/platform-lab/kind/kind.exe
+      if [[ ! -x "$KIND" ]]; then
+        powershell.exe -NoProfile -File "$(pwd -W)/infra/platform/kind/start.ps1" || return
+      fi
+      for image in wao-jobs wao-minio wao-minio-mc wao-superset; do
+        archive="data/platform-lab/$image-$TAG.tar"
+        docker image save --platform linux/amd64 -o "$archive" "$image:$TAG" &&
+          "$KIND" load image-archive "$archive" --name wao-platform &&
+          rm -- "$archive" || return
+      done
+    fi
+  fi
+  demo_images_ready && printf 'Image đã sẵn sàng. TAG=%s\n' "$TAG"
+}
+prepare_demo_images
 [HẾT KHỐI]
-
-Nếu Docker Desktop mới khởi động lại và hai container kind ở trạng
-thái Exited, chạy `docker start wao-platform-control-plane wao-platform-worker`
-rồi kiểm lại node. Giữ nguyên cụm và PVC của lượt đang dùng.
-
-[BASH]
-VENV=data/platform-lab/demo-host-venv
-if [[ ! -x "$VENV/bin/python.exe" && ! -x "$VENV/Scripts/python.exe" ]]; then
-  python -m venv "$VENV"
-fi
-HOST_PY="$VENV/bin/python.exe"
-if [[ ! -x "$HOST_PY" ]]; then HOST_PY="$VENV/Scripts/python.exe"; fi
-"$HOST_PY" -m pip install --only-binary=:all: 'boto3==1.40.45'
-[HẾT KHỐI]
-
-TAG đích phải có đúng image trên node kind. Máy này đã có tag 0a42b30
-của lượt kiểm. Khi chỉ mở lại kết quả, dùng session cũ. Khi chạy bản
-code khác, chọn TAG đúng bản và build/nạp trước giờ demo.
-
-[BASH]
-TAG="$(git rev-parse --short HEAD)"
-docker build --provenance=false -t wao-spark:3.5.7-s3a infra/platform/spark &&
-docker build --provenance=false -f infra/platform/Dockerfile.stream -t wao-spark:3.5.7-stream . &&
-docker build --provenance=false -f infra/platform/kubernetes/Dockerfile -t "wao-jobs:$TAG" . &&
-docker build --provenance=false --target server -t "wao-minio:$TAG" infra/platform/minio &&
-docker build --provenance=false --target client -t "wao-minio-mc:$TAG" infra/platform/minio &&
-docker build --provenance=false -t "wao-superset:$TAG" infra/platform/superset
-[HẾT KHỐI]
-
-[BASH]
-KIND=./data/platform-lab/kind/kind.exe
-for image in wao-jobs wao-minio wao-minio-mc wao-superset; do
-  archive="data/platform-lab/$image-$TAG.tar"
-  docker image save --platform linux/amd64 -o "$archive" "$image:$TAG" || break
-  "$KIND" load image-archive "$archive" --name wao-platform || break
-  rm -- "$archive"
-done
-docker exec wao-platform-worker crictl images
-[HẾT KHỐI]
-
-Nếu dùng lại đúng tag đã build và nạp, chỉ đặt TAG tương ứng trong tab
-chính. Helper publish dùng image wao-jobs:$TAG ở Docker Desktop; node
-kind dùng các image nạp bởi kind load. Chúng đều phải có ở đúng nơi.
 
 2.2 Chọn dataset và tạo ID một lần
 
   smoke   Excerpt cố định, 12 dòng/13 views. Dùng cho demo trực tiếp
           ngắn, replay nhanh và thử lỗi.
-  pilot   File Wikimedia đầy đủ theo giờ. Ví dụ dưới dùng một giờ thật.
+  pilot   Hai file Wikimedia đầy đủ theo giờ. Giữ nguyên khối dưới để
+          chạy lại mẫu 2 giờ đã đối chiếu, tổng 16.023.077 views.
   final   Dữ liệu lớn hơn, bật Attention sau đủ giờ nền. Lượt 10 ngày
           của máy hiện tại là đã publish raw, xem mục 4 trước khi batch.
 
@@ -207,9 +274,9 @@ FROM/TO là khoảng UTC [FROM, TO). Giờ VN = UTC + 7. File tên kết thúc
 Giữ CHART_FROM/CHART_TO trong phạm vi đã nạp nếu tạo dashboard mới.
 
 [BASH]
-MODE=smoke
+MODE=pilot
 FROM=2026-09-30T23:00:00Z
-TO=2026-10-01T00:00:00Z
+TO=2026-10-01T01:00:00Z
 if [[ "$MODE" == smoke ]]; then
   FROM=2026-09-30T23:00:00Z
   TO=2026-10-01T00:00:00Z
@@ -231,8 +298,9 @@ mkdir -p "$LOCAL_EVID"
 printf 'Namespace %s | Snapshot %s | Image %s\n' "$NS" "$SNAP" "$TAG"
 [HẾT KHỐI]
 
-Đổi MODE=pilot để dùng cả giờ Wikimedia trên. Nếu chọn giờ khác,
-đổi FROM/TO trước khi tạo ID. Sau mỗi lần mở Bash mới, nạp session
+Muốn chạy smoke để luyện replay, đổi dòng đầu thành MODE=smoke.
+Nếu chọn khoảng khác cho pilot, đổi FROM/TO ngay trong khối trên
+trước khi tạo ID. Sau mỗi lần mở Bash mới, nạp session
 của lượt đang chạy, xem mục 3. NS phải có thời gian ở cuối, ví dụ
 wao-pilot-1208-222856.
 
@@ -275,10 +343,14 @@ cfg init --scope "$HISTORY_SCOPE" --run "$CUR" &&
 [HẾT KHỐI]
 
 [BASH]
-for name in minio kafka clickhouse superset spark-master; do
-  k rollout status "deployment/$name" --timeout=180s || break
-done
-k get pods,pvc -o wide
+wait_for_demo_services() {
+  local name
+  for name in minio kafka clickhouse superset spark-master spark-worker wao-runner; do
+    k rollout status "deployment/$name" --timeout=180s || return
+  done
+  k get pods,pvc -o wide
+}
+wait_for_demo_services
 [HẾT KHỐI]
 
 Cấu hình trên dành cho smoke/pilot nhỏ. Khi dùng lại namespace có sẵn,
@@ -289,59 +361,123 @@ dùng riêng kind local. Cụm hai máy hoặc cloud xem guide riêng.
 
 2.4 Chuẩn bị raw và publish qua mạng kind
 
-Dữ liệu nặng đã tải trên Windows có thể tái sử dụng. Ví dụ chính xác
-FROM=2026-09-30T23:00:00Z và TO=2026-10-01T00:00:00Z có thể lấy file
-data/platform-lab/source-final-1208-193320/pageviews-20261001-000000.gz.
-Dùng PILOT_FILE rỗng để tải từ Wikimedia. Với Python MSYS2 lỗi chứng chỉ,
-chọn DL_PY là Python Windows đã thử thông qua kiểm HEAD bên dưới.
-Trên máy này một Python đã kiểm tải được là
-C:/Users/Lenovo/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe.
-Giữ HOST_PY cho boto3, cấu hình cụm và tạo manifest.
+2.4A Tải hoặc dùng lại file raw rồi tạo manifest
+
+Pilot mẫu cần pageviews-20261001-000000.gz và
+pageviews-20261001-010000.gz. Khối này tìm đủ file theo đúng FROM/TO
+trong snapshot cache 10 ngày trên G. Nếu cache thiếu, downloader tải
+theo đúng FROM/TO vào SRC. Sau đó lệnh ingestion.manifest kiểm gzip,
+tính SHA-256 và tạo manifest local cho snapshot mới.
 
 [BASH]
-PILOT_FILE=''
-DL_PY="${DL_PY:-$HOST_PY}"
+NATIVE_DL_PY='C:/Users/Lenovo/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe'
+if [[ -x "$NATIVE_DL_PY" ]]; then
+  DL_PY="${DL_PY:-$NATIVE_DL_PY}"
+else
+  DL_PY="${DL_PY:-$HOST_PY}"
+fi
+
+reuse_pilot_cache() {
+  local cache='data/platform-lab/download-store-final-1208-193320/wao/raw/snapshots/final-1208-193320'
+  "$HOST_PY" -X utf8 - "$cache" "$SRC" "$FROM" "$TO" <<'PY'
+import os
+from pathlib import Path
+import shutil
+import sys
+
+from ingestion.downloader import expected_hourly_specs
+
+cache, source = map(Path, sys.argv[1:3])
+names = [item["name"] for item in expected_hourly_specs(*sys.argv[3:])]
+if not all((cache / name).is_file() for name in names):
+    sys.exit(1)
+source.mkdir(parents=True, exist_ok=True)
+for name in names:
+    target = source / name
+    if not target.exists():
+        try:
+            os.link(cache / name, target)
+        except OSError:
+            shutil.copyfile(cache / name, target)
+    print("Dùng file raw local", name)
+PY
+}
 
 prepare_raw() {
+  local manifest="data/platform-lab/download-store-$SNAP/wao/raw/snapshots/$SNAP/manifest.json"
+  if [[ -z "$SNAP" || -z "$SRC" || ! -d "$LOCAL_EVID" ]]; then
+    echo 'Nạp session.sh hoặc chạy mục 2.2 và 2.3 trước.' >&2
+    return 1
+  fi
   if [[ "$MODE" == smoke ]]; then
     "$HOST_PY" -m infra.platform.spark.prepare_batch_check --snapshot "$SNAP" --output "$SRC"
     return
   fi
-  if [[ -n "$PILOT_FILE" ]]; then
-    mkdir -p "$SRC" && cp -- "$PILOT_FILE" "$SRC/" || return
-  else
+  if [[ -s "$manifest" ]]; then
+    printf 'Manifest local đã có: %s\n' "$manifest"
+    return
+  fi
+  if ! { [[ "$MODE" == pilot ]] && reuse_pilot_cache; }; then
     "$DL_PY" -c 'import sys; from urllib.request import Request,urlopen; from ingestion.downloader import DEFAULT_USER_AGENT,expected_hourly_specs; u=expected_hourly_specs(*sys.argv[1:])[0]["source_url"]; print("Wikimedia HTTP",urlopen(Request(u,headers={"User-Agent":DEFAULT_USER_AGENT},method="HEAD"),timeout=15).status)' "$FROM" "$TO" &&
     "$DL_PY" -m ingestion.downloader --start-utc "$FROM" --end-utc "$TO" \
       --out-dir "$SRC" --report "$LOCAL_EVID/download.json" || return
   fi
   "$HOST_PY" -m ingestion.manifest --snapshot-id "$SNAP" --source-dir "$SRC" \
     --start-utc "$FROM" --end-utc "$TO" --store-root "data/platform-lab/download-store-$SNAP" \
-    > "$LOCAL_EVID/local-manifest.json"
+    --allow-resume | tee "$LOCAL_EVID/local-manifest.json" || return
+  [[ -s "$manifest" ]] && printf 'Manifest local: %s\n' "$manifest"
 }
 prepare_raw
 [HẾT KHỐI]
 
-Lệnh HEAD kiểm nguồn và chứng chỉ trước lượt tải. Nếu HEAD lỗi, sửa
-kết nối hoặc DL_PY rồi chạy lại; xem traceback đầu tiên. Khi tải lâu,
-dùng tab phụ chạy find "$SRC" -maxdepth 1 -name '*.gz' | wc -l sau khi
-nạp session. Mốc tiếp theo là raw đã đủ giờ và có manifest. Nếu kiểm
-số giờ thất bại, đọc báo cáo download trước khi publish.
+Với pilot, chờ terminal in đường dẫn Manifest local. Nếu quá trình tải
+bị gián đoạn, giữ SRC và chạy lại khối 2.4A. Báo cáo download nằm trong
+LOCAL_EVID nếu lượt này tải từ Wikimedia. Nếu có lỗi chứng chỉ, kiểm
+DL_PY và traceback đầu tiên.
+
+2.4B Kiểm manifest local trước rồi mới cấp quyền và publish MinIO
+
+Khối này kiểm snapshot ID, khoảng UTC và số giờ trước khi gọi cfg grant.
+Kết quả của mẫu hai giờ phải có expected_hours=2, present_hours=2 và
+missing_hours=[]. Khi thiếu manifest, quay lại 2.4A.
 
 [BASH]
 raw_kind() {
-  local action="$1" report="$2" manifest
+  local action="$1" report="${2:-}" manifest
   if [[ "$MODE" == smoke ]]; then
     manifest="$SRC/manifest.json"
   else
     manifest="data/platform-lab/download-store-$SNAP/wao/raw/snapshots/$SNAP/manifest.json"
   fi
-  if [[ "$action" == publish ]]; then
-    "$HOST_PY" -c 'import json,sys; m=json.load(open(sys.argv[1],encoding="utf-8")); w=m["utc_window"]; print(w); sys.exit(w["present_hours"] != w["expected_hours"] or bool(w["missing_hours"]))' "$manifest" || return
+  if [[ "$action" == check || "$action" == publish ]]; then
+    if [[ ! -s "$manifest" ]]; then
+      printf 'Thiếu manifest %s. Chạy mục 2.4A trước.\n' "$manifest" >&2
+      return 1
+    fi
+    "$HOST_PY" -X utf8 - "$manifest" "$SNAP" "$FROM" "$TO" <<'PY' || return
+import json
+from pathlib import Path
+import sys
+
+from ingestion.manifest import validate_raw_manifest
+
+path, snapshot, start, end = sys.argv[1:]
+manifest = validate_raw_manifest(json.loads(Path(path).read_bytes()))
+window = manifest["utc_window"]
+print(window)
+if (manifest["snapshot_id"] != snapshot
+        or manifest["status"] != "COMPLETE"
+        or (window["start_utc"], window["end_utc_exclusive"]) != (start, end)
+        or window["present_hours"] != window["expected_hours"] or window["missing_hours"]):
+    raise SystemExit("Manifest chưa đủ giờ hoặc sai SNAP/FROM/TO. Kiểm mục 2.2 và 2.4A.")
+PY
+    if [[ "$action" == check ]]; then return 0; fi
   fi
   powershell.exe -NoProfile -File "$(pwd -W)/infra/platform/kind/publish-raw.ps1" \
     -Namespace "$NS" -Tag "$TAG" -Scope "data/platform-lab/$HISTORY_SCOPE" \
     -Manifest "$manifest" -Report "$LOCAL_EVID/$report" -Action "$action"
 }
+raw_kind check &&
 cfg grant --scope "$HISTORY_SCOPE" --run "$CUR" --publisher &&
 refresh_spark &&
 raw_kind publish publish.json &&
@@ -351,14 +487,83 @@ raw_kind verify-revocation revoke.json
 
 cfg grant tạo bucket và quyền publisher cho đúng snapshot. Helper
 publish-raw.ps1 chạy client trong mạng node kind, dùng hai mount
-read-only cho snapshot và scope. Không cần mở port-forward cổng 19000.
+read-only cho snapshot và scope. Publish dùng Service MinIO trong cụm.
 Sau khi tất cả file đã có, MinIO mới nhận manifest. Kết quả mong đợi
 là PASS và revoked_write=403. File publish.json chứa URI và SHA-256.
 
 2.5 Batch và History
 
-Đầu vào là raw snapshot đã publish. Runner lấy raw, kiểm checksum,
-Spark ghi curated Parquet, batch tạo aggregate rồi nạp ClickHouse.
+2.5A Pilot 2 giờ · chạy history bằng PyArrow
+
+Chạy khối này sau khi 2.4B báo PASS. Runner lấy lại raw đã xác minh
+từ MinIO, ghi curated và aggregate bằng PyArrow, kiểm chất lượng rồi
+nạp ClickHouse. Đây là engine đã chạy thành công với hai giờ đầy đủ
+trên laptop này. Bước tiếp theo của pilot là 2.5C.
+
+[BASH]
+pilot_history() {
+  local raw="/workspace/raw/$SNAP/manifest.json"
+  local out="/workspace/history/$HIST"
+  local job="/workspace/demo-jobs/$HIST"
+  if [[ "$MODE" != pilot ]]; then
+    echo 'Khối này dành cho MODE=pilot.' >&2
+    return 1
+  fi
+  if ! runner test ! -e "$out"; then
+    echo 'Kiểm tra kết nối runner và thư mục history. Tạo CUR/HIST mới ở mục 3 khi chạy lại.' >&2
+    return 1
+  fi
+
+  echo 'Đọc raw đã publish và kiểm checksum'
+  runner python3 -m infra.platform.kubernetes.fetch_snapshot --snapshot "$SNAP" --out "${raw%/*}" &&
+    runner mkdir -p "$out" "/workspace/demo-jobs" || return
+  echo 'Đang tạo curated Parquet và tổng hợp hai giờ'
+  runner python3 -m processing.batch_curated --manifest "$raw" --output-root /workspace/store \
+    --run-id "$CUR" --engine pyarrow > "$LOCAL_EVID/curated.json" &&
+  runner python3 -m processing.batch_aggregates --curated-dir "$CURATED" \
+    --output-root /workspace/store --run-id "$HIST" > "$LOCAL_EVID/aggregate.json" || return
+  echo 'Kiểm tra dữ liệu và nạp ClickHouse'
+  runner python3 -m processing.quality --curated-dir "$CURATED" --raw-manifest "$raw" \
+    --out "$out/quality.json" &&
+  runner python3 -m processing.analytics --aggregate-dir "${HMAN%/*}" \
+    --quality-report "$out/quality.json" --out "$out/analytics.json" &&
+  runner python3 -m serving.load_history --manifest "$HMAN" \
+    --endpoint http://clickhouse:8123 --env-file "$SE" &&
+  runner python3 -m serving.load_history_pages --manifest "$HMAN" \
+    --endpoint http://clickhouse:8123 --env-file "$SE" || return
+  runner cat "$out/quality.json" > "$LOCAL_EVID/quality.json" &&
+    runner cat "$out/analytics.json" > "$LOCAL_EVID/analytics.json" || return
+  "$HOST_PY" -X utf8 - "$LOCAL_EVID/quality.json" "$LOCAL_EVID/aggregate.json" "$FROM" "$TO" <<'PY' || return
+import json
+from pathlib import Path
+import sys
+
+quality_path, aggregate_path, start, end = sys.argv[1:]
+quality = json.loads(Path(quality_path).read_bytes())
+aggregate = json.loads(Path(aggregate_path).read_bytes())
+coverage = quality["coverage"]
+hourly = aggregate["datasets"]["hourly_project_views"]
+if quality["status"] != "PASS" or coverage["coverage_ratio"] != 1:
+    raise SystemExit("Kiểm tra quality.json trước khi tạo dashboard.")
+if (start, end) == ("2026-09-30T23:00:00Z", "2026-10-01T01:00:00Z"):
+    if (coverage["complete_hours_count"], hourly["rows"], hourly["total_views"]) != (2, 4, 16023077):
+        raise SystemExit("Kết quả khác mẫu 2h đã đối chiếu. Xem quality.json và aggregate.json.")
+print("PILOT_HISTORY_CHECK PASS", coverage["complete_hours_count"], "giờ,",
+      hourly["rows"], "dòng edition/giờ,", hourly["total_views"], "views")
+PY
+  runner python3 -c 'from pathlib import Path; import sys; Path(sys.argv[1]).write_text("0\n")' "$job.exit"
+}
+pilot_history 2>&1 | tee "$LOCAL_EVID/batch-terminal.log"
+[HẾT KHỐI]
+
+Chờ PILOT_HISTORY_CHECK PASS với 2 giờ, 4 dòng edition/giờ và
+16.023.077 views cho mẫu mặc định. File quality.json và log nằm trong
+LOCAL_EVID. Tiếp tục ở 2.5C.
+
+2.5B Smoke hoặc final · chạy history bằng Spark
+
+Runner lấy raw đã publish, Spark ghi curated Parquet và tạo aggregate
+rồi nạp ClickHouse.
 Với mẫu một giờ, spark.default.parallelism=8 chia input thành các
 task nhỏ hơn giới hạn RPC của Spark.
 Khởi chạy nền trong runner để tab Git Bash hoặc phiên kubectl exec bị
@@ -396,21 +601,45 @@ runner tail -n 15 "$JOB.log"
 runner sh -c 'if [ -f "$1.exit" ]; then printf "Exit: "; cat "$1.exit"; else echo "Check the log and runner status"; fi' _ "$JOB"
 [HẾT KHỐI]
 
+2.5C Tạo dashboard và mở bằng tab Git Bash phụ
+
+Dùng cùng tab chính đã chạy batch. Khối này kiểm marker hoàn tất,
+lưu dashboard và in lệnh cần dán vào tab phụ. Cổng 18092 dành cho
+lượt vừa tạo, còn cổng 18091 dùng cho pilot 2 giờ đã lưu ở mục 1.0.
+
 [BASH]
-CHART_ARGS=()
-if [[ "$MODE" == final ]]; then CHART_ARGS=(--include-attention); fi
-JOB="/workspace/demo-jobs/$HIST"
-test "$(runner cat "$JOB.exit")" = 0 &&
-runner python3 -m dashboard.create_history_dashboard --snapshot "$SNAP" --run-id "$HIST" \
-  --start "$CHART_FROM" --end "$CHART_TO" --env-file "$SE" \
-  --clickhouse http://clickhouse:8123 --superset http://superset:8088 "${CHART_ARGS[@]}" \
-  | tee "$LOCAL_EVID/history-dashboard.json"
+publish_history_dashboard() {
+  local job="/workspace/demo-jobs/$HIST"
+  local port=18092
+  local -a chart_args=()
+  if [[ "$(runner cat "$job.exit")" != 0 ]]; then
+    echo 'Batch chưa hoàn tất. Xem log và bước 2.5A hoặc 2.5B.' >&2
+    return 1
+  fi
+  if [[ "$MODE" == final ]]; then chart_args=(--include-attention); fi
+  if [[ "$MODE" != pilot ]]; then
+    runner cat "$job.log" > "$LOCAL_EVID/batch-terminal.log" &&
+      runner cat "/workspace/history/$HIST/quality.json" > "$LOCAL_EVID/quality.json" || return
+  fi
+  runner python3 -m dashboard.create_history_dashboard --snapshot "$SNAP" --run-id "$HIST" \
+    --start "$CHART_FROM" --end "$CHART_TO" --env-file "$SE" \
+    --clickhouse http://clickhouse:8123 --superset http://superset:8088 "${chart_args[@]}" \
+    | tee "$LOCAL_EVID/history-dashboard.json" || return
+  printf '\nDán các dòng sau vào tab Git Bash phụ\n'
+  printf "cd /g/BigData.Nhom_9.20261\nexport MSYS2_ARG_CONV_EXCL='*'\n"
+  printf 'source %q\nk port-forward svc/superset %s:8088\n' "$LOCAL_EVID/session.sh" "$port"
+  "$HOST_PY" -X utf8 -c 'import json,sys; d=json.load(open(sys.argv[1],encoding="utf-8")); print("Mở http://127.0.0.1:"+sys.argv[2]+"/superset/dashboard/"+str(d["dashboard_id"])+"/")' \
+    "$LOCAL_EVID/history-dashboard.json" "$port"
+}
+publish_history_dashboard
 [HẾT KHỐI]
 
-Mở tab Git Bash phụ và dùng mục 1 với dòng source của lượt mới. Check
-WAO_BATCH_CHECK trong batch-terminal.log, file quality.json và bảng
-Hourly overview (UTC). Nếu trình chiếu batch là đủ cho phần live đã
-chọn, mở replay/recovery từ lượt chạy đã chuẩn bị. Có thể đổi khung
+Dán các dòng được in ra vào tab phụ theo thứ tự, giữ port-forward mở
+và truy cập link. Nếu 18092 đã dùng cho lượt khác, chọn cổng khác trong
+lệnh port-forward và đổi cổng trong link tương ứng.
+
+Đối chiếu tên SNAP/HIST và bảng Hourly overview (UTC) với quality.json.
+Pilot dùng PILOT_HISTORY_CHECK trong batch-terminal.log. Có thể đổi
 CHART_FROM/CHART_TO hoặc thêm --project vi vào lệnh dashboard để xem
 khác khi dùng lại cùng SNAP/HIST.
 
@@ -420,6 +649,8 @@ Producer đọc cùng snapshot và phát qua Kafka. Spark gom event theo
 giờ, ghi checkpoint MinIO, drain và nạp ClickHouse. Cấu hình dưới phù
 hợp cho smoke. Với pilot thật, chạy trước giờ bảo vệ và xác nhận thời
 lượng. Chạy một Spark driver một lúc trong namespace.
+Nếu chỉ cần dashboard history của pilot 2 giờ, dùng kết quả đã lưu ở
+2.5C. Để luyện replay live ngắn, tạo lượt MODE=smoke riêng từ mục 2.2.
 
 [BASH]
 WAO_MAX_OFFSETS=50000
@@ -458,9 +689,16 @@ dùng RUN mới như mục 3.
 3. CHẠY LẠI SAU KHI ĐÃ CHẠY HOẶC BỊ LỖI
 ========================================
 
-Mở lại tab Git Bash tại repo root rồi nạp đúng session.sh. Ví dụ:
-  source data/platform-lab/evidence-pilot-1208-222856/session.sh
-Đặt export MSYS2_ARG_CONV_EXCL='*' và set -o pipefail trong tab này.
+Mở lại tab Git Bash tại repo root rồi nạp đúng session.sh. Với pilot
+2 giờ đã lưu ở mục 1.0, dùng dòng sau.
+
+[BASH]
+cd /g/BigData.Nhom_9.20261
+export MSYS2_ARG_CONV_EXCL='*'
+set -o pipefail
+source data/platform-lab/evidence-pilot-1210-154258/session.sh
+[HẾT KHỐI]
+
 Tab phụ chỉ dùng source và port-forward. Tab chính chạy grant, batch,
 replay và các lệnh thay đổi cấu hình.
 
@@ -483,18 +721,23 @@ session và chỉ chạy một job Spark vào một lúc.
 
 [BASH]
 AGAIN="$(date +%m%d-%H%M%S)"
+PREVIOUS_EVID="$LOCAL_EVID"
+LOCAL_EVID="$PREVIOUS_EVID/rerun-$AGAIN"
 CUR="cur-$AGAIN"
 HIST="hist-$AGAIN"
 HISTORY_SCOPE="kube-hist-$AGAIN"
 BASE_RUN="baseline-$AGAIN"
 FAULT_RUN="fault-$AGAIN"
 result_paths
+mkdir -p "$LOCAL_EVID" &&
 cfg grant --scope "$HISTORY_SCOPE" --run "$CUR" --spark-role history &&
 refresh_spark &&
-save_session
+save_session &&
+printf 'Session của lượt chạy lại: %s/session.sh\n' "$LOCAL_EVID"
 [HẾT KHỐI]
 
-Sau đó chạy mục 2.5. Thay ID giúp tránh trùng thư mục, output immutable
+Sau đó chạy 2.5A → 2.5C cho pilot, hoặc 2.5B → 2.5C cho smoke/final.
+Thay ID giúp tránh trùng thư mục, output immutable
 hoặc checkpoint của lượt cũ. Replay mới dùng BASE_RUN/FAULT_RUN mới
 khi chạy khối 2.6. Phục hồi cùng RUN chỉ được gọi là recovery khi dùng
 chính topic, checkpoint, receipt và cấu hình cũ. Demo fault ở 2.6
@@ -706,30 +949,9 @@ PyArrow từ cùng raw snapshot. Khi báo cáo, nêu rõ hai phần bằng chứ
 này. Tệp pyarrow-history-commands.sh trong evidence lưu lệnh của lượt
 đã dùng.
 
-Tái tạo bằng các module có sẵn nếu Spark hết RAM sau bước ghi. Chạy mục
-3 để chọn CUR/HIST mới cho cùng SNAP, rồi chạy từ tab chính. Bước này
-tạo thống kê history bằng PyArrow, còn demo Spark và replay dùng các
-lượt có bằng chứng riêng.
-
-[BASH]
-R="/workspace/raw/$SNAP/manifest.json"
-OUT="/workspace/history/$HIST"
-AGG="${HMAN%/*}"
-runner python3 -m infra.platform.kubernetes.fetch_snapshot --snapshot "$SNAP" --out "${R%/*}" &&
-runner mkdir -p "$OUT" "/workspace/demo-jobs" &&
-runner python3 -m processing.batch_curated --manifest "$R" --output-root /workspace/store \
-  --run-id "$CUR" --engine pyarrow > "$LOCAL_EVID/curated.json" &&
-runner python3 -m processing.batch_aggregates --curated-dir "$CURATED" \
-  --output-root /workspace/store --run-id "$HIST" > "$LOCAL_EVID/aggregate.json" &&
-runner python3 -m processing.quality --curated-dir "$CURATED" --raw-manifest "$R" --out "$OUT/quality.json" &&
-runner python3 -m processing.analytics --aggregate-dir "$AGG" --quality-report "$OUT/quality.json" --out "$OUT/analytics.json" &&
-runner python3 -m serving.load_history --manifest "$HMAN" --endpoint http://clickhouse:8123 --env-file "$SE" &&
-runner python3 -m serving.load_history_pages --manifest "$HMAN" --endpoint http://clickhouse:8123 --env-file "$SE" &&
-runner bash -c 'printf "0\n" > "$1"' _ "/workspace/demo-jobs/$HIST.exit"
-[HẾT KHỐI]
-
-Sau đó tạo dashboard như khối cuối 2.5, chỉ chọn Attention khi có
-output Attention của đúng run. Chạy lại phép đo ClickHouse ở mục 4.1.
+Khi chạy lại lượt pilot một giờ này bằng PyArrow, dùng mục 3 để chọn
+CUR/HIST mới cho cùng SNAP, sau đó chạy 2.5A và 2.5C trong tab chính.
+Chạy lại phép đo ClickHouse ở mục 4.1 nếu cần.
 Đối chiếu số hàng và SUM(views) khi chạy lại, thời gian query có thể
 thay đổi theo tài nguyên và cache của máy.
 
