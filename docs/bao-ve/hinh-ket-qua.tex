@@ -1,0 +1,101 @@
+% Hình vẽ bằng TikZ/PGFPlots để dùng lại trong slide và báo cáo.
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\definecolor{waoInk}{HTML}{15354A}
+\definecolor{waoBlue}{HTML}{0072B2}
+\definecolor{waoOrange}{HTML}{B24D16}
+\definecolor{waoGray}{HTML}{596872}
+\definecolor{waoLight}{HTML}{EBF4FA}
+\pgfplotsset{wao plot/.style={
+  tick label style={font=\scriptsize}, label style={font=\small},
+  legend style={font=\scriptsize,draw=none,fill=white},
+  grid=major, grid style={gray!20}, axis line style={waoGray},
+  tick style={waoGray}, line width=0.7pt
+}}
+
+\newcommand{\WaoArchitecture}{%
+  \resizebox{\linewidth}{!}{%
+    \begin{tikzpicture}[
+      node of pipeline/.style={draw=waoInk, rounded corners=2pt, fill=waoLight,
+        text=waoInk, align=center, font=\small, inner sep=5pt, minimum height=10mm},
+      connection/.style={draw=waoInk,thick,-{Stealth[length=2.3mm]}}
+    ]
+    \node[node of pipeline,text width=1.83cm] (source) at (0,0)
+      {Wikimedia\\dump theo giờ};
+    \node[node of pipeline,text width=2.07cm] (raw) at (2.65,0)
+      {Downloader\\MinIO raw + manifest};
+    \node[node of pipeline,text width=3.05cm] (batch) at (6.55,1.42)
+      {Spark Batch\\Kiểm thử và benchmark};
+    \node[node of pipeline,text width=3.05cm] (compact) at (6.55,0)
+      {ClickHouse Local\\History 30 ngày};
+    \node[node of pipeline,text width=3.05cm] (stream) at (6.55,-1.42)
+      {Kafka + Spark Streaming\\Replay và checkpoint};
+    \node[node of pipeline,text width=2.04cm] (olap) at (10.00,0)
+      {ClickHouse\\Bảng phục vụ};
+    \node[node of pipeline,text width=1.90cm] (bi) at (12.82,0)
+      {Superset\\Dashboard};
+    \draw[connection] (source.east) -- (raw.west);
+    \draw[connection] (raw.east) -- (compact.west);
+    \draw[connection] (raw.east) -- ++(0.45,0) |- (batch.west);
+    \draw[connection] (raw.east) -- ++(0.45,0) |- (stream.west);
+    \draw[connection] (compact.east) -- (olap.west);
+    \draw[connection] (batch.east) -- ++(0.45,0) |- (olap.west);
+    \draw[connection] (stream.east) -- ++(0.45,0) |- (olap.west);
+    \draw[connection] (olap.east) -- (bi.west);
+    \end{tikzpicture}%
+  }%
+}
+
+% Nguồn: attention/burst_cases.json, EN/Sebastian_Croft, giờ UTC 01/10/2026.
+\newcommand{\WaoBurstPlot}[2]{%
+\begin{tikzpicture}
+\begin{semilogyaxis}[wao plot,width=#1,height=#2,
+  xmin=0,xmax=23,ymin=10,ymax=300000,
+  xtick={0,4,8,12,16,19,23},xticklabels={00,04,08,12,16,19,23},
+  ytick={10,100,1000,10000,100000},yticklabels={10,100,{1.000},{10.000},{100.000}},
+  xlabel={Giờ UTC ngày 01/10/2026},ylabel={Lượt xem (thang log)},
+  legend pos=north west]
+\addplot[waoBlue,very thick,mark=none] coordinates {
+  (0,42) (1,34) (2,26) (3,42) (4,42) (5,104) (6,178) (7,216)
+  (8,264) (9,254) (10,259) (11,295) (12,375) (13,299) (14,342)
+  (15,411) (16,397) (17,534) (18,747) (19,132428) (20,53301)
+  (21,22439) (22,7039) (23,2200)
+};
+\addlegendentry{Views theo giờ}
+\addplot[waoOrange,very thick,densely dashed,mark=none] coordinates {
+  (0,77.535714) (1,77.666667) (2,77.77381) (3,77.815476)
+  (4,77.97619) (5,78.119048) (6,78.636905) (7,79.52381)
+  (8,80.559524) (9,81.85119) (10,83.095238) (11,84.434524)
+  (12,85.803571) (13,87.684524) (14,89.095238) (15,90.803571)
+  (16,92.89881) (17,94.863095) (18,97.559524) (19,101.267857)
+  (20,888.916667) (21,1205.52381) (22,1338.571429) (23,1380.220238)
+};
+\addlegendentry{Nền 168 giờ trước}
+\addplot[waoBlue,only marks,mark=*,forget plot] coordinates {(19,132428)};
+\end{semilogyaxis}
+\end{tikzpicture}%
+}
+
+% Nguồn: long-tail-30d.json, top_shares theo từng project.
+\newcommand{\WaoLongTailPlot}[2]{%
+\begin{tikzpicture}
+\begin{axis}[wao plot,width=#1,height=#2,
+  xmin=0,xmax=21,ymin=0,ymax=105,
+  xtick={1,5,10,20},xticklabels={1\%,5\%,10\%,20\%},
+  ytick={0,25,50,75,100},yticklabels={0\%,25\%,50\%,75\%,100\%},
+  xlabel={Tỷ lệ số trang lấy từ nhóm đứng đầu},
+  ylabel={Tỷ lệ lượt xem của từng edition},legend pos=south east]
+\addplot[waoBlue,very thick,mark=*] coordinates {
+  (1,72.0723) (5,90.8344) (10,95.5222) (20,98.2228)
+};
+\addlegendentry{Wikipedia EN}
+\addplot[waoOrange,very thick,dashdotted,mark=square*] coordinates {
+  (1,61.7329) (5,85.3552) (10,91.2698) (20,94.6551)
+};
+\addlegendentry{Wikipedia VI}
+\end{axis}
+\end{tikzpicture}%
+}

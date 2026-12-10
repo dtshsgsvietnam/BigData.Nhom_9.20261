@@ -1,0 +1,234 @@
+% Biên dịch bằng XeLaTeX từ docs/bao-ve. In lời thoại bằng cách bật dòng
+% \setbeameroption{show notes on second screen=right} ở phần cấu hình.
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage{fontspec}
+\IfFontExistsTF{Arial}{\setsansfont{Arial}}{\setsansfont{TeX Gyre Heros}}
+\usefonttheme{professionalfonts}
+\input{hinh-ket-qua.tex}
+\usepackage{booktabs}
+
+\setbeamercolor{normal text}{fg=waoInk,bg=white}
+\setbeamercolor{frametitle}{fg=waoInk,bg=white}
+\setbeamercolor{structure}{fg=waoBlue}
+\setbeamercolor{block title}{fg=waoInk,bg=waoLight}
+\setbeamercolor{block body}{fg=waoInk,bg=waoLight}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamersize{text margin left=0.85cm,text margin right=0.85cm}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{%
+  \hfill\textcolor{waoGray}{\scriptsize\insertframenumber}\hspace{0.85cm}\vspace{0.16cm}}
+\setbeameroption{hide notes}
+% \setbeameroption{show notes on second screen=right}
+
+\newcommand{\datafont}[1]{{\color{waoBlue}\fontsize{23}{27}\selectfont\bfseries #1}}
+\newcommand{\nguonslide}[1]{\par\vfill{\scriptsize\color{waoGray}#1}}
+
+\begin{document}
+
+\begin{frame}[plain]
+  {\small Bảo vệ bài tập lớn \enspace Big Data Storage and Processing}
+  \vfill
+  {\fontsize{28}{31}\selectfont\bfseries Wikipedia Attention\\[2pt] Observatory\par}
+  \vspace{0.45cm}
+  {\large Phân tích lượt xem Wikipedia EN/VI\\
+  và đối chiếu xử lý theo lô với replay\par}
+  \vfill
+  {\small Nhóm 9 \enspace Đại học Bách khoa Hà Nội}
+  \note{0:00--0:20. Hỏi mở đầu: khi một trang tăng lượt xem đột ngột, hệ thống phát hiện và kiểm tra lại kết quả bằng cách nào?}
+\end{frame}
+
+\begin{frame}[t]{720 giờ dữ liệu Wikimedia}
+  \vspace{0.22cm}
+  \textbf{24/09 đến hết 23/10/2026 UTC}
+  \vspace{0.48cm}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.47\textwidth}
+      \datafont{5,878 tỷ}\par
+      \vspace{0.10cm}
+      lượt xem EN/VI\par
+      \vspace{0.40cm}
+      \small 5.841.768.803 views EN\\
+      36.023.206 views VI
+    \column{0.49\textwidth}
+      \begin{tabular}{@{}lr@{}}
+        \toprule
+        Lớp dữ liệu & Dung lượng \\
+        \midrule
+        Raw gzip trên MinIO & 33,47 GB \\
+        Đầu vào giải nén & 119,28 GB \\
+        Parquet trang/giờ EN/VI & 13,78 GB \\
+        \bottomrule
+      \end{tabular}
+  \end{columns}
+  \vspace{0.44cm}
+  \small Manifest đủ 720 file và có SHA-256 cho từng file.
+  \nguonslide{Nguồn\enspace Báo cáo dung lượng của snapshot month-20260924-30d}
+  \note{0:20--1:30. Giải thích cả ba cách đo dung lượng. Raw giải nén gồm các project trong dump trước bước lọc. Dữ liệu EN/VI dùng bốn mã en, en.m, vi và vi.m. Nguồn là dataset-size.json của hist-compact-720h.}
+\end{frame}
+
+\begin{frame}[t]{Luồng dữ liệu trên Kubernetes}
+  \vspace{0.30cm}
+  \WaoArchitecture
+  \vspace{0.28cm}
+  \small
+  Cụm kind gồm một control-plane và một worker Kubernetes trên cùng laptop.
+  MinIO, ClickHouse và Superset dùng volume lưu trữ của cụm.
+  \nguonslide{Nguồn\enspace Cấu hình kind và log kiểm thử Kubernetes}
+  \note{1:30--2:50. Chỉ vào manifest để giải thích một đầu vào có thể được tái sử dụng. Các đường xử lý trong sơ đồ có lượt kiểm chứng riêng. Vai trò Kafka là nhận dữ liệu do producer phát lại. Checkpoint giữ offset và trạng thái của truy vấn streaming. Chỉ rõ Spark worker pod và Kubernetes worker là hai khái niệm. Nguồn: infra/platform/kind/cluster.yaml và báo cáo Kubernetes smoke.}
+\end{frame}
+
+\begin{frame}[t]{Một giờ đạt 132.428 lượt xem}
+  \framesubtitle{Trang Sebastian Croft, Wikipedia EN}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.66\textwidth}
+      \WaoBurstPlot{0.90\linewidth}{4.05cm}
+    \column{0.31\textwidth}
+      \small
+      \textbf{19:00 UTC ngày 01/10}\par
+      Nền tại giờ đỉnh là 101,27 views/giờ.\par
+      \vspace{0.27cm}
+      \textbf{5 đợt trong cửa sổ phân tích}\par
+      Đợt dài nhất 13 giờ. Trang được xếp loại lặp lại.
+  \end{columns}
+  \nguonslide{Nguồn\enspace Chuỗi theo giờ và danh sách đợt burst của hist-compact-720h}
+  \note{2:50--4:10. Chỉ vào chấm đỉnh và đường nền. Trục views dùng thang log để đọc được cả hai chuỗi. Công thức lấy views trừ trung bình 168 giờ trước rồi chia cho độ lệch chuẩn có sàn 1. Đánh dấu khi có ít nhất 50 views và z-score từ 3. Phân tích hồi cứu trên 313 trang được chọn từ Top 20 theo ngày và các trang minh họa. Nguồn: attention/burst_cases.json và attention/attention_summary.json.}
+\end{frame}
+
+\begin{frame}[t]{Top 1\% trang chiếm phần lớn lượt xem}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.70\textwidth}
+      \WaoLongTailPlot{0.98\linewidth}{4.45cm}
+    \column{0.27\textwidth}
+      \vspace{0.25cm}
+      \small Tỷ lệ views của Top 1\% trong từng edition\par
+      \vspace{0.22cm}
+      {\large\bfseries\color{waoBlue}72,1\% EN}\par
+      {\large\bfseries\color{waoOrange}61,7\% VI}\par
+      \vspace{0.29cm}
+      \href{http://127.0.0.1:18090/superset/dashboard/1/}{Mở dashboard 30 ngày}
+  \end{columns}
+  \nguonslide{Nguồn\enspace Phân bố lượt xem của 29.243.808 trang EN và 1.556.390 trang VI}
+  \note{4:10--5:30. Giải thích trục x là phần trăm số trang, trục y là phần trăm views cộng dồn. Chiếu nhanh Hourly batch views và Daily Top 4 đã mở sẵn. Nguồn đồ thị là long-tail-30d.json, tính trên toàn bộ trang EN/VI trong snapshot.}
+\end{frame}
+
+\begin{frame}[t]{Replay smoke khớp với batch}
+  \vspace{0.30cm}
+  \textbf{Producer} phát 12 bản ghi qua Kafka. Spark gom theo giờ sự kiện,
+  hoàn tất hai dòng kết quả và nạp ClickHouse.
+  \vspace{0.37cm}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.47\textwidth}
+      \datafont{13 views}\par
+      \small Batch và replay cùng tổng views.
+    \column{0.47\textwidth}
+      \datafont{MATCH}\par
+      \small Recovery giữ 0 cửa sổ thiếu và 0 khóa trùng.
+  \end{columns}
+  \vspace{0.35cm}
+  \small
+  \href{http://127.0.0.1:18088/superset/dashboard/2/}{Mở dashboard History/Replay}
+  \nguonslide{Nguồn\enspace Lượt smoke-1208-105640 và đối chiếu recovery}
+  \note{5:30--7:50. Chuẩn bị smoke đến hết mục 2.5 và dùng ID replay mới. Bắt đầu mục 2.6, chỉ terminal ở lúc producer gửi dữ liệu rồi chỉ MATCH trong hourly-compare.json. Khi Spark mất hơn khoảng một phút để khởi động, mở dashboard History/Replay hoặc ảnh lưu sẵn. Nếu được hỏi, nêu thời gian phục hồi đo từ lúc tiêm lỗi khoảng 21,00 giây đến commit và 25,47 giây đến finalize. Nguồn: recovery-parity.json và replay-fault/summary.json.}
+\end{frame}
+
+\begin{frame}[t]{Preaggregation giảm độ trễ truy vấn}
+  \framesubtitle{ClickHouse, một giờ Wikimedia thật, hai truy vấn trả cùng tổng views}
+  \vspace{0.30cm}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.67\textwidth}
+      \begin{tabular}{@{}lrr@{}}
+        \toprule
+        Nguồn truy vấn & Dòng đọc & Median \\
+        \midrule
+        Bảng chi tiết & 1.946.543 & 91,12 ms \\
+        Bảng aggregate & 2 & 14,59 ms \\
+        \bottomrule
+      \end{tabular}
+    \column{0.29\textwidth}
+      \datafont{6,25 lần}\par
+      \small Tỷ số median chi tiết trên aggregate.
+  \end{columns}
+  \vspace{0.48cm}
+  \small Hai vòng warm-up, năm cặp đo luân phiên.
+  Thời gian tạo aggregate được ghi riêng.
+  \nguonslide{Nguồn\enspace PB-701, snapshot platform-data-sample-v1}
+  \note{7:50--9:10. Giải thích đây là thời gian truy vấn từ ClickHouse. Tiền xử lý aggregate mất 13,99 giây ở lượt này. Bảng chi tiết chứa bản ghi đã chuẩn hóa. Dữ liệu benchmark là một giờ, phạm vi khác với thống kê 30 ngày. Nếu được hỏi về layout hoặc scale, mở phụ lục. Nguồn: reports/platform-lab/pb701-hour.json và phase2.md.}
+\end{frame}
+
+\begin{frame}[t]{Kết quả và phạm vi kiểm chứng}
+  \vspace{0.28cm}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.49\textwidth}
+      \textbf{Phân tích dữ liệu thật}\par
+      \vspace{0.15cm}
+      \small Dashboard theo giờ, ngày, tuần cùng số liệu long-tail và ca tăng lượt xem.
+    \column{0.46\textwidth}
+      \textbf{Kiểm chứng hệ thống}\par
+      \vspace{0.15cm}
+      \small Replay và recovery đã đối chiếu trên smoke. Cần lượt phát dài hơn để đo ngưỡng backlog.
+  \end{columns}
+  \vfill
+  \small\href{https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261}{Mã nguồn và hướng dẫn tái dựng trên GitHub}
+  \note{9:10--10:00. Khi chốt, nhắc lại hai bằng chứng mà hội đồng đã thấy: kết quả phân tích tháng và đối chiếu replay. Chuyển sang hỏi đáp.}
+\end{frame}
+
+\appendix
+
+\begin{frame}[t,plain,noframenumbering]{Phụ lục thử nghiệm Spark và layout}
+  \vspace{0.26cm}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.49\textwidth}
+      \small\textbf{Spark trên cùng Docker host}\par
+      \vspace{0.18cm}
+      \begin{tabular}{@{}lrr@{}}
+        \toprule
+        Worker & Median & Speedup \\
+        \midrule
+        1 & 2,619 s & 1,00$\times$ \\
+        2 & 1,271 s & 2,06$\times$ \\
+        4 & 1,251 s & 2,09$\times$ \\
+        \bottomrule
+      \end{tabular}
+    \column{0.47\textwidth}
+      \small\textbf{Parquet theo ngày hoặc theo giờ}\par
+      \vspace{0.18cm}
+      Một truy vấn rollup ngày trên mẫu tổng hợp 192 giờ mở 1 file ở layout ngày và 24 file ở layout giờ.
+      \par\vspace{0.15cm}
+      Mẫu thật 2 giờ qua biên ngày cho 4 file ở cả hai layout.
+  \end{columns}
+  \nguonslide{Nguồn\enspace PB-702 và PB-703}
+  \note{Hỏi đáp. Chỉ nói speedup của workload đếm bản ghi và tính tổng views trên mẫu curated 162,38 MB. Nguồn: reports/platform-lab/pb703-scale-hour.json và reports/pb702/evidence.md.}
+\end{frame}
+
+\begin{frame}[t,plain,noframenumbering]{Phụ lục số đo replay và recovery}
+  \vspace{0.27cm}
+  \small
+  \begin{tabular}{@{}lr@{}}
+    \toprule
+    Chỉ số trên smoke & Kết quả \\
+    \midrule
+    Tốc độ giả lập của lượt baseline & 300$\times$ \\
+    ACK và lag cực đại & 12 bản ghi và 11 bản ghi \\
+    Từ khi producer xong đến lúc quan sát drain & 28,61 s \\
+    Từ lúc tiêm lỗi đến commit đầu sau phục hồi & 21,00 s \\
+    Từ lúc tiêm lỗi đến lúc finalize & 25,47 s \\
+    \bottomrule
+  \end{tabular}
+  \nguonslide{Nguồn\enspace bench-baseline-1208-105640 và bench-fault-1208-105640}
+  \note{Hỏi đáp. Factor 300 là tăng tốc đồng hồ phát so với khoảng cách event time gốc. Dùng log offset để chứng minh drain và đọc checkpoint query ID. Mẫu 12 sự kiện minh họa hành vi, thông lượng và ngưỡng bão hòa cần workload dài hơn.}
+\end{frame}
+
+\IfFileExists{figures/dashboard-30d.png}{%
+  \begin{frame}[c,plain,noframenumbering]{Dashboard 30 ngày}
+    \centering
+    \includegraphics[width=\linewidth,height=0.68\textheight,keepaspectratio]{figures/dashboard-30d.png}
+  \end{frame}
+}{}
+\IfFileExists{figures/replay-match.png}{%
+  \begin{frame}[c,plain,noframenumbering]{Đối chiếu replay}
+    \centering
+    \includegraphics[width=\linewidth,height=0.68\textheight,keepaspectratio]{figures/replay-match.png}
+  \end{frame}
+}{}
+
+\end{document}

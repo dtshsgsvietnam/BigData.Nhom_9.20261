@@ -1,0 +1,387 @@
+% Biên dịch bằng XeLaTeX từ docs/bao-ve. Hai file .tex chính dùng chung
+% hinh-ket-qua.tex. Ảnh trong figures/ chỉ hiện khi đã có file.
+\documentclass[12pt,a4paper]{article}
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{TeX Gyre Termes}}
+\usepackage[a4paper,margin=2.55cm]{geometry}
+\usepackage{amsmath,booktabs,tabularx}
+\usepackage{microtype}
+\usepackage[unicode,colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black]{hyperref}
+\input{hinh-ket-qua.tex}
+
+\renewcommand{\contentsname}{Mục lục}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\abstractname}{Tóm tắt}
+\renewcommand{\refname}{Tài liệu và bằng chứng}
+\setlength{\parskip}{0.30em}
+\setlength{\parindent}{1.2em}
+\setlength{\emergencystretch}{1.4em}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\gitrepo}{\url{https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261}}
+\newcommand{\anhketqua}[3]{%
+  \IfFileExists{figures/#1}{%
+    \begin{figure}[htbp]\centering
+      \includegraphics[width=\linewidth,height=0.45\textheight,keepaspectratio]{figures/#1}
+      \caption{#2}\label{#3}
+    \end{figure}
+  }{}%
+}
+
+\begin{document}
+
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\centering
+{\large ĐẠI HỌC BÁCH KHOA HÀ NỘI\par}
+{\large Trường Công nghệ Thông tin và Truyền thông\par}
+\vspace{1.60cm}
+{\large Báo cáo bài tập lớn\par}
+{\Large\bfseries Big Data Storage and Processing\par}
+\vspace{1.03cm}
+{\huge\bfseries Wikipedia Attention Observatory\par}
+\vspace{0.28cm}
+{\large Phân tích lượt xem Wikipedia EN/VI,\\
+xử lý lịch sử và phát lại dữ liệu qua Kafka\par}
+\vfill
+\begin{tabular}{rl}
+  Nhóm & 9 \\
+  Lớp học phần & [Mã lớp] \\
+  Giảng viên & [Họ và tên] \\
+  Sinh viên & [Họ tên DATA] \quad [MSSV] \\
+            & [Họ tên STREAM] \quad [MSSV] \\
+            & [Họ tên PLATFORM] \quad [MSSV] \\
+\end{tabular}
+\par\vspace{0.90cm}
+{\small Mã nguồn và README\par}
+{\small\gitrepo\par}
+\vfill
+Hà Nội, [tháng/năm nộp]
+\end{titlepage}
+\hypersetup{pageanchor=true}
+
+\begin{abstract}
+Wikipedia Attention Observatory thu thập dump Wikimedia theo giờ, giữ bản nguồn
+trên MinIO và phục vụ truy vấn lượt xem qua ClickHouse và Superset. Lượt lịch sử
+từ 24/09 đến hết 23/10/2026 UTC bao phủ 720 giờ, tương ứng 33,47 GB gzip và
+5.877.792.009 lượt xem EN/VI. ClickHouse Local tổng hợp theo từng file giờ để
+phù hợp với tài nguyên máy triển khai. Thống kê toàn tháng cho thấy nhóm 1\%
+trang đứng đầu chiếm 72,1\% lượt xem EN và 61,7\% lượt xem VI. Nhóm dùng Spark
+Batch và Kafka/Spark Structured Streaming để kiểm chứng luồng batch, replay và
+phục hồi trên các mẫu riêng. Trên một giờ Wikimedia thật, truy vấn ClickHouse
+từ bảng aggregate có median 14,59 ms, so với 91,12 ms khi đọc bảng chi tiết.
+\end{abstract}
+
+\tableofcontents
+\clearpage
+
+\section{Bài toán và phạm vi}
+
+Lượt xem Wikipedia thay đổi theo thời gian và theo từng trang. Nhóm đặt ba câu
+hỏi. Trang nào đứng đầu theo giờ hoặc ngày? Một lượt tăng views lệch bao nhiêu
+so với nền của chính trang đó? Khi phát lại cùng dữ liệu qua Kafka, kết quả chốt
+theo giờ có khớp với kết quả batch và giữ được sau lỗi hay không? Các câu hỏi này
+bám theo Project 5 về lịch sử, replay, phân tích Attention và kiểm thử hệ thống
+\cite{topic}.
+
+Đề gợi ý quy mô xử lý khoảng 20--100 GB cho các nhóm, và phạm vi Wikimedia
+EN/VI từ 1--3 năm tùy hạ tầng. Nhóm lấy tháng quan sát bên dưới cho phân tích
+lịch sử và dùng các mẫu có phạm vi riêng cho benchmark. Kết quả ghi cả dung
+lượng nén, dung lượng đầu vào giải nén lẫn dung lượng đầu ra để người đọc có thể
+đối chiếu phạm vi của từng con số.
+
+\section{Nguồn dữ liệu và hợp đồng đầu vào}
+
+Nhóm dùng dump pageviews theo giờ của Wikimedia \cite{wikimedia}. Snapshot
+\texttt{month-20260924-30d} có khoảng UTC bắt đầu từ
+\texttt{2026-09-24T00:00:00Z} và kết thúc trước
+\texttt{2026-10-24T00:00:00Z}. Timestamp trong tên file là cuối giờ của dữ
+liệu. Ví dụ, \texttt{pageviews-20261001-000000.gz} chứa giờ
+23:00 ngày 30/09 UTC. Manifest ghi thời gian đầu và cuối giờ, URL nguồn,
+SHA-256, dung lượng và trạng thái của từng file. Downloader kiểm tra gzip tới
+cuối stream trước khi xuất file hoàn tất.
+
+Bộ lọc giữ \texttt{en}, \texttt{en.m}, \texttt{vi}, \texttt{vi.m}, rồi chuẩn
+hóa thành edition EN/VI và access desktop/mobile web. Parser kiểm tra
+UTF-8, cấu trúc dòng, title và trường số. Chính sách dữ liệu v1 giữ nguyên
+token title hợp lệ. Khi xuất event cho Spark/Kafka, \texttt{event\_id} lấy
+từ tên file, checksum nguồn và số dòng. Manifest và \texttt{snapshot\_id}
+nhận diện đầu vào, còn \texttt{run\_id} nhận diện từng lượt xử lý
+\cite{contract}.
+
+\begin{table}[htbp]
+\centering
+\caption{Phạm vi và dung lượng của snapshot 30 ngày. GB tính theo $10^9$ byte.}
+\begin{tabularx}{\linewidth}{@{}Yr@{}}
+\toprule
+Đại lượng & Kết quả \\
+\midrule
+Số giờ hoàn chỉnh & 720/720 \\
+Raw gzip giữ trên MinIO & 33,47 GB \\
+Raw giải nén trước khi lọc project & 119,28 GB \\
+Parquet tổng hợp theo trang/giờ của EN/VI & 13,78 GB \\
+Bản ghi nguồn hợp lệ EN/VI được tính & 1.467.327.504 \\
+Lượt xem EN & 5.841.768.803 \\
+Lượt xem VI & 36.023.206 \\
+\textbf{Tổng lượt xem EN/VI} & \textbf{5.877.792.009} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Giá trị 119,28 GB là dữ liệu trong các dump nguồn sau giải nén, gồm các mã
+project trước khi lọc. Parquet 13,78 GB chứa aggregate theo trang/giờ đã lọc
+EN/VI. Từng giờ có hai dòng tổng theo edition trong bảng phục vụ. Số đo dung
+lượng và tổng views lấy từ manifest và kết quả lượt \texttt{hist-compact-720h}
+\cite{month}.
+
+\section{Kiến trúc và triển khai}
+
+\begin{figure}[htbp]
+\centering
+\WaoArchitecture
+\caption{Các đường xử lý đã kiểm chứng và lớp phục vụ trên Kubernetes.}
+\label{fig:architecture}
+\end{figure}
+
+\textbf{Ingestion và lưu trữ.}
+Downloader nhận khoảng UTC, tải file còn thiếu và kiểm tra checksum. MinIO
+giữ file gzip và manifest dưới prefix của snapshot. Nhóm commit manifest sau
+khi các object tương ứng được xác minh. Parquet cung cấp dạng lưu cột cho dữ
+liệu curated và aggregate. Các prefix của history, replay và checkpoint gắn
+với snapshot/run để giữ ranh giới giữa các lượt.
+
+\textbf{Lịch sử.}
+Spark Batch chuẩn hóa dữ liệu và tính aggregate trên các lượt kiểm thử. Lượt
+hiển thị 30 ngày chạy ClickHouse Local theo từng file giờ với giới hạn RAM.
+Hệ thống giữ Parquet trang/giờ, cộng theo ngày và nạp các bảng chốt vào
+ClickHouse. Cách chạy theo giờ giúp tái sử dụng các file đã kiểm và tiếp tục
+sau gián đoạn. Phép gộp long-tail dùng một bảng tổng theo trang cho mỗi ngày,
+sau đó cộng theo title trên toàn bộ tháng và kiểm lại tổng views theo edition.
+
+\textbf{Replay.}
+Producer đọc lại raw snapshot, gán bản ghi vào Kafka và điều tiết tốc độ bằng
+\textit{speed factor}. Spark Structured Streaming dùng timestamp lịch sử của
+bản ghi để phân cửa sổ theo giờ. Checkpoint giữ tiến độ và trạng thái của truy
+vấn. Sau khi producer dừng, hệ thống chờ Spark đọc hết backlog, chốt kết quả
+và nạp bảng replay riêng. Bộ đối chiếu so khóa project/giờ, tổng views và số
+khóa trùng với history trên cùng snapshot smoke \cite{k8s}.
+
+\textbf{Triển khai.}
+Cụm kind trên laptop có một control-plane và một worker Kubernetes. Hai Spark
+worker pod có thể chạy trên cùng worker Kubernetes. Thử nghiệm scale-out với
+1/2/4 worker của báo cáo sử dụng một Docker host. Các PersistentVolumeClaim
+giữ dữ liệu phục vụ và cấu hình dashboard qua các lần restart dịch vụ.
+\anhketqua{kubectl-kind.png}{Node và pod trong namespace demo. Ảnh thể hiện vị trí pod trong cụm kind trên một máy.}{fig:pods}
+
+\section{Phân tích lượt xem và Attention}
+
+Dashboard Superset cho xem tổng theo giờ, ngày và tuần UTC, xếp hạng Top trang
+theo từng edition, chi tiết trang và tỷ lệ đóng góp EN/VI. Nhóm đối chiếu kết
+quả của cả chín biểu đồ/bảng với ClickHouse. Bảng Top 4 theo giờ chứa đủ 5.760
+dòng, tương ứng 720 giờ, hai edition và bốn hạng. Các tuần nằm sát biên
+snapshot có số giờ quan sát ít hơn. Khi so các tuần đó, cần xem coverage hoặc
+dùng lượt xem trung bình mỗi giờ.
+\anhketqua{dashboard-30d.png}{Dashboard history 30 ngày với khoảng dữ liệu UTC và chuỗi lượt xem EN/VI.}{fig:dashboard}
+
+\subsection{Phân bố long-tail}
+
+Nhóm cộng tổng views của từng title trong tháng và xếp hạng trong mỗi edition.
+Với $N$ title, nhóm Top $p\%$ gồm $\lceil Np/100\rceil$ title. Tỷ lệ views
+lấy tổng views nhóm đứng đầu chia cho tổng views của chính edition. Kết quả
+cho thấy mức độ tập trung cao ở cả hai edition, với tỷ lệ Top 1\% là 72,1\%
+ở EN và 61,7\% ở VI. Các tỷ lệ mô tả snapshot, và quy mô title khác nhau
+giữa hai edition.
+
+\begin{figure}[htbp]
+\centering
+\WaoLongTailPlot{0.84\linewidth}{7cm}
+\caption{Tỷ lệ views cộng dồn theo nhóm trang đứng đầu. Mẫu có 29.243.808 title EN và 1.556.390 title VI. Nguồn là kết quả long-tail của snapshot 30 ngày.}
+\label{fig:longtail}
+\end{figure}
+
+\subsection{Công thức Attention}
+
+Với một trang và một giờ $t$, gọi $v_t$ là views trong giờ đó. Trung bình
+$\mu_t$ và độ lệch chuẩn $\sigma_t$ tính trên 168 giờ trước $t$ đã xác minh
+coverage. Nhóm dùng điểm:
+\[
+  z_t=\frac{v_t-\mu_t}{\max(\sigma_t,1)} .
+\]
+Mức sàn 1 tránh chia cho 0 và hạn chế ảnh hưởng của độ lệch chuẩn rất nhỏ.
+Hệ thống đánh dấu một giờ burst khi $v_t\ge 50$ và $z_t\ge 3$. Khi coverage
+lịch sử chưa đủ, kết quả mang trạng thái \texttt{cold\_start}. Trong một giờ
+đã xác minh hoàn chỉnh, title vắng mặt được tính 0 views cho nền của title.
+
+Các giờ burst được nhóm thành đợt với khoảng trống cho phép tối đa một giờ
+đã quan sát. Một đợt có span từ bốn giờ được xếp kéo dài, span dưới bốn giờ
+được xếp ngắn. Từ hai đợt tách biệt trở lên được xếp lặp lại. Bảy ngày đầu
+cung cấp nền cho lượt 30 ngày. Cửa sổ chấm điểm bắt đầu 01/10 UTC và kéo
+dài 23 ngày, trên 313 trang thuộc nhóm Top 20 theo ngày và các trang minh
+họa. Phép đo mô tả mức tăng quan sát được trên tập trang này.
+
+\begin{figure}[htbp]
+\centering
+\WaoBurstPlot{0.84\linewidth}{7cm}
+\caption{Views theo giờ của trang Sebastian Croft (EN) ngày 01/10/2026 UTC. Đường đứt là trung bình 168 giờ trước mỗi điểm. Trục dọc dùng thang log.}
+\label{fig:burst}
+\end{figure}
+
+Tại 19:00 UTC ngày 01/10, trang Sebastian Croft đạt 132.428 views, so với
+nền 101,27 views/giờ. Đợt dài nhất chạy từ giờ 08:00 đến hết giờ bắt đầu
+20:00 UTC ngày 01/10, tương ứng 13 giờ. Trên cửa sổ 30 ngày, trang có năm
+đợt tách biệt và được xếp loại lặp lại. Việc đọc cả chuỗi đầu vào và baseline
+giúp giải thích điểm Attention và thời lượng thay vì chỉ đọc thứ hạng.
+
+\section{Thực nghiệm hệ thống}
+
+\subsection{Bảng chi tiết và bảng aggregate}
+
+Thí nghiệm PB-701 dùng một giờ Wikimedia thật
+\texttt{platform-data-sample-v1}. Hai truy vấn lấy views theo edition/giờ
+và trả cùng 7.818.116 views. Sau hai vòng warm-up, nhóm đo năm cặp chạy
+luân phiên. Median giảm từ 91,12 ms khi đọc bảng chi tiết xuống 14,59 ms
+khi đọc bảng aggregate, tương ứng tỷ số 6,25 lần trên bài đo. Số dòng đọc
+giảm từ 1.946.543 xuống 2 dòng. Tạo aggregate mất riêng 13,99 giây trước
+khi phục vụ truy vấn \cite{serving}.
+
+\subsection{Layout Parquet và scale-out}
+
+Layout A chia Parquet theo ngày và project. Layout B thêm giờ vào đường
+dẫn partition. Trên mẫu kiểm chứng tổng hợp 192 giờ, truy vấn rollup một
+ngày mở 1 file ở A và 24 file ở B, median lần lượt là 3,00 ms và 29,97 ms.
+Mẫu hai giờ Wikimedia thật cắt qua biên ngày cho bốn file ở mỗi layout và
+thời gian gần nhau. Như vậy khi chọn layout, cần xét khoảng lọc thường gặp và
+chi phí mở nhiều file bên cạnh khả năng pruning \cite{layout}.
+
+\begin{table}[htbp]
+\centering
+\caption{Spark đếm bản ghi và tính tổng views theo project trên cùng input curated 162,38 MB. Hai vòng warm-up và năm lần đo cho mỗi cấu hình.}
+\begin{tabular}{@{}rrr@{}}
+\toprule
+Số Spark worker & Median (s) & Speedup so với 1 worker \\
+\midrule
+1 & 2,619 & $1,00\times$ \\
+2 & 1,271 & $2,06\times$ \\
+4 & 1,251 & $2,09\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Các cấu hình Spark cho cùng số bản ghi và views. Từ 2 lên 4 worker, median
+chỉ giảm khoảng 0,020 giây trong workload và cấu hình một host này.
+Phép đo giúp mô tả hiệu quả thêm worker tại cỡ input đã thử \cite{scale}.
+
+\subsection{Replay, backlog và recovery}
+
+Trên snapshot \texttt{smoke-1208-105640}, lượt baseline với factor 300
+ghi 12 ACK trong 11,07 giây, lag cực đại 11 bản ghi và quan sát drain sau
+28,61 giây tính từ khi producer hoàn tất. Lượt thử lỗi dừng tại batch 1
+sau khi batch 0 đã commit, rồi dùng cùng checkpoint để tiếp tục. Tính từ
+lúc tiêm lỗi, commit đầu sau phục hồi được quan sát sau 21,00 giây và
+finalize sau 25,47 giây. Baseline và recovery cùng có 2 dòng tổng hợp,
+13 views, 0 cửa sổ thiếu và 0 khóa đầu ra trùng.
+
+Replay smoke chứng minh thứ tự xử lý, đọc checkpoint và tính toàn vẹn của
+kết quả trên tải thử. Để xác định ngưỡng hệ thống bắt đầu tụt lại, cần
+lặp bài replay nhiều factor trên cùng snapshot đủ dài và quan sát độ dốc
+lag khi producer còn phát.
+\anhketqua{replay-match.png}{Đối chiếu history và replay trên snapshot smoke. Giữ lại trạng thái MATCH, views và các trường kiểm tra thiếu hoặc trùng.}{fig:replay}
+
+\section{Hướng dẫn tái lập và giới hạn}
+
+Mã nguồn nằm trên \href{https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261}{GitHub của Nhóm 9}. README dẫn tới hướng dẫn Kubernetes và Windows
+\cite{reproduce}. Quy trình tạo một lượt mới gồm dựng dịch vụ, chọn khoảng
+UTC và ID mới, publish raw, chạy history, chạy replay và đối chiếu kết quả.
+Khi chạy lại replay, dùng run/topic mới để tái kiểm thử. Khi minh họa phục
+hồi, giữ run, topic và checkpoint của lượt bị gián đoạn.
+
+Trên máy demo, dashboard 30 ngày dùng cổng local 18090. Dashboard History/
+Replay cũ dùng cổng 18088 và namespace smoke. Khi trình bày, các lượt đã
+lưu có thể mở lại qua port-forward sau khi Docker và cụm kind sẵn sàng.
+Hướng dẫn Windows mục 1 ghi lệnh mở kết quả, mục 2 ghi lệnh dựng smoke từ
+đầu, và mục 2.6 ghi lệnh replay. Khi sửa code để nộp, ghi commit đã kiểm
+chạy và bảo đảm giảng viên có quyền đọc repo.
+
+Các con số phân tích tháng thuộc lượt ClickHouse Local. Các số đo Spark,
+layout, serving và replay mang ID, cỡ mẫu và môi trường nêu ở từng thí
+nghiệm. Tập 313 trang của Attention được chọn theo dữ liệu lịch sử nên các
+tỷ lệ burst chỉ áp dụng cho nhóm quan sát đó. Lượt smoke chứng minh cơ chế
+phục hồi truy vấn trên một máy. Phép đo bão hòa streaming và kiểm thử mất
+một máy vật lý cần thí nghiệm riêng.
+
+\section{Phân công và sử dụng AI}
+
+\begin{table}[htbp]
+\centering
+\caption{Phân công theo thành viên. Điền họ tên, MSSV và đối chiếu các đầu việc trước khi nộp.}
+\begin{tabularx}{\linewidth}{@{}p{0.27\linewidth}p{0.15\linewidth}Y@{}}
+\toprule
+Thành viên và MSSV & Vai trò & Phạm vi phụ trách \\
+\midrule
+{[Họ tên] / [MSSV]} & DATA & Downloader, manifest và parser. Curated, aggregate, thống kê và Attention. \\
+{[Họ tên] / [MSSV]} & STREAM & Kafka producer, Spark Structured Streaming, replay, checkpoint và recovery. \\
+{[Họ tên] / [MSSV]} & PLATFORM & Cụm Kubernetes, MinIO, ClickHouse và Superset. Loader, lệnh tái dựng và phép đo hệ thống. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Nhóm sử dụng OpenAI Codex để hỗ trợ đọc và sửa hướng dẫn chạy trên Windows,
+chẩn đoán lỗi khi chạy, điều phối lượt tổng hợp 30 ngày và soạn bản nháp
+LaTeX. Số liệu trong báo cáo dẫn về manifest, log và artifact của từng lượt.
+Nhóm chịu trách nhiệm rà lại nội dung, phân công thực tế và giải thích phần
+việc của mình khi bảo vệ.
+
+\section{Kết luận}
+
+Lượt lịch sử 30 ngày cung cấp số liệu lượt xem, bảng xếp hạng và một ca
+Attention có thể đối chiếu với file nguồn. Thử nghiệm riêng cho thấy hệ
+thống có thể phát lại dữ liệu và phục hồi từ checkpoint với kết quả trùng
+khớp đường batch. Bài đo ClickHouse định lượng mức giảm độ trễ khi có
+preaggregation. Bước kiểm chứng còn giá trị nhất là đo nhiều tốc độ replay
+trên một workload đủ dài và quan sát backlog khi producer đang chạy.
+
+\begingroup
+\raggedright
+\begin{thebibliography}{9}
+\bibitem{topic} \emph{Big Data Storage and Processing, Capstone Project Topics 2026}.
+  Common Requirements, tr.~2 và Project 5, tr.~11--12.
+\bibitem{wikimedia} Wikimedia. \emph{Hourly pageviews dumps}.
+  \url{https://dumps.wikimedia.org/other/pageviews/}.
+\bibitem{contract} Nhóm 9. Hợp đồng dữ liệu và phạm vi EN/VI.
+  \path{docs/data-contract.md} và \path{docs/data-scope.md}.
+\bibitem{month} Nhóm 9. Kết quả snapshot \texttt{month-20260924-30d}, run
+  \texttt{hist-compact-720h}. Xem Phụ lục~\ref{sec:evidence}.
+\bibitem{k8s} Nhóm 9. Báo cáo smoke Kubernetes và log recovery.
+  \path{reports/platform-lab/kubernetes-smoke.md} và Phụ lục~\ref{sec:evidence}.
+\bibitem{serving} Nhóm 9. PB-701.
+  \path{reports/platform-lab/pb701-hour.json}, \path{reports/platform-lab/phase2.md}.
+\bibitem{layout} Nhóm 9. PB-702.
+  \path{reports/pb702/evidence.md}.
+\bibitem{scale} Nhóm 9. PB-703.
+  \path{reports/platform-lab/pb703-scale-hour.json}.
+\bibitem{reproduce} Nhóm 9. Runbook.
+  \path{docs/run-project.md}, \path{docs/huong-dan-demo-windows.txt}.
+\end{thebibliography}
+\endgroup
+
+\appendix
+\section{Định danh lượt chạy và tệp bằng chứng}\label{sec:evidence}
+
+Manifest của snapshot 30 ngày nằm tại địa chỉ sau.
+\par\noindent\path{s3://wao/raw/snapshots/month-20260924-30d/manifest.json}.
+\par SHA-256 của manifest là
+\begin{center}
+\small\path{05b949f2e39cd4ca00fcf18a2592a2a85dc6b28106a094111eec3a7b6fa70fa7}.
+\end{center}
+
+\noindent\begin{tabularx}{\linewidth}{@{}p{0.25\linewidth}Y@{}}
+\toprule
+Nội dung & Tệp \\
+\midrule
+History 30 ngày & \path{hist-compact-720h/dataset-size.json} và \path{hist-compact-720h/dashboard.json}, dưới thư mục \path{data/platform-lab/evidence-month-20260924-30d/compact-history/}. \\
+Attention và long-tail & \path{hist-compact-720h/attention/burst_cases.json} và \path{long-tail-30d.json} trong cùng thư mục \path{compact-history}. \\
+Replay smoke & \path{replay-baseline/summary.json}, \path{replay-baseline/rate.json} trong \path{data/platform-lab/evidence-smoke-1208-105640/}. \\
+Recovery smoke & \path{replay-fault/summary.json} và \path{recovery-parity.json} trong thư mục bằng chứng smoke. \\
+\bottomrule
+\end{tabularx}
+\end{document}
