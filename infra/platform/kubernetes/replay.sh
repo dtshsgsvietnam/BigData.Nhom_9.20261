@@ -47,6 +47,7 @@ for ((i=0;i<180;i++)); do
   sleep 1
 done
 if [[ $ready != 1 ]]; then tail -n 50 "$out/stream.log" >&2; exit 1; fi
+grep -m1 '^WAO_QUERY_START ' "$out/stream.log"
 
 (
   set -a
@@ -65,11 +66,13 @@ if [[ -n $fault ]]; then
     echo 'Requested fault was not reached. Use enough events and a smaller max-offsets value.' >&2
     exit 1
   fi
+  grep -m1 '^WAO_INJECT_FAILURE ' "$out/stream.log"
   wait "$driver_pid" || true
 else
   stop_job "$driver_pid"
 fi
 driver_pid=
+printf 'Draining run %s from the same checkpoint\n' "$run"
 "${processor[@]}" --mode drain --producer-receipt "$out/producer.json" 2>&1 | tee "$out/drain.log"
 stop_job "$monitor_pid"
 monitor_pid=
