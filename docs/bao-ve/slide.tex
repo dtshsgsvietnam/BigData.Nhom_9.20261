@@ -1,234 +1,230 @@
-% Biên dịch bằng XeLaTeX từ docs/bao-ve. In lời thoại bằng cách bật dòng
-% \setbeameroption{show notes on second screen=right} ở phần cấu hình.
-\documentclass[aspectratio=169,11pt]{beamer}
+% Biên dịch bằng XeLaTeX từ docs/bao-ve.
+% Mẫu HUST Beamer của Habee / FaMI Rebel Club, lấy trực tiếp từ dự án
+% https://www.overleaf.com/project/693cf97ddbc5fbc7e4938c2f
+% Đổi tên file trong \AnhSlide để chọn ảnh trong figures/ hoặc figures/superset/.
+% Bật show notes on second screen=right để xem kịch bản 10 phút.
+\documentclass[t,aspectratio=169,11pt]{beamer}
 \usepackage{fontspec}
 \IfFontExistsTF{Arial}{\setsansfont{Arial}}{\setsansfont{TeX Gyre Heros}}
 \usefonttheme{professionalfonts}
-\input{hinh-ket-qua.tex}
-\usepackage{booktabs}
+\usepackage{booktabs,tabularx}
 
-\setbeamercolor{normal text}{fg=waoInk,bg=white}
-\setbeamercolor{frametitle}{fg=waoInk,bg=white}
-\setbeamercolor{structure}{fg=waoBlue}
-\setbeamercolor{block title}{fg=waoInk,bg=waoLight}
-\setbeamercolor{block body}{fg=waoInk,bg=waoLight}
+\def\slideContentLeftMargin{0.70cm}
+\def\slideContentRightMargin{0.70cm}
+\def\hustHeaderHeight{1.13cm}
+\def\slideContentTopPadding{0cm}
+\usepackage[blue,169]{beamerthemeHUST}
+\graphicspath{{images/}{figures/}{figures/superset/}}
+\input{so-do-kien-truc.tex}
 \setbeamerfont{frametitle}{size=\large,series=\bfseries}
-\setbeamersize{text margin left=0.85cm,text margin right=0.85cm}
-\setbeamertemplate{navigation symbols}{}
-\setbeamertemplate{footline}{%
-  \hfill\textcolor{waoGray}{\scriptsize\insertframenumber}\hspace{0.85cm}\vspace{0.16cm}}
+\setbeamercolor{normal text}{fg=black!89,bg=white}
+\setbeamercolor{structure}{fg=hustprimary}
+\setbeamercolor{block title}{fg=hustprimary,bg=blue!7}
+\setbeamercolor{block body}{fg=black!89,bg=blue!3}
 \setbeameroption{hide notes}
 % \setbeameroption{show notes on second screen=right}
+\pdfstringdefDisableCommands{\def\translate#1{#1}}
 
-\newcommand{\datafont}[1]{{\color{waoBlue}\fontsize{23}{27}\selectfont\bfseries #1}}
-\newcommand{\nguonslide}[1]{\par\vfill{\scriptsize\color{waoGray}#1}}
+\renewcommand{\titlePageTitleX}{-0.40cm}
+\renewcommand{\titlePageTitleY}{-0.10cm}
+\renewcommand{\hustTitleAlign}{\alignLeft}
+\renewcommand{\hustSubtitleAlign}{\alignLeft}
+\renewcommand{\hustAuthorAlign}{\alignLeft}
+\renewcommand{\hustInstAlign}{\alignLeft}
+\title[Wikipedia Attention Observatory]{Wikipedia Attention\\Observatory}
+\subtitle{Hệ thống xử lý lượt xem Wikipedia EN/VI}
+\author{Nhóm 9}
+\institute{Big Data Storage and Processing}
+
+\newcommand{\AnhSlide}[2][]{%
+  {\centering
+   \includegraphics[width=\linewidth,height=5.85cm,keepaspectratio,#1]{#2}\par}%
+}
+\newcommand{\DienGiai}[1]{\par\smallskip{\small #1}\par}
 
 \begin{document}
 
-\begin{frame}[plain]
-  {\small Bảo vệ bài tập lớn \enspace Big Data Storage and Processing}
-  \vfill
-  {\fontsize{28}{31}\selectfont\bfseries Wikipedia Attention\\[2pt] Observatory\par}
-  \vspace{0.45cm}
-  {\large Phân tích lượt xem Wikipedia EN/VI\\
-  và đối chiếu xử lý theo lô với replay\par}
-  \vfill
-  {\small Nhóm 9 \enspace Đại học Bách khoa Hà Nội}
-  \note{0:00--0:20. Hỏi mở đầu: khi một trang tăng lượt xem đột ngột, hệ thống phát hiện và kiểm tra lại kết quả bằng cách nào?}
-\end{frame}
+\husttitlepage
+% 0:00--0:20. Tên đề tài và nhóm. Nêu một câu về luồng history và replay.
+\showPageNumber
 
-\begin{frame}[t]{720 giờ dữ liệu Wikimedia}
+\section{Tổng quan và kiến trúc}
+
+\begin{frame}{Bài toán và mục tiêu}
+  \vspace{0.25cm}
+  \large Một bản ghi Wikimedia cho biết số lượt xem của một trang, một mã dự án và một giờ.
+  \vspace{0.32cm}
+  \normalsize
+  \begin{enumerate}
+    \item Giữ bộ dữ liệu nguồn có thể truy lại bằng snapshot và checksum.
+    \item Xây dựng hai đường xử lý để phân tích lịch sử và phát lại cùng dữ liệu qua Kafka.
+    \item Đối soát kết quả theo giờ và kiểm tra hiệu năng, checkpoint, khả năng phục hồi.
+  \end{enumerate}
   \vspace{0.22cm}
-  \textbf{24/09 đến hết 23/10/2026 UTC}
-  \vspace{0.48cm}
-  \begin{columns}[T,onlytextwidth]
-    \column{0.47\textwidth}
-      \datafont{5,878 tỷ}\par
-      \vspace{0.10cm}
-      lượt xem EN/VI\par
-      \vspace{0.40cm}
-      \small 5.841.768.803 views EN\\
-      36.023.206 views VI
-    \column{0.49\textwidth}
-      \begin{tabular}{@{}lr@{}}
-        \toprule
-        Lớp dữ liệu & Dung lượng \\
-        \midrule
-        Raw gzip trên MinIO & 33,47 GB \\
-        Đầu vào giải nén & 119,28 GB \\
-        Parquet trang/giờ EN/VI & 13,78 GB \\
-        \bottomrule
-      \end{tabular}
-  \end{columns}
-  \vspace{0.44cm}
-  \small Manifest đủ 720 file và có SHA-256 cho từng file.
-  \nguonslide{Nguồn\enspace Báo cáo dung lượng của snapshot month-20260924-30d}
-  \note{0:20--1:30. Giải thích cả ba cách đo dung lượng. Raw giải nén gồm các project trong dump trước bước lọc. Dữ liệu EN/VI dùng bốn mã en, en.m, vi và vi.m. Nguồn là dataset-size.json của hist-compact-720h.}
+  \small Phạm vi hai edition EN/VI, gồm desktop và mobile web. Mọi phép cộng lượt xem dùng \texttt{SUM(views)}.
+  \note{0:20--1:05. Phân biệt dòng tổng hợp và lượt xem. Nêu ba tiêu chí: giữ được nguồn, đưa dữ liệu lên hệ thống, và kiểm được kết quả của hai nhánh.}
 \end{frame}
 
-\begin{frame}[t]{Luồng dữ liệu trên Kubernetes}
-  \vspace{0.30cm}
-  \WaoArchitecture
-  \vspace{0.28cm}
+\begin{frame}{Kiến trúc hệ thống}
+  \vspace{0.12cm}
+  \SoDoKienTruc
+  \DienGiai{Một snapshot dùng chung. Đầu ra history, replay và checkpoint mang định danh từng lượt.}
+  \note{1:05--2:20. Theo mũi tên từ Wikimedia tới Superset. Dừng ở MinIO để giải thích vì sao hai nhánh chung được input mà vẫn so sánh độc lập. Trình bày sự khác nhau giữa lớp xử lý và lớp phục vụ.}
+\end{frame}
+
+\section{Pipeline và triển khai}
+
+\begin{frame}{Thu thập và lưu dữ liệu gốc}
+  \vspace{0.22cm}
+  \begin{enumerate}
+    \item \textbf{Tải theo khoảng UTC.} Một file cho một giờ. Timestamp trong tên file là cuối giờ dữ liệu.
+    \item \textbf{Kiểm tra và công bố.} Xác minh gzip và SHA-256, lưu object gốc vào MinIO rồi công bố manifest.
+    \item \textbf{Chuẩn hóa bản ghi.} Ánh xạ \texttt{en/en.m/vi/vi.m}, giữ views và tạo ID từ file, checksum và số dòng.
+  \end{enumerate}
+  \vspace{0.14cm}
+  \begin{block}{Ranh giới dữ liệu}
+    \texttt{snapshot\_id} nhận diện đầu vào. \texttt{run\_id} nhận diện một lượt xử lý.
+  \end{block}
+  \note{2:20--3:15. Chỉ ra manifest làm bằng chứng giờ đủ và lineage. Cho ví dụ file 00:00 UTC mang dữ liệu giờ 23:00 của hôm trước. Sự khác biệt giữa giờ thiếu file và giờ đủ nhưng trang bằng 0.}
+\end{frame}
+
+\begin{frame}{Nhánh history và lớp phục vụ}
+  \vspace{0.25cm}
+  \begin{enumerate}
+    \item \textbf{Spark Batch} xử lý đầu vào đã xác minh. Driver lập task, executor lọc và chuẩn hóa.
+    \item \textbf{Parquet} lưu curated theo cột. Phân tích tạo aggregate theo giờ, ngày và trang.
+    \item \textbf{Loader} nạp kết quả đã chốt vào bảng history của ClickHouse. Superset gửi SQL đến lớp phục vụ.
+  \end{enumerate}
+  \vspace{0.27cm}
+  \textbf{Artifact kiểm tra} \enspace Manifest đầu ra, báo cáo chất lượng và số liệu tổng theo giờ/project.
+  \note{3:15--4:15. Nêu lý do lưu cả curated và aggregate. Giải thích vì sao Superset dùng ClickHouse còn Spark thực thi công việc batch. Lượt minh họa 30 ngày ở cuối dùng ClickHouse Local để tổng hợp từng file giờ.}
+\end{frame}
+
+\begin{frame}{Nhánh replay và phục hồi}
+  \vspace{0.25cm}
+  \begin{enumerate}
+    \item \textbf{Producer} đọc cùng raw snapshot, điều tiết lịch phát và giữ giờ sự kiện lịch sử.
+    \item \textbf{Kafka và Spark Streaming} dùng partition, offset và micro-batch để xử lý rồi gộp theo giờ sự kiện.
+    \item \textbf{Checkpoint MinIO} giữ tiến độ. Khi gián đoạn, mở lại cùng run và checkpoint để tiếp tục batch chưa commit.
+    \item \textbf{Finalize và đối soát} sau khi đã xử lý đến offset cuối. So kết quả theo giờ/project với history.
+  \end{enumerate}
+  \note{4:15--5:35. Minh họa event time khác thời điểm producer gửi. Nêu vai trò receipt của producer và điều kiện lag về 0. Giải thích dùng run mới cho thí nghiệm độc lập, giữ run cũ để kiểm phục hồi.}
+\end{frame}
+
+\begin{frame}{Triển khai Kubernetes trên một máy}
+  \AnhSlide[trim=0bp 414bp 85bp 8bp,clip]{kubectl-kind.png}
+  \DienGiai{\textbf{Docker Desktop + kind.} Một control-plane, một worker node. Các Spark worker là pod trên cùng worker node.}
+  \DienGiai{Nạp image $\to$ triển khai namespace, Service và PVC $\to$ kiểm pod $\to$ chạy hai nhánh. Mở Superset qua port-forward.}
+  \note{5:35--7:00. Chỉ cột NODE và hai loại worker. Nêu PVC lưu raw/checkpoint và dữ liệu phục vụ. Các service nối bằng DNS nội bộ. Khi tái lập, chạy smoke trước và kiểm pod, volume, manifest và đối soát.}
+\end{frame}
+
+\section{Kiểm chứng và minh họa}
+
+\begin{frame}{Kiểm chứng tính đúng và hiệu năng}
   \small
-  Cụm kind gồm một control-plane và một worker Kubernetes trên cùng laptop.
-  MinIO, ClickHouse và Superset dùng volume lưu trữ của cụm.
-  \nguonslide{Nguồn\enspace Cấu hình kind và log kiểm thử Kubernetes}
-  \note{1:30--2:50. Chỉ vào manifest để giải thích một đầu vào có thể được tái sử dụng. Các đường xử lý trong sơ đồ có lượt kiểm chứng riêng. Vai trò Kafka là nhận dữ liệu do producer phát lại. Checkpoint giữ offset và trạng thái của truy vấn streaming. Chỉ rõ Spark worker pod và Kubernetes worker là hai khái niệm. Nguồn: infra/platform/kind/cluster.yaml và báo cáo Kubernetes smoke.}
+  \begin{tabularx}{\linewidth}{@{}p{0.32\linewidth}X@{}}
+    \toprule
+    Phép kiểm & Kết quả trên cấu hình đã chạy \\
+    \midrule
+    Replay dữ liệu thật 1 giờ & History và replay khớp \textbf{8.282.398 views}. \\
+    Phục hồi trên mẫu replay & Cùng checkpoint. 0 cửa sổ thiếu, 0 khóa trùng. \\
+    ClickHouse trên lát 3 giờ & Trung vị \textbf{197,49 ms} (detail) và \textbf{5,19 ms} (aggregate). \\
+    Spark trên lát 6 giờ & 1/2/4 worker lần lượt \textbf{2,346 / 1,994 / 2,063 s} trên cùng máy. \\
+    \bottomrule
+  \end{tabularx}
+  \DienGiai{Cấu hình, tốc độ replay, layout Parquet và hồ sơ từng lần đo nằm trong \texttt{reports/month-benchmark/}.}
+  \note{7:00--8:40. Ưu tiên nói kết quả đối soát và cơ chế phục hồi. Nếu có thời gian, nêu phép đo Spark dùng cùng dữ liệu và trung vị tốt nhất ở 2 worker. Các lát 1h/3h/6h phục vụ các kiểm tra khác nhau.}
 \end{frame}
 
-\begin{frame}[t]{Một giờ đạt 132.428 lượt xem}
-  \framesubtitle{Trang Sebastian Croft, Wikipedia EN}
-  \begin{columns}[T,onlytextwidth]
-    \column{0.66\textwidth}
-      \WaoBurstPlot{0.90\linewidth}{4.05cm}
-    \column{0.31\textwidth}
-      \small
-      \textbf{19:00 UTC ngày 01/10}\par
-      Nền tại giờ đỉnh là 101,27 views/giờ.\par
-      \vspace{0.27cm}
-      \textbf{5 đợt trong cửa sổ phân tích}\par
-      Đợt dài nhất 13 giờ. Trang được xếp loại lặp lại.
-  \end{columns}
-  \nguonslide{Nguồn\enspace Chuỗi theo giờ và danh sách đợt burst của hist-compact-720h}
-  \note{2:50--4:10. Chỉ vào chấm đỉnh và đường nền. Trục views dùng thang log để đọc được cả hai chuỗi. Công thức lấy views trừ trung bình 168 giờ trước rồi chia cho độ lệch chuẩn có sàn 1. Đánh dấu khi có ít nhất 50 views và z-score từ 3. Phân tích hồi cứu trên 313 trang được chọn từ Top 20 theo ngày và các trang minh họa. Nguồn: attention/burst_cases.json và attention/attention_summary.json.}
+\begin{frame}{Minh họa kết quả history 30 ngày}
+  \AnhSlide[height=5.2cm]{01-hourly-batch-views.jpg}
+  \DienGiai{720 giờ UTC, 33,47 GB raw gzip. Lượt history này tổng hợp theo file giờ bằng ClickHouse Local.}
+  \note{8:40--9:30. Cho xem đầu ra của pipeline và cách đọc lượt xem theo giờ. Nếu được hỏi, mở hình VI riêng, Top trang, Attention hoặc long-tail trong phụ lục.}
 \end{frame}
 
-\begin{frame}[t]{Top 1\% trang chiếm phần lớn lượt xem}
-  \begin{columns}[T,onlytextwidth]
-    \column{0.70\textwidth}
-      \WaoLongTailPlot{0.98\linewidth}{4.45cm}
-    \column{0.27\textwidth}
-      \vspace{0.25cm}
-      \small Tỷ lệ views của Top 1\% trong từng edition\par
-      \vspace{0.22cm}
-      {\large\bfseries\color{waoBlue}72,1\% EN}\par
-      {\large\bfseries\color{waoOrange}61,7\% VI}\par
-      \vspace{0.29cm}
-      \href{http://127.0.0.1:18090/superset/dashboard/1/}{Mở dashboard 30 ngày}
-  \end{columns}
-  \nguonslide{Nguồn\enspace Phân bố lượt xem của 29.243.808 trang EN và 1.556.390 trang VI}
-  \note{4:10--5:30. Giải thích trục x là phần trăm số trang, trục y là phần trăm views cộng dồn. Chiếu nhanh Hourly batch views và Daily Top 4 đã mở sẵn. Nguồn đồ thị là long-tail-30d.json, tính trên toàn bộ trang EN/VI trong snapshot.}
-\end{frame}
-
-\begin{frame}[t]{Replay smoke khớp với batch}
-  \vspace{0.30cm}
-  \textbf{Producer} phát 12 bản ghi qua Kafka. Spark gom theo giờ sự kiện,
-  hoàn tất hai dòng kết quả và nạp ClickHouse.
-  \vspace{0.37cm}
-  \begin{columns}[T,onlytextwidth]
-    \column{0.47\textwidth}
-      \datafont{13 views}\par
-      \small Batch và replay cùng tổng views.
-    \column{0.47\textwidth}
-      \datafont{MATCH}\par
-      \small Recovery giữ 0 cửa sổ thiếu và 0 khóa trùng.
-  \end{columns}
-  \vspace{0.35cm}
-  \small
-  \href{http://127.0.0.1:18088/superset/dashboard/2/}{Mở dashboard History/Replay}
-  \nguonslide{Nguồn\enspace Lượt smoke-1208-105640 và đối chiếu recovery}
-  \note{5:30--7:50. Chuẩn bị smoke đến hết mục 2.5 và dùng ID replay mới. Bắt đầu mục 2.6, chỉ terminal ở lúc producer gửi dữ liệu rồi chỉ MATCH trong hourly-compare.json. Khi Spark mất hơn khoảng một phút để khởi động, mở dashboard History/Replay hoặc ảnh lưu sẵn. Nếu được hỏi, nêu thời gian phục hồi đo từ lúc tiêm lỗi khoảng 21,00 giây đến commit và 25,47 giây đến finalize. Nguồn: recovery-parity.json và replay-fault/summary.json.}
-\end{frame}
-
-\begin{frame}[t]{Preaggregation giảm độ trễ truy vấn}
-  \framesubtitle{ClickHouse, một giờ Wikimedia thật, hai truy vấn trả cùng tổng views}
-  \vspace{0.30cm}
-  \begin{columns}[T,onlytextwidth]
-    \column{0.67\textwidth}
-      \begin{tabular}{@{}lrr@{}}
-        \toprule
-        Nguồn truy vấn & Dòng đọc & Median \\
-        \midrule
-        Bảng chi tiết & 1.946.543 & 91,12 ms \\
-        Bảng aggregate & 2 & 14,59 ms \\
-        \bottomrule
-      \end{tabular}
-    \column{0.29\textwidth}
-      \datafont{6,25 lần}\par
-      \small Tỷ số median chi tiết trên aggregate.
-  \end{columns}
-  \vspace{0.48cm}
-  \small Hai vòng warm-up, năm cặp đo luân phiên.
-  Thời gian tạo aggregate được ghi riêng.
-  \nguonslide{Nguồn\enspace PB-701, snapshot platform-data-sample-v1}
-  \note{7:50--9:10. Giải thích đây là thời gian truy vấn từ ClickHouse. Tiền xử lý aggregate mất 13,99 giây ở lượt này. Bảng chi tiết chứa bản ghi đã chuẩn hóa. Dữ liệu benchmark là một giờ, phạm vi khác với thống kê 30 ngày. Nếu được hỏi về layout hoặc scale, mở phụ lục. Nguồn: reports/platform-lab/pb701-hour.json và phase2.md.}
-\end{frame}
-
-\begin{frame}[t]{Kết quả và phạm vi kiểm chứng}
-  \vspace{0.28cm}
-  \begin{columns}[T,onlytextwidth]
-    \column{0.49\textwidth}
-      \textbf{Phân tích dữ liệu thật}\par
-      \vspace{0.15cm}
-      \small Dashboard theo giờ, ngày, tuần cùng số liệu long-tail và ca tăng lượt xem.
-    \column{0.46\textwidth}
-      \textbf{Kiểm chứng hệ thống}\par
-      \vspace{0.15cm}
-      \small Replay và recovery đã đối chiếu trên smoke. Cần lượt phát dài hơn để đo ngưỡng backlog.
-  \end{columns}
-  \vfill
-  \small\href{https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261}{Mã nguồn và hướng dẫn tái dựng trên GitHub}
-  \note{9:10--10:00. Khi chốt, nhắc lại hai bằng chứng mà hội đồng đã thấy: kết quả phân tích tháng và đối chiếu replay. Chuyển sang hỏi đáp.}
+\begin{frame}{Kết luận}
+  \vspace{0.3cm}
+  \begin{itemize}
+    \item Hệ thống thu thập và giữ được dữ liệu gốc, xử lý history/replay và đưa kết quả tới lớp truy vấn.
+    \item Nhóm kiểm chứng kết quả đối soát, phục hồi và hiệu năng theo cấu hình đã ghi.
+    \item Cụm đã chạy trên một laptop. Đánh giá scale-out qua nhiều máy là phần mở rộng.
+  \end{itemize}
+  \vspace{0.6cm}
+  \href{https://github.com/dtshsgsvietnam/BigData.Nhom_9.20261}{Mã nguồn, hướng dẫn tái lập và bằng chứng}
+  \note{9:30--10:00. Nhắc ba từ khóa: snapshot, hai đường xử lý, đối soát. Chuyển sang hỏi đáp.}
 \end{frame}
 
 \appendix
+\hidePageNumber
 
-\begin{frame}[t,plain,noframenumbering]{Phụ lục thử nghiệm Spark và layout}
-  \vspace{0.26cm}
-  \begin{columns}[T,onlytextwidth]
-    \column{0.49\textwidth}
-      \small\textbf{Spark trên cùng Docker host}\par
-      \vspace{0.18cm}
-      \begin{tabular}{@{}lrr@{}}
-        \toprule
-        Worker & Median & Speedup \\
-        \midrule
-        1 & 2,619 s & 1,00$\times$ \\
-        2 & 1,271 s & 2,06$\times$ \\
-        4 & 1,251 s & 2,09$\times$ \\
-        \bottomrule
-      \end{tabular}
-    \column{0.47\textwidth}
-      \small\textbf{Parquet theo ngày hoặc theo giờ}\par
-      \vspace{0.18cm}
-      Một truy vấn rollup ngày trên mẫu tổng hợp 192 giờ mở 1 file ở layout ngày và 24 file ở layout giờ.
-      \par\vspace{0.15cm}
-      Mẫu thật 2 giờ qua biên ngày cho 4 file ở cả hai layout.
-  \end{columns}
-  \nguonslide{Nguồn\enspace PB-702 và PB-703}
-  \note{Hỏi đáp. Chỉ nói speedup của workload đếm bản ghi và tính tổng views trên mẫu curated 162,38 MB. Nguồn: reports/platform-lab/pb703-scale-hour.json và reports/pb702/evidence.md.}
+\begin{frame}[noframenumbering]{MinIO và raw snapshot}
+  \AnhSlide[trim=0bp 478bp 799bp 8bp,clip]{minio-snapshot.png}
+  \DienGiai{Danh sách object và SHA-256 của manifest xác định đúng bộ dữ liệu dùng để chạy lại.}
 \end{frame}
 
-\begin{frame}[t,plain,noframenumbering]{Phụ lục số đo replay và recovery}
-  \vspace{0.27cm}
+\begin{frame}[noframenumbering]{So sánh history và replay trên Superset}
+  \AnhSlide[trim=0bp 251bp 0bp 0bp,clip]{replay-dashboard-1h.png}
+  \DienGiai{Cùng lát 00:00--01:00 UTC ngày 24/09/2026.}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Đối soát lượt smoke}
+  \AnhSlide[trim=0bp 310bp 730bp 40bp,clip]{replay-match.png}
+  \DienGiai{Lượt smoke có 12 bản ghi và 13 views ở mỗi nhánh.}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Tốc độ phát và phục hồi}
   \small
-  \begin{tabular}{@{}lr@{}}
+  \begin{tabular}{@{}rrrr@{}}
     \toprule
-    Chỉ số trên smoke & Kết quả \\
+    Factor & ACK/s & Lag đỉnh & Drain (s) \\
     \midrule
-    Tốc độ giả lập của lượt baseline & 300$\times$ \\
-    ACK và lag cực đại & 12 bản ghi và 11 bản ghi \\
-    Từ khi producer xong đến lúc quan sát drain & 28,61 s \\
-    Từ lúc tiêm lỗi đến commit đầu sau phục hồi & 21,00 s \\
-    Từ lúc tiêm lỗi đến lúc finalize & 25,47 s \\
+    $15\times$ & 2.138 & 33.213 & 15,62 \\
+    $30\times$ & 4.275 & 116.289 & 20,83 \\
+    $60\times$ & 6.204 & 150.839 & 36,49 \\
     \bottomrule
   \end{tabular}
-  \nguonslide{Nguồn\enspace bench-baseline-1208-105640 và bench-fault-1208-105640}
-  \note{Hỏi đáp. Factor 300 là tăng tốc đồng hồ phát so với khoảng cách event time gốc. Dùng log offset để chứng minh drain và đọc checkpoint query ID. Mẫu 12 sự kiện minh họa hành vi, thông lượng và ngưỡng bão hòa cần workload dài hơn.}
+  \DienGiai{Cùng mẫu 513.339 bản ghi. Sau giây 30, lag giảm ở 4.275 ACK/s và tăng ở 6.204 ACK/s.}
+  \DienGiai{Tiêm lỗi trước commit batch 3. Từ khi chạy lại query đến commit đầu tiên mất 12,28 giây.}
 \end{frame}
 
-\IfFileExists{figures/dashboard-30d.png}{%
-  \begin{frame}[c,plain,noframenumbering]{Dashboard 30 ngày}
-    \centering
-    \includegraphics[width=\linewidth,height=0.68\textheight,keepaspectratio]{figures/dashboard-30d.png}
-  \end{frame}
-}{}
-\IfFileExists{figures/replay-match.png}{%
-  \begin{frame}[c,plain,noframenumbering]{Đối chiếu replay}
-    \centering
-    \includegraphics[width=\linewidth,height=0.68\textheight,keepaspectratio]{figures/replay-match.png}
-  \end{frame}
-}{}
+\begin{frame}[noframenumbering]{Bảng kết quả ClickHouse và Spark}
+  \AnhSlide{benchmark-moi.png}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Lượt xem theo giờ của Wikipedia VI}
+  \AnhSlide{hourly-batch-views-vi.png}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Lượt xem theo giờ và edition}
+  \AnhSlide{hourly-overview-utc.png}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Top 4 trang theo giờ}
+  \AnhSlide{hourly-top-4.png}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Chi tiết theo thiết bị truy cập}
+  \AnhSlide{page-detail-en.png}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Lượt xem theo tuần}
+  \AnhSlide{weekly-traffic-utc.png}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Top 4 trang theo ngày}
+  \AnhSlide{daily-top-4-utc.png}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Xếp hạng theo điểm Attention}
+  \AnhSlide{attention-ranked.png}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Ca Attention của Sebastian Croft}
+  \AnhSlide{attention-sebastian-croft.png}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Tỷ trọng lượt xem của Top 1\% trang}
+  \AnhSlide{long-tail-en-vi.png}
+\end{frame}
 
 \end{document}
