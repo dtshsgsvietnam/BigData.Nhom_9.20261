@@ -108,7 +108,8 @@ def run(args):
                     f'WAO_SPARK_KAFKA_JARS={jars}', 'bash', '-s', '--', SNAPSHOT, run_id, str(args.factor), HISTORY]
     events = []
     app_id = None
-    show('PREPARING: Spark starts while the producer verifies and parses the full sample. This can take 2-3 minutes.')
+    show(f'PREPARING: Spark starts while the producer verifies and parses the full sample. '
+         f'Waiting up to {args.startup_timeout}s for the first Kafka data.')
     with (output / 'terminal.log').open('wb') as terminal, (output / 'replay-input.sh').open('rb') as script, \
             (output / 'workers.jsonl').open('w', encoding='utf-8') as worker_log:
         process = subprocess.Popen(command_line, stdin=script, stdout=terminal, stderr=subprocess.STDOUT, cwd=ROOT, env=env)
@@ -122,9 +123,12 @@ def run(args):
 
         def stage(name, count, timeout, duration):
             nonlocal app_id
-            deadline = time.monotonic() + timeout
+            waiting_since = time.monotonic()
+            deadline = waiting_since + timeout
+            next_update = waiting_since + 15
             start = None
             last = None
+            lag = None
             while time.monotonic() < deadline:
                 must(process.poll() is None, f'Replay ended during {name}; inspect terminal.log')
                 stamp, registered, executing, app, lag = probe()
@@ -139,6 +143,8 @@ def run(args):
                     app_id = active_id
                     if start is None:
                         start = stamp
+                        # Give a full measurement window even if readiness arrives just before its deadline.
+                        deadline = time.monotonic() + duration + 15
                         record('start', phase=name, workers=count, utc_ns=stamp, app_id=app_id)
                         show(f'PHASE {name} | Spark workers with executors: {count} | app {app_id}')
                     if not last or lag['utc_ns'] > last['utc_ns']:
@@ -153,13 +159,22 @@ def run(args):
                     if (stamp - start) / 1e9 >= duration:
                         record('end', phase=name, workers=count, utc_ns=stamp, app_id=app_id)
                         return
-                elif start is not None:
+                elif start is not None and (registered != count or executing != count):
                     raise RuntimeError(f'Lost the requested worker state during {name}. Inspect workers.jsonl.')
+                elif start is None and time.monotonic() >= next_update:
+                    produced = lag['produced'] if lag else 'unknown'
+                    show(f'WAIT {name} | {time.monotonic() - waiting_since:.0f}s | '
+                         f'workers registered {registered}/{count} | with executors {executing} | Kafka received {produced}')
+                    next_update = time.monotonic() + 15
                 time.sleep(3)
-            raise RuntimeError(f'Timed out observing {name}. Inspect terminal.log and workers.jsonl.')
+            if start is None and name == '2-initial' and lag and lag['produced'] == 0:
+                raise RuntimeError('No Kafka records before the startup deadline. '
+                                   'Check terminal.log for producer errors before increasing --startup-timeout.')
+            raise RuntimeError(f'Timed out {"waiting for" if start is None else "measuring"} {name}. '
+                               'Inspect terminal.log and workers.jsonl.')
 
         try:
-            stage('2-initial', 2, 200, args.seconds)
+            stage('2-initial', 2, args.startup_timeout, args.seconds)
             show('SCALE 2 -> 1 (producer unchanged)')
             replicas(1)
             stage('1-worker', 1, 80, args.seconds)
@@ -212,7 +227,12 @@ if __name__ == '__main__':
     parser.add_argument('--factor', type=int, choices=range(15, 36), default=30, metavar='15..35')
     parser.add_argument('--seconds', type=int, choices=range(12, 31), default=20, metavar='12..30',
                         help='Minimum observation time per worker count')
+    parser.add_argument('--startup-timeout', type=int, default=420, metavar='SECONDS',
+                        help='Maximum wait for the first phase to become measurable (default: 420)')
+    args = parser.parse_args()
+    if args.startup_timeout < 60:
+        parser.error('--startup-timeout must be at least 60 seconds')
     try:
-        run(parser.parse_args())
+        run(args)
     except (RuntimeError, subprocess.SubprocessError) as exc:
         sys.exit(f'Demo failed: {exc}')

@@ -28,13 +28,23 @@ cd /g/BigData.Nhom_9.20261
 python scripts/demo-worker-replay.py
 ```
 
+Khi chưa đến `PHASE 2-initial`, dòng `WAIT` cho biết đã sẵn sàng bao nhiêu
+worker và Kafka đã nhận bao nhiêu bản ghi. Script chờ tối đa 420 giây để
+bắt đầu pha đầu; thời gian đo chỉ bắt đầu sau khi đã có dữ liệu và đủ
+worker. Nếu thấy cả hai worker sẵn sàng nhưng `Kafka received 0`, còn đang
+chờ producer. Nếu hết giờ, xem `terminal.log` trước khi tăng
+`--startup-timeout`. Một lượt bị timeout ở máy Windows vẫn có thể đang
+chạy trong pod; hãy đợi lượt đó kết thúc trước khi gọi lại. Mỗi lần gọi
+lại lệnh sẽ dùng một topic mới.
+
 Mỗi lượt tạo topic và checkpoint riêng, tự chạy ba chặng và đưa deployment
 về hai worker khi kết thúc. Không cần tải lại 30 ngày. Mẫu có 513.339 bản
 ghi Wikimedia EN/VI và 2.144.915 lượt xem. Factor `30x` giữ nguyên suốt một
 lượt; producer đặt lịch gửi toàn bộ mẫu trong khoảng 120 giây sau khi đọc
-và kiểm tra dữ liệu. Lượt thử mất khoảng 2,5 phút chỉ để đọc và kiểm tra
-đầu vào, sau đó 2 phút gửi và hơn 1 phút để lag về 0. Nên bấm chạy trước
-khi tới phần demo trên slide và giữ bảng kết quả cũ làm phương án dự phòng.
+và kiểm tra dữ liệu. Hai lượt gần nhất mất khoảng 2,5–4 phút chỉ để đọc và
+kiểm tra đầu vào. Muốn trình bày trực tiếp thì khởi động trước vài phút;
+nếu đến phần demo vẫn chỉ thấy `WAIT`, dùng bảng kết quả đã lưu và demo
+smoke để vừa thời lượng.
 Lệnh trên giữ đối chiếu tổng hợp theo giờ; phép so Top 20 chạy trong bài
 benchmark đầy đủ, ngoài phần demo trực tiếp.
 
@@ -57,3 +67,17 @@ Log, mẫu lag, số worker và bảng `result.json` được lưu ở đường
 khoảng đã quan sát đúng số worker có executor và producer còn gửi. Khi
 so pha, đọc `broker_records_per_s` để kiểm tra tốc độ vào thực tế gần nhau.
 Xem [số liệu đã chạy](../reports/month-benchmark/README.md#thay-spark-worker-trong-lúc-replay-2--1--2).
+
+## Phương án dự phòng khi bảo vệ
+
+Chuẩn bị lượt smoke trước giờ trình bày trong Git Bash. Tới phần demo chạy
+dòng `run`; chuẩn bị lại trước mỗi lần chạy mới.
+
+```bash
+bash scripts/demo-replay.sh prepare
+bash scripts/demo-replay.sh run
+```
+
+Lượt smoke chứng minh phục hồi từ checkpoint. Khi bài hai worker chưa qua
+giai đoạn chuẩn bị, dùng smoke để demo live và trình bày số liệu 2 → 1 → 2
+đã lưu trong `reports/month-benchmark/worker-replay-2-1-2/result.json`.
