@@ -94,9 +94,11 @@ done
 history_run=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["run_id"])' "$history")
 python3 -m serving.compare_hourly --snapshot "$snapshot" --history-run "$history_run" --replay-run "$run" \
   --endpoint http://clickhouse:8123 --env-file "$env_file" | tee "$out/hourly-compare.json"
-"$spark" "${driver[@]}" "${connector[@]}" processing/compare_replay_topn.py --history "$history" \
-  --producer-receipt "$out/producer.json" --replay-dir "$out/artifact" --out "$out/topn.json" \
-  2>&1 | tee "$out/topn.log"
+if [[ ${WAO_REPLAY_SKIP_TOPN:-0} != 1 ]]; then
+  "$spark" "${driver[@]}" "${connector[@]}" processing/compare_replay_topn.py --history "$history" \
+    --producer-receipt "$out/producer.json" --replay-dir "$out/artifact" --out "$out/topn.json" \
+    2>&1 | tee "$out/topn.log"
+fi
 python3 infra/platform/summarize_stream.py --receipt "$out/producer.json" --lag "$out/lag.jsonl" \
   > "$out/rate.json"
 python3 infra/platform/replay_evidence.py "$out" > "$out/summary.json"

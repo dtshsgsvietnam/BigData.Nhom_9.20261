@@ -166,6 +166,9 @@ giới hạn phù hợp workload và lưu tham số cùng log. Nếu producer đ
 nhưng driver gián đoạn, tiếp tục drain với cùng run/topic và checkpoint theo
 [cách submit thủ công](../README_STREAM.md#5-drain-và-finalize).
 
+Nếu dùng cụm kind đã có mẫu benchmark, xem [demo replay 2 → 1 → 2 Spark
+worker](demo-worker-replay.md) để quan sát Kafka lag ngay trong một lượt.
+
 ## 5. Năm bài benchmark và bàn giao
 
 Chạy raw/aggregate, layout và scale-out lúc quyền Spark còn ở scope history.

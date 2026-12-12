@@ -1,0 +1,46 @@
+{
+  "run_id": "class-workers-20261211-161050-86cb5d",
+  "snapshot": "month-rate-quarterhour",
+  "topic": "wao-replay-class-workers-20261211-161050-86cb5d",
+  "fixed_factor": 30,
+  "same_spark_app": "app-20261211161146-0000",
+  "records": 513339,
+  "views": 2144915,
+  "final_lag": 0,
+  "parity": "MATCH",
+  "worker_phases": [
+    {
+      "phase": "2-initial",
+      "workers": 2,
+      "samples": 10,
+      "measured_seconds": 18.84,
+      "lag_start": 17245,
+      "lag_end": 41057,
+      "lag_peak": 62607,
+      "broker_records_per_s": 3975.0,
+      "spark_committed_records_per_s": 2711.1
+    },
+    {
+      "phase": "1-worker",
+      "workers": 1,
+      "samples": 11,
+      "measured_seconds": 20.73,
+      "lag_start": 50055,
+      "lag_end": 145537,
+      "lag_peak": 145537,
+      "broker_records_per_s": 4606.2,
+      "spark_committed_records_per_s": 0.0
+    },
+    {
+      "phase": "2-restored",
+      "workers": 2,
+      "samples": 11,
+      "measured_seconds": 20.83,
+      "lag_start": 140111,
+      "lag_end": 180741,
+      "lag_peak": 201963,
+      "broker_records_per_s": 4350.7,
+      "spark_committed_records_per_s": 2400.3
+    }
+  ]
+}

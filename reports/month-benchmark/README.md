@@ -58,6 +58,36 @@ Lượt lỗi dùng lại mẫu và cấu hình 60×. Spark đã commit batch 2 
 
 Hai lượt khớp **513.339 bản ghi, 2.144.915 lượt xem, 0 cửa sổ thiếu và 0 khóa trùng**. [Mốc thời gian và offset](month-sample-f60-fault/summary.json) · [Đối chiếu baseline/recovery](recovery-parity.json).
 
+### Thay Spark worker trong lúc replay: 2 → 1 → 2
+
+Chạy một lượt trên kind với `month-rate-quarterhour`, cùng một topic và
+cùng factor 30× (trung bình toàn lượt 4.275 ACK/s). Script xác nhận cả số
+worker của Spark master và số worker có executor trong cùng ứng dụng
+`app-20261211161146-0000`. Số đo chỉ lấy khi producer còn gửi. Tốc độ gửi
+thực tế dao động dù không thay cấu hình producer.
+
+| Pha | Kafka nhận (bản ghi/s) | Spark commit (bản ghi/s) | Lag đầu → cuối pha |
+| --- | ---: | ---: | ---: |
+| 2 worker ban đầu | 3.975 | 2.711 | 17.245 → 41.057 |
+| Còn 1 worker | 4.606 | 0 | 50.055 → 145.537 |
+| Trở lại 2 worker | 4.351 | 2.400 | 140.111 → 180.741 |
+
+Không có micro-batch hoàn tất trong khoảng đo 20,73 giây với một worker.
+Khi worker thứ hai trở lại, commit xuất hiện trở lại, nhưng tốc độ vào
+vẫn cao hơn tốc độ commit trung bình trong pha này nên lag chưa giảm đều.
+Lượt chạy đạt đỉnh 222.965 bản ghi tồn và ghi nhận lag về 0 sau 73,06 giây
+tính từ lúc producer gửi xong. Replay và History cùng **2.144.915 views**,
+ACK đủ **513.339 bản ghi**, 0 cửa sổ thiếu và 0 khóa trùng. Cả hai worker
+nằm trên một máy vật lý. Một lần đo ngắn cho thấy hành vi trong lần giảm
+worker này, chưa tách riêng chi phí mất executor và năng lực ổn định của
+một worker.
+
+[Kết quả theo pha](worker-replay-2-1-2/result.json) ·
+[Mẫu lag](worker-replay-2-1-2/lag.jsonl) ·
+[Mốc worker](worker-replay-2-1-2/workers.jsonl) ·
+[Đối chiếu History](worker-replay-2-1-2/hourly-compare.json) ·
+[Cách demo](../../docs/demo-worker-replay.md)
+
 ## Scale Spark 1/2/4 worker
 
 Spark 3.5.7 đọc cùng 12 file Parquet từ MinIO, tổng dung lượng 1.007.983.116 byte. Phép đo chạy `COUNT(*)` và `SUM(views)` theo project, dùng 1 core và 768 MiB mỗi executor. Mỗi cấu hình chạy 2 warm-up và 5 lượt đo. Đồng hồ bắt đầu lúc đọc Parquet và dừng sau khi driver nhận kết quả.
