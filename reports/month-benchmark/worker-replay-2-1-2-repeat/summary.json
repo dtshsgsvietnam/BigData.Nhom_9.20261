@@ -1,0 +1,28 @@
+{
+  "snapshot_id": "month-rate-quarterhour",
+  "run_id": "class-workers-20261212-092024-d9df73",
+  "topic": "wao-replay-class-workers-20261212-092024-d9df73",
+  "finalized_utc_ns": 1797068064234269596,
+  "source_events": 513339,
+  "views": 2144915,
+  "rows": 2,
+  "duplicate_output_keys": 0,
+  "missing_expected_windows": 0,
+  "recovery": null,
+  "worst_batch_group_p95_send_to_batch_start_ms": 141572.935505,
+  "rate": {
+    "snapshot_id": "month-rate-quarterhour",
+    "run_id": "class-workers-20261212-092024-d9df73",
+    "speed_factor": 30.0,
+    "acked": 513339,
+    "producer_duration_s": 307.804889402,
+    "producer_acked_per_s": 1667.741539120153,
+    "active_samples": 147,
+    "sample_errors": 0,
+    "peak_lag": 179434,
+    "active_lag_slope_records_per_s": 429.62390398480346,
+    "active_consumed_per_s": 1207.2126822785265,
+    "observed_drain_seconds_after_producer": 142.136161125,
+    "drained_observed": true
+  }
+}

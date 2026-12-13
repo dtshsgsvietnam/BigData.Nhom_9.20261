@@ -53,10 +53,10 @@ xử lý lịch sử và phát lại dữ liệu qua Kafka\par}
 \begin{tabular}{rl}
   Nhóm & 9 \\
   Lớp học phần & [Mã lớp] \\
-  Giảng viên & [Họ và tên] \\
-  Sinh viên & [Họ tên DATA] \quad [MSSV] \\
-            & [Họ tên STREAM] \quad [MSSV] \\
-            & [Họ tên PLATFORM] \quad [MSSV] \\
+  Giảng viên & PGS.TS. Nguyễn Bình Minh \\
+  Sinh viên & Bùi Tiến Dũng \quad [MSSV] \\
+            & Hoàng Thị Thu Phương \quad [MSSV] \\
+            & Đinh Thái Sơn \quad [MSSV] \\
 \end{tabular}
 \par\vspace{0.90cm}
 {\small Mã nguồn và README\par}
@@ -124,7 +124,10 @@ Superset & Bảng phục vụ trên ClickHouse & Đồ thị và bảng lọc th
 \end{tabularx}
 \end{table}
 
-Parquet phục vụ đọc theo cột và lọc partition. ClickHouse là lớp truy vấn
+Nhóm dùng Parquet phân vùng cho lớp phân tích vì workload đọc theo file,
+lọc giờ/edition và xuất kết quả theo từng run bất biến. Manifest tự mô tả
+đầu vào và đầu ra. Cụm lab chưa dùng catalog, giao dịch hay cập nhật bảng
+kiểu Iceberg. ClickHouse là lớp truy vấn
 phục vụ, nơi loader nạp kết quả vào các bảng đã định schema. Kafka cung cấp
 partition và offset để điều tiết và theo dõi đường replay. Thiết kế tách
 tiến độ đọc ở checkpoint khỏi các bảng phân tích \cite{contract}.
@@ -142,16 +145,39 @@ SHA-256, giúp phát hiện file thiếu, lỗi hoặc thay đổi.
 Bộ lọc giữ \texttt{en}, \texttt{en.m}, \texttt{vi}, \texttt{vi.m}, rồi chuẩn
 hóa thành edition EN/VI và access desktop/mobile web. Parser kiểm tra UTF-8,
 cấu trúc, title và trường số. Tổng lượt xem dùng \texttt{SUM(views)}.
+Ví dụ trong fixture kiểm thử, \texttt{en Main\_Page 10 0} và
+\texttt{en.m Main\_Page 5 0} trong cùng file tạo hai bản ghi đầu vào.
+Sau khi chuẩn hóa về EN, tổng cho trang trong giờ đó là $10+5=15$ lượt
+xem. \texttt{COUNT(*)} chỉ đếm được 2 bản ghi.
 \texttt{event\_id} được tạo từ tên file, checksum nguồn và số dòng, nên ổn
 định khi batch và replay đọc lại cùng bản ghi \cite{contract}.
 
-\subsection{Lưu snapshot trên MinIO}
+\subsection{MinIO lưu những gì}
 
 Tiến trình publish kiểm checksum từng object rồi ghi manifest hoàn tất dưới
 \path{raw/snapshots/<snapshot_id>/manifest.json}. Snapshot đã công bố giữ
-nguyên nội dung. Curated, output và checkpoint mang prefix theo nhánh và
-theo run. Batch có thể tải và kiểm tra bản sao trước khi xử lý. Producer
-dùng đúng manifest của nhánh batch để thống nhất nguồn đối chiếu.
+nguyên nội dung. Cả batch và producer đọc manifest đó nên có thể chứng
+minh hai nhánh dùng cùng nguồn đối chiếu.
+
+\begin{table}[htbp]
+\centering
+\caption{Các nhóm đối tượng trên bucket \texttt{wao}.}
+\small
+\begin{tabularx}{\linewidth}{@{}p{0.28\linewidth}Y@{}}
+\toprule
+Prefix & Nội dung và mục đích \\ \midrule
+\path{raw/snapshots/} & Dump theo giờ và manifest có SHA-256. Dùng để kiểm toàn vẹn và chạy lại. \\
+\path{curated/history/} & Dữ liệu chi tiết đã chuẩn hóa thành Parquet khi job ghi lên kho. Có thể dùng để tính lại tổng hợp. \\
+\path{outputs/history/}, \path{outputs/replay/} & Kết quả đã chốt khi nhánh publish lên kho. Replay xuất Parquet theo giờ và edition, kèm biên nhận chốt lượt. \\
+\path{checkpoints/replay/} & Offset, mốc commit, trạng thái streaming và kết quả tạm theo micro-batch. Dùng khi phục hồi cùng run. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Runner còn có workspace trên PVC để xử lý và lưu một số artifact History
+trước khi nạp. Phần bảng phục vụ truy vấn nằm ở ClickHouse. Kafka giữ bản
+ghi replay trong log các partition của topic, còn Superset truy vấn các
+bảng ClickHouse qua SQL.
 
 \anhketqua[trim=0bp 478bp 799bp 8bp,clip]{minio-snapshot.png}
   {Bằng chứng snapshot trên MinIO gồm danh sách object và SHA-256 của manifest.}
@@ -159,9 +185,10 @@ dùng đúng manifest của nhánh batch để thống nhất nguồn đối chi
 
 \subsection{Spark Batch và phân tích lịch sử}
 
-Job Spark Batch đọc dữ liệu nguồn đã xác minh. Driver chia công việc để
-executor xử lý bản ghi, lọc theo edition và ghi Parquet curated. Bước phân
-tích tiếp theo tạo aggregate theo giờ, ngày và trang. Tách curated khỏi
+Ở đường chạy cụm, runner tải và xác minh raw. Driver parse và chuẩn hóa
+theo hợp đồng dữ liệu, sau đó Spark executor ghi curated Parquet qua S3A.
+PyArrow trên runner đọc curated và tạo aggregate theo giờ, ngày và trang.
+Tách curated khỏi
 aggregate cho phép kiểm lại phép cộng theo khóa và phục vụ truy vấn lặp trên
 các bảng đã tổng hợp. Với dữ liệu lịch sử đủ dài, bước phân tích tính nền
 trượt và phát hiện burst theo tiêu chí ở Mục~\ref{sec:attention}.
@@ -309,7 +336,12 @@ finalize là 143,96 giây. Đối chiếu với lượt baseline cho cùng 513.3
 ghi và 2.144.915 views, 0 cửa sổ thiếu và 0 khóa đầu ra trùng.
 
 Lượt smoke dùng 12 bản ghi và trả 13 views ở cả hai nhánh. Nhóm dùng mẫu
-này để minh họa đường đi và khôi phục nhanh trong buổi bảo vệ.
+này để minh họa đường đi và khôi phục nhanh trong buổi bảo vệ. Driver dừng
+sau khi ghi partial batch 1, trước khi Spark ghi commit cho batch đó. Lúc
+khởi động lại, Spark đọc checkpoint, giữ nguyên ID của query và chạy lại
+batch 1 trong phiên thực thi mới. Nếu partial của batch đã có, hệ thống
+chỉ chấp nhận nội dung trùng khớp. Do đó một batch có thể được thực thi
+hai lần nhưng chỉ đóng góp một lần vào aggregate.
 \anhketqua[trim=0bp 310bp 730bp 40bp,clip]{replay-match.png}
   {Kết quả đối soát smoke trả về MATCH và 13 views mỗi nhánh. Hình~\ref{fig:replay-hour} ghi kết quả của lát một giờ.}
   {fig:replay-smoke}
@@ -381,6 +413,41 @@ nằm trên cùng node kind và dùng chung CPU, RAM và I/O của máy. Kết q
   {fig:benchmark}
 
 
+\subsection{Đổi số Spark worker trong khi replay}\label{sec:liveworkers}
+
+Trong một lượt replay, nhóm đổi từ hai xuống một worker rồi đưa trở lại
+hai worker. Cả ba pha dùng cùng ứng dụng Spark và topic Kafka. Mẫu
+\texttt{month-rate-quarterhour} gồm 513.339 bản ghi EN/VI lấy từ một dump
+giờ. Producer giữ factor $30\times$. Tốc độ thực tế được đo từ offset
+Kafka và có thể dao động. Các cửa sổ trong Bảng~\ref{tab:liveworkers} bắt
+đầu sau khi Spark master báo đúng số worker có executor. Lag là số bản
+ghi broker đã nhận mà Spark chưa commit tại thời điểm lấy mẫu.
+
+\begin{table}[htbp]
+\centering
+\caption{Lượt lặp ngày 12/12/2026, đo khi producer còn gửi dữ liệu.}
+\label{tab:liveworkers}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Pha & Kafka nhận/s & Spark commit/s & Lag đầu và cuối \\ \midrule
+2 worker ban đầu & 1.347 & 118 & 4.101 $\to$ 30.473 \\
+Còn 1 worker & 1.905 & 0 & 36.155 $\to$ 71.942 \\
+Trở lại 2 worker & 1.611 & 0 & 77.171 $\to$ 107.502 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Spark commit theo micro-batch. Giá trị 0 trong bảng cho biết chưa có
+micro-batch hoàn tất trong cửa sổ đo ngắn. Sau khi phát xong, lag về 0 sau
+142,14 giây. Kết quả gồm 2.144.915 lượt xem và khớp History theo giờ và
+edition, với 0 cửa sổ thiếu và 0 khóa trùng. Lượt trước đó cũng khớp,
+lag về 0 sau 73,06 giây nhưng producer đạt khoảng 4.275 ACK/s thay vì
+1.668 ACK/s. Hai lượt dùng cùng factor nhưng có tốc độ thực khác nhau.
+Phép thử cho thấy hệ thống tiếp tục xử lý và chốt đúng sau khi thay
+worker. Để đo speedup, nhóm dùng phép đo Parquet cố định với 1/2/4 worker
+ở mục trước. Cả hai phép thử đều trên một máy vật lý \cite{bench}.
+
 \section{Kết quả minh họa trên lịch sử 30 ngày}\label{sec:history30}
 
 Snapshot \path{month-20260924-30d} bao phủ từ 00:00 UTC ngày 24/09/2026
@@ -414,9 +481,11 @@ Giá trị 119,28 GB là dữ liệu trong các dump nguồn sau giải nén, g�
 project trước khi lọc. Parquet 13,78 GB chứa aggregate theo trang/giờ đã lọc
 EN/VI. Từng giờ có hai dòng tổng theo edition trong bảng phục vụ. Số đo dung
 lượng và tổng views lấy từ manifest và kết quả lượt \texttt{hist-compact-720h}
-\cite{month}. Đề gợi ý quy mô dữ liệu xử lý khoảng 20--100 GB. Dung lượng raw gzip nằm trong khoảng này. Dữ liệu giải nén
-đo trên toàn bộ dump nguồn, còn phần Parquet sau lọc và tổng hợp nằm dưới 20 GB.
-Quy mô xử lý còn thể hiện ở khoảng 1,467 tỷ bản ghi nguồn EN/VI được tính.
+\cite{month}. Đề khuyến nghị dữ liệu xử lý khoảng 20--100 GB và phạm vi
+1--3 năm tùy hạ tầng. Nhóm chọn 30 ngày trên một máy. Số 33,47 GB là
+dung lượng raw nén; 13,78 GB là kích thước đầu ra Parquet sau lọc và tổng
+hợp. Quy mô xử lý được thể hiện thêm qua 1,467 tỷ bản ghi nguồn EN/VI
+được tính trong lượt compact. Các phép đo Spark và Kafka dùng lát riêng.
 
 
 \subsection{Lượt xem theo giờ và theo edition}
@@ -489,7 +558,7 @@ của trang. Chẳng hạn, \texttt{Navi\_Pillay} có 93.340 views và baseline 
 điểm 7.540,156182 của \texttt{Snapchat} dù hàng của Snapchat có 145.480 views.
 
 Tại 19:00 UTC ngày 01/10, trang Sebastian Croft đạt 132.428 views, so với
-nền 101,27 views/giờ. Đợt dài nhất chạy từ giờ 08:00 đến hết giờ bắt đầu
+nền 101,27 views/giờ và điểm $z$ khoảng 1.340,28. Đợt dài nhất chạy từ giờ 08:00 đến hết giờ bắt đầu
 20:00 UTC ngày 01/10, tương ứng 13 giờ. Trong thời gian chấm điểm, trang có
 năm đợt tách biệt và được xếp loại lặp lại. Đọc views cùng baseline giúp
 giải thích độ lớn và thời lượng của đợt tăng. Dữ liệu pageviews chỉ cho biết
@@ -534,14 +603,14 @@ rộng sang xử lý liên tục dài ngày.
 
 \begin{table}[htbp]
 \centering
-\caption{Phân công theo thành viên. Điền họ tên, MSSV và đối chiếu các đầu việc trước khi nộp.}
+\caption{Phân công công việc theo thành viên.}
 \begin{tabularx}{\linewidth}{@{}p{0.27\linewidth}p{0.15\linewidth}Y@{}}
 \toprule
 Thành viên và MSSV & Vai trò & Phạm vi phụ trách \\
 \midrule
-{[Họ tên] / [MSSV]} & DATA & Downloader, manifest và parser. Curated, aggregate, thống kê và Attention. \\
-{[Họ tên] / [MSSV]} & STREAM & Kafka producer, Spark Structured Streaming, replay, checkpoint và recovery. \\
-{[Họ tên] / [MSSV]} & PLATFORM & Cụm Kubernetes, MinIO, ClickHouse và Superset. Loader, lệnh tái dựng và phép đo hệ thống. \\
+Bùi Tiến Dũng / [MSSV] & DATA & Downloader, manifest và parser. Logic Spark Batch, curated, aggregate, thống kê và Attention. \\
+Hoàng Thị Thu Phương / [MSSV] & STREAM & Kafka producer, Spark Structured Streaming, replay, checkpoint và recovery. \\
+Đinh Thái Sơn / [MSSV] & PLATFORM & Kubernetes, MinIO, runtime Spark/Kafka, tích hợp job, ClickHouse/Superset, loader và đo hiệu năng. \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -642,11 +711,12 @@ Manifest của snapshot 30 ngày nằm tại địa chỉ sau.
 Nội dung & Tệp \\
 \midrule
 History 30 ngày & \path{reports/month-benchmark/month-manifest.json}, \path{month-publish.json} và \path{dataset-size.json} cùng thư mục. \\
-Attention và long-tail & \path{hist-compact-720h/attention/burst_cases.json} và \path{long-tail-30d.json} dưới \path{data/platform-lab/evidence-month-20260924-30d/compact-history/}. \\
+Attention và long-tail & \path{reports/month-benchmark/attention-case-sebastian-croft.json} (ca thực, 24 điểm theo giờ UTC) và \path{dataset-size.json} cùng thư mục. \\
 Cấu hình cụm & \path{reports/month-benchmark/machine.txt}, \path{nodes.txt} và \path{spark-scale/placement-4.txt} cùng thư mục. \\
 Replay đủ một giờ & \path{reports/month-benchmark/month-rate-f60/hourly-compare.json}, \path{rate.json} và \path{topn.json} của cùng lượt. \\
 Tốc độ và recovery & \path{reports/month-benchmark/replay-rate.csv}, \path{recovery-parity.json} và \path{month-sample-f60-fault/summary.json} cùng thư mục. \\
 Spark 1/2/4 worker & \path{reports/month-benchmark/spark-scale/result.json}. \\
+Đổi worker khi replay & \path{reports/month-benchmark/worker-replay-2-1-2-repeat/result.json} và \path{hourly-compare.json} cùng thư mục. \\
 ClickHouse serving và layout & \path{reports/month-benchmark/serving-detail-vs-aggregate.json} và \path{layout-benchmark/summary.json} cùng thư mục. \\
 Replay smoke & \path{data/platform-lab/evidence-smoke-1208-105640/replay-baseline/summary.json}. \\
 \bottomrule
