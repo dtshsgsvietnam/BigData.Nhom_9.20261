@@ -78,6 +78,9 @@ bash scripts/demo-replay.sh prepare
 bash scripts/demo-replay.sh run
 ```
 
-Lượt smoke chứng minh phục hồi từ checkpoint. Khi bài hai worker chưa qua
-giai đoạn chuẩn bị, dùng smoke để demo live và trình bày số liệu 2 → 1 → 2
-đã lưu trong `reports/month-benchmark/worker-replay-2-1-2/result.json`.
+Chọn smoke làm demo live. Lượt lặp 2 → 1 → 2 ngày 12/12 mất khoảng 4 phút
+46 giây để đọc và kiểm tra đầu vào, hơn 5 phút gửi dữ liệu và 142 giây để
+lag về 0 sau khi gửi xong. Khi chiếu số liệu đã lưu, chỉ vào pha còn một
+worker: lag từ 36.155 lên 71.942 bản ghi. Kết quả cuối vẫn khớp History
+với 2.144.915 views.
+Xem [lời thoại và thứ tự demo](bao-ve/kich-ban-bao-ve.md).

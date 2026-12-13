@@ -33,8 +33,8 @@
 \renewcommand{\hustInstAlign}{\alignLeft}
 \title[Wikipedia Attention Observatory]{Wikipedia Attention\\Observatory}
 \subtitle{Hệ thống xử lý lượt xem Wikipedia EN/VI}
-\author{Nhóm 9}
-\institute{Big Data Storage and Processing}
+\author[Nhóm 9]{Nhóm 9: Bùi Tiến Dũng, Đinh Thái Sơn, Hoàng Thị Thu Phương}
+\institute{IT4931 Big Data Storage and Processing\\GVHD: PGS.TS. Nguyễn Bình Minh}
 
 \newcommand{\AnhSlide}[2][]{%
   {\centering
@@ -52,94 +52,146 @@
 
 \begin{frame}{Bài toán và mục tiêu}
   \vspace{0.25cm}
-  \large Một bản ghi Wikimedia cho biết số lượt xem của một trang, một mã dự án và một giờ.
-  \vspace{0.32cm}
+  \large Hai dòng Wikimedia có thể chứa 15 lượt xem
+  \vspace{0.25cm}
+
   \normalsize
-  \begin{enumerate}
-    \item Giữ bộ dữ liệu nguồn có thể truy lại bằng snapshot và checksum.
-    \item Xây dựng hai đường xử lý để phân tích lịch sử và phát lại cùng dữ liệu qua Kafka.
-    \item Đối soát kết quả theo giờ và kiểm tra hiệu năng, checkpoint, khả năng phục hồi.
-  \end{enumerate}
-  \vspace{0.22cm}
-  \small Phạm vi hai edition EN/VI, gồm desktop và mobile web. Mọi phép cộng lượt xem dùng \texttt{SUM(views)}.
-  \note{0:20--1:05. Phân biệt dòng tổng hợp và lượt xem. Nêu ba tiêu chí: giữ được nguồn, đưa dữ liệu lên hệ thống, và kiểm được kết quả của hai nhánh.}
+  \begin{tabular}{@{}llr@{}}
+    \toprule
+    Mã nguồn & Trang & Lượt xem \\ \midrule
+    \texttt{en} (desktop) & \texttt{Main\_Page} & 10 \\
+    \texttt{en.m} (mobile web) & \texttt{Main\_Page} & 5 \\ \bottomrule
+  \end{tabular}
+  \vspace{0.24cm}
+
+  \texttt{COUNT(*)} đếm 2 dòng. \texttt{SUM(views)} cộng ra \textbf{15 lượt xem}.
+  \DienGiai{Giữ cùng đầu vào để so History với Replay. So mỗi giờ với nền của chính trang đó để phát hiện tăng bất thường.}
+  \note{0:20--1:00. Ví dụ từ fixture. Đếm dòng khác cộng lượt xem. 15 lượt trong một giờ có bất thường không còn tùy nền của trang.}
 \end{frame}
 
 \begin{frame}{Kiến trúc hệ thống}
   \vspace{0.12cm}
   \SoDoKienTruc
   \DienGiai{Một snapshot dùng chung. Đầu ra history, replay và checkpoint mang định danh từng lượt.}
-  \note{1:05--2:20. Theo mũi tên từ Wikimedia tới Superset. Dừng ở MinIO để giải thích vì sao hai nhánh chung được input mà vẫn so sánh độc lập. Trình bày sự khác nhau giữa lớp xử lý và lớp phục vụ.}
+  \note{1:00--1:55. Theo mũi tên từ Wikimedia tới Superset. Dừng ở MinIO để giải thích vì sao hai nhánh chung đầu vào mà vẫn ghi và đối chiếu độc lập.}
 \end{frame}
 
 \section{Pipeline và triển khai}
 
-\begin{frame}{Thu thập và lưu dữ liệu gốc}
+\begin{frame}{MinIO giữ file nguồn, kết quả và tiến độ}
   \vspace{0.22cm}
   \begin{enumerate}
-    \item \textbf{Tải theo khoảng UTC.} Một file cho một giờ. Timestamp trong tên file là cuối giờ dữ liệu.
-    \item \textbf{Kiểm tra và công bố.} Xác minh gzip và SHA-256, lưu object gốc vào MinIO rồi công bố manifest.
-    \item \textbf{Chuẩn hóa bản ghi.} Ánh xạ \texttt{en/en.m/vi/vi.m}, giữ views và tạo ID từ file, checksum và số dòng.
+    \item \textbf{Raw:} dump gốc theo giờ và \texttt{manifest.json} ghi khung UTC, tên file và SHA-256. Cả hai nhánh đọc cùng snapshot.
+    \item \textbf{Kết quả:} Parquet đã chuẩn hóa hoặc đã tổng hợp khi nhánh publish lên kho, đặt riêng theo snapshot và run.
+    \item \textbf{Checkpoint replay:} offset, commit, trạng thái Spark và kết quả tạm từng micro-batch.
   \end{enumerate}
   \vspace{0.14cm}
-  \begin{block}{Ranh giới dữ liệu}
-    \texttt{snapshot\_id} nhận diện đầu vào. \texttt{run\_id} nhận diện một lượt xử lý.
-  \end{block}
-  \note{2:20--3:15. Chỉ ra manifest làm bằng chứng giờ đủ và lineage. Cho ví dụ file 00:00 UTC mang dữ liệu giờ 23:00 của hôm trước. Sự khác biệt giữa giờ thiếu file và giờ đủ nhưng trang bằng 0.}
+  \DienGiai{MinIO lưu đối tượng. Kafka giữ log bản ghi replay. ClickHouse giữ bảng mà Superset truy vấn.}
+  \note{1:55--2:45. Chỉ vào manifest. Tên file 00:00 UTC là cuối cửa sổ 23:00 của hôm trước. Giải thích raw giữ nguyên; các lần xử lý tách bằng run. Một phần artifact History nằm trên PVC runner.}
 \end{frame}
 
 \begin{frame}{Nhánh history và lớp phục vụ}
   \vspace{0.25cm}
   \begin{enumerate}
-    \item \textbf{Spark Batch} xử lý đầu vào đã xác minh. Driver lập task, executor lọc và chuẩn hóa.
-    \item \textbf{Parquet} lưu curated theo cột. Phân tích tạo aggregate theo giờ, ngày và trang.
+    \item \textbf{Curated:} driver đọc và chuẩn hóa raw. Ở đường chạy cụm, Spark executor ghi Parquet theo cột qua S3A.
+    \item \textbf{Aggregate:} PyArrow trên runner đọc curated, cộng theo giờ/ngày và xếp hạng trang.
     \item \textbf{Loader} nạp kết quả đã chốt vào bảng history của ClickHouse. Superset gửi SQL đến lớp phục vụ.
   \end{enumerate}
   \vspace{0.27cm}
-  \textbf{Artifact kiểm tra} \enspace Manifest đầu ra, báo cáo chất lượng và số liệu tổng theo giờ/project.
-  \note{3:15--4:15. Nêu lý do lưu cả curated và aggregate. Giải thích vì sao Superset dùng ClickHouse còn Spark thực thi công việc batch. Lượt minh họa 30 ngày ở cuối dùng ClickHouse Local để tổng hợp từng file giờ.}
+  \DienGiai{\textbf{DATA} phụ trách logic batch và Attention. \textbf{PLATFORM} dựng Spark trên cụm, tích hợp job và nạp kết quả.}
+  \note{2:45--3:35. Curated giữ mức chi tiết để tính lại. Aggregate trả lời truy vấn lặp nhanh hơn. Nêu ranh giới Spark ghi Parquet, PyArrow tính các bảng History. Lượt 30 ngày dùng ClickHouse Local để tổng hợp từng file giờ.}
 \end{frame}
 
 \begin{frame}{Nhánh replay và phục hồi}
-  \vspace{0.25cm}
+  \vspace{0.12cm}
   \begin{enumerate}
     \item \textbf{Producer} đọc cùng raw snapshot, điều tiết lịch phát và giữ giờ sự kiện lịch sử.
     \item \textbf{Kafka và Spark Streaming} dùng partition, offset và micro-batch để xử lý rồi gộp theo giờ sự kiện.
     \item \textbf{Checkpoint MinIO} giữ tiến độ. Khi gián đoạn, mở lại cùng run và checkpoint để tiếp tục batch chưa commit.
-    \item \textbf{Finalize và đối soát} sau khi đã xử lý đến offset cuối. So kết quả theo giờ/project với history.
   \end{enumerate}
-  \note{4:15--5:35. Minh họa event time khác thời điểm producer gửi. Nêu vai trò receipt của producer và điều kiện lag về 0. Giải thích dùng run mới cho thí nghiệm độc lập, giữ run cũ để kiểm phục hồi.}
+  \DienGiai{\textbf{Đối soát trên trọn một file giờ (EN/VI):} 2.053.352 bản ghi qua Kafka. History và Replay khớp \textbf{8.282.398 lượt xem}.}
+  \note{3:35--4:35. Phân biệt giờ sự kiện và thời điểm gửi. Đợi Spark commit đến offset cuối rồi so theo giờ và edition. Đây là một giờ dữ liệu nguồn, không phải thời gian chạy. Nguồn: reports/month-benchmark/month-rate-f60/.}
 \end{frame}
 
 \begin{frame}{Triển khai Kubernetes trên một máy}
   \AnhSlide[trim=0bp 414bp 85bp 8bp,clip]{kubectl-kind.png}
   \DienGiai{\textbf{Docker Desktop + kind.} Một control-plane, một worker node. Các Spark worker là pod trên cùng worker node.}
   \DienGiai{Nạp image $\to$ triển khai namespace, Service và PVC $\to$ kiểm pod $\to$ chạy hai nhánh. Mở Superset qua port-forward.}
-  \note{5:35--7:00. Chỉ cột NODE và hai loại worker. Nêu PVC lưu raw/checkpoint và dữ liệu phục vụ. Các service nối bằng DNS nội bộ. Khi tái lập, chạy smoke trước và kiểm pod, volume, manifest và đối soát.}
+  \note{4:35--5:20. Chỉ cột NODE và phân biệt Spark worker với Kubernetes worker node. PVC giữ dữ liệu khi pod khởi động lại.}
 \end{frame}
 
 \section{Kiểm chứng và minh họa}
 
-\begin{frame}{Kiểm chứng tính đúng và hiệu năng}
+\begin{frame}{Hai phép đo hiệu năng: ClickHouse và Spark}
+  \vspace{0.15cm}
   \small
-  \begin{tabularx}{\linewidth}{@{}p{0.32\linewidth}X@{}}
-    \toprule
-    Phép kiểm & Kết quả trên cấu hình đã chạy \\
-    \midrule
-    Replay dữ liệu thật 1 giờ & History và replay khớp \textbf{8.282.398 views}. \\
-    Phục hồi trên mẫu replay & Cùng checkpoint. 0 cửa sổ thiếu, 0 khóa trùng. \\
-    ClickHouse trên lát 3 giờ & Trung vị \textbf{197,49 ms} (detail) và \textbf{5,19 ms} (aggregate). \\
-    Spark trên lát 6 giờ & 1/2/4 worker lần lượt \textbf{2,346 / 1,994 / 2,063 s} trên cùng máy. \\
-    \bottomrule
-  \end{tabularx}
-  \DienGiai{Cấu hình, tốc độ replay, layout Parquet và hồ sơ từng lần đo nằm trong \texttt{reports/month-benchmark/}.}
-  \note{7:00--8:40. Ưu tiên nói kết quả đối soát và cơ chế phục hồi. Nếu có thời gian, nêu phép đo Spark dùng cùng dữ liệu và trung vị tốt nhất ở 2 worker. Các lát 1h/3h/6h phục vụ các kiểm tra khác nhau.}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \textbf{ClickHouse: truy vấn bảng nào?}\\[0.35em]
+      Cùng phép tính lượt xem theo giờ và edition, dữ liệu 3 giờ.\\[0.65em]
+      \begin{tabularx}{\linewidth}{@{}Xr@{}}
+        \toprule
+        Bảng truy vấn & Trung vị (ms) \\ \midrule
+        Bản ghi chi tiết & 197,49 \\
+        Bảng tổng hợp sẵn & \textbf{5,19} \\ \bottomrule
+      \end{tabularx}
+      \DienGiai{Cùng kết quả, khoảng 38 lần nhanh hơn với truy vấn này.}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \textbf{Spark Batch: dùng bao nhiêu worker?}\\[0.35em]
+      Cùng job đếm dòng và cộng lượt xem trên Parquet của 6 giờ.\\[0.65em]
+      \begin{tabularx}{\linewidth}{@{}Xr@{}}
+        \toprule
+        Spark worker & Trung vị (s) \\ \midrule
+        1 & 2,346 \\
+        2 & \textbf{1,994} \\
+        4 & 2,063 \\ \bottomrule
+      \end{tabularx}
+      \DienGiai{Hai worker nhanh nhất trong phép đo trên một máy.}
+    \end{column}
+  \end{columns}
+  \vspace{0.12cm}
+  \DienGiai{Mỗi cấu hình lấy trung vị của 5 lượt đo. Nguồn: benchmark Nhóm 9.}
+  \note{5:20--6:40. Bên trái hai bảng trả cùng kết quả nhưng bảng tổng hợp đọc 6 dòng thay vì hơn 6 triệu. Bên phải đổi số worker giữa các lần chạy cùng một job, khác demo đổi worker giữa replay. So layout Parquet theo cửa sổ lọc nằm trong phụ lục.}
 \end{frame}
 
-\begin{frame}{Minh họa kết quả history 30 ngày}
-  \AnhSlide[height=5.2cm]{01-hourly-batch-views.jpg}
-  \DienGiai{720 giờ UTC, 33,47 GB raw gzip. Lượt history này tổng hợp theo file giờ bằng ClickHouse Local.}
-  \note{8:40--9:30. Cho xem đầu ra của pipeline và cách đọc lượt xem theo giờ. Nếu được hỏi, mở hình VI riêng, Top trang, Attention hoặc long-tail trong phụ lục.}
+\begin{frame}{Ca Attention thật: Sebastian Croft}
+  \vspace{0.18cm}
+  \textbf{Wikipedia EN, 19:00 UTC ngày 01/10/2026}\\[0.45em]
+  \large \textbf{132.428 lượt xem}, nền trước đó khoảng \textbf{101 lượt/giờ}.
+  \normalsize
+  \[
+    z_t=\frac{v_t-\mu_t}{\max(\sigma_t,1)}, \qquad
+    \text{burst khi } v_t\geq 50 \text{ và } z_t\geq 3.
+  \]
+  \textbf{Nền:} 168 giờ trước giờ đang xét. Đỉnh đạt $z \approx 1.340{,}28$.
+  \DienGiai{\textbf{Kết quả:} 5 đợt, dài nhất 13 giờ. Trang được xếp nhóm lặp lại.}
+  \DienGiai{Nguồn: lịch sử Wikimedia EN/VI 30 ngày, tổng hợp bằng ClickHouse Local.}
+  \note{6:40--7:50. Quay lại câu hỏi 15 views có bất thường không: phải so với nền của chính trang. Giờ có file đầy đủ mà không có trang tính 0; thiếu file thì chưa đủ nền. Có thể mở sẵn dashboard 2 giờ và chỉ vào giờ UTC, edition và tổng views.}
+\end{frame}
+
+\section{Demo và kết luận}
+
+\begin{frame}{Demo replay: đổi worker và khôi phục}
+  \vspace{0.15cm}
+  \small
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \textbf{Đổi 2, 1, rồi 2 Spark worker}\\[0.45em]
+      513.339 bản ghi trích từ một file giờ. Cùng ứng dụng, topic và cấu hình phát.\\[0.5em]
+      Khi còn một worker, số bản ghi chờ Spark commit tăng từ \textbf{36.155 lên 71.942}.\\[0.5em]
+      Cuối lượt, \textbf{lag về 0}, Replay khớp History.
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \textbf{Smoke test checkpoint}\\[0.45em]
+      Dừng driver sau khi ghi kết quả tạm của batch 1, trước commit.\\[0.5em]
+      Mở cùng checkpoint, chạy lại batch 1 và kiểm kết quả tạm đã có.\\[0.5em]
+      \textbf{12 bản ghi đầu vào}; mỗi nhánh cho \textbf{13 lượt xem}.
+    \end{column}
+  \end{columns}
+  \vspace{0.23cm}
+  \DienGiai{Kết quả đã lưu trên kind, một máy vật lý. Thử phục hồi cũng đã chạy trên mẫu 513.339 bản ghi.}
+  \note{7:50--9:30. Mở kết quả đã chạy trước. Đổi worker: cùng app id, lag không giảm ngay khi thêm worker; về 0 sau 142 giây tính từ lúc producer gửi xong. Checkpoint: chỉ dòng tiêm lỗi, cùng query id, phiên thực thi mới, rồi MATCH. Mẫu 12 bản ghi để nhìn rõ từng bước; bài recovery lớn dùng batch 3.}
 \end{frame}
 
 \begin{frame}{Kết luận}
@@ -157,6 +209,11 @@
 \appendix
 \hidePageNumber
 
+\begin{frame}[noframenumbering]{Tổng quan lượt xem trong 30 ngày}
+  \AnhSlide[height=5.2cm]{01-hourly-batch-views.jpg}
+  \DienGiai{720 giờ, 33,47 GB raw gzip. ClickHouse Local tổng hợp theo file giờ.}
+\end{frame}
+
 \begin{frame}[noframenumbering]{MinIO và raw snapshot}
   \AnhSlide[trim=0bp 478bp 799bp 8bp,clip]{minio-snapshot.png}
   \DienGiai{Danh sách object và SHA-256 của manifest xác định đúng bộ dữ liệu dùng để chạy lại.}
@@ -170,6 +227,21 @@
 \begin{frame}[noframenumbering]{Đối soát lượt smoke}
   \AnhSlide[trim=0bp 310bp 730bp 40bp,clip]{replay-match.png}
   \DienGiai{Lượt smoke có 12 bản ghi và 13 views ở mỗi nhánh.}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Kafka lag khi đổi Spark worker}
+  \small
+  \begin{tabularx}{\linewidth}{@{}Xrrr@{}}
+    \toprule
+    Pha & Kafka nhận/s & Spark commit/s & Lag (bản ghi) \\ \midrule
+    2 worker ban đầu & 1.347 & 118 & 4.101 $\to$ 30.473 \\
+    Còn 1 worker & 1.905 & 0 & 36.155 $\to$ 71.942 \\
+    Trở lại 2 worker & 1.611 & 0 & 77.171 $\to$ 107.502 \\ \bottomrule
+  \end{tabularx}
+  \vspace{0.24cm}
+  \DienGiai{Sau khi producer phát xong, lag về 0 sau 142,14 giây.}
+  \DienGiai{Nguồn: thí nghiệm replay Nhóm 9, lượt ngày 12/12/2026.}
+  \note{Xem reports/month-benchmark/worker-replay-2-1-2-repeat/result.json. Tốc độ thực đo dao động dù factor giữ nguyên. Không dùng bảng này để suy ra công suất tối đa Kafka hay speedup ổn định.}
 \end{frame}
 
 \begin{frame}[noframenumbering]{Tốc độ phát và phục hồi}
@@ -187,8 +259,16 @@
   \DienGiai{Tiêm lỗi trước commit batch 3. Từ khi chạy lại query đến commit đầu tiên mất 12,28 giây.}
 \end{frame}
 
-\begin{frame}[noframenumbering]{Bảng kết quả ClickHouse và Spark}
-  \AnhSlide{benchmark-moi.png}
+\begin{frame}[noframenumbering]{Phân vùng Parquet theo ngày hoặc theo giờ}
+  \small
+  \begin{tabularx}{\linewidth}{@{}Xrr@{}}
+    \toprule
+    Cùng một edition trên lát 3 giờ & Ngày/edition & Ngày/giờ/edition \\ \midrule
+    Lọc một giờ & 82,51 ms & 42,61 ms \\
+    Cộng cả ba giờ trong ngày & 165,86 ms & 166,36 ms \\ \bottomrule
+  \end{tabularx}
+  \DienGiai{Tách theo giờ giúp đọc ít dữ liệu hơn khi chỉ lấy một giờ. Khi lấy cả ba giờ, hai trung vị gần bằng nhau.}
+  \note{Nguồn: reports/month-benchmark/layout-benchmark/summary.json. Phép đo PyArrow trên filesystem local, giữ nội dung bảng như nhau.}
 \end{frame}
 
 \begin{frame}[noframenumbering]{Lượt xem theo giờ của Wikipedia VI}

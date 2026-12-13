@@ -88,6 +88,19 @@ một worker.
 [Đối chiếu History](worker-replay-2-1-2/hourly-compare.json) ·
 [Cách demo](../../docs/demo-worker-replay.md)
 
+Lượt lặp ngày 12/12/2026 (`class-workers-20261212-092024-d9df73`) cũng
+đi đủ 2/1/2 với cùng một ứng dụng, ACK đủ 513.339 bản ghi, khớp History
+2.144.915 views và lag về 0. Trong pha một worker, lag tăng từ 36.155 lên
+71.942. Trong cửa sổ ngắn sau khi trở lại hai worker, lag vẫn tăng.
+Từ khi producer kết thúc đến lag 0 là 142,14 giây. Factor vẫn là 30× nhưng
+tốc độ ACK trung bình của lượt này là 1.667,7/s. Không so hai lượt như
+phép đo giữ nguyên throughput.
+
+[Số liệu theo pha](worker-replay-2-1-2-repeat/result.json) ·
+[Đối soát](worker-replay-2-1-2-repeat/hourly-compare.json) ·
+[Chuỗi lag](worker-replay-2-1-2-repeat/lag.jsonl) ·
+[Mốc worker](worker-replay-2-1-2-repeat/workers.jsonl)
+
 ## Scale Spark 1/2/4 worker
 
 Spark 3.5.7 đọc cùng 12 file Parquet từ MinIO, tổng dung lượng 1.007.983.116 byte. Phép đo chạy `COUNT(*)` và `SUM(views)` theo project, dùng 1 core và 768 MiB mỗi executor. Mỗi cấu hình chạy 2 warm-up và 5 lượt đo. Đồng hồ bắt đầu lúc đọc Parquet và dừng sau khi driver nhận kết quả.
@@ -127,6 +140,10 @@ Với truy vấn một giờ, cả hai layout mở một file. Dung lượng fil
 Lần chuẩn bị layout ban đầu bị dừng ở giới hạn RAM. Bản sửa ghi dữ liệu Arrow tạm ra đĩa khi tính checksum và cho digest giống cách cũ trên mẫu kiểm tra rỗng và mẫu 4.096 dòng. Hồ sơ ghi lại [mã SHA-256 của nguồn đã chạy](layout-benchmark/sources.json), [manifest của hai layout](layout-input-manifest.json), [số đo](layout-benchmark/summary.json) và [kết quả validator](layout-benchmark/validation.json).
 
 ## Mở lại dashboard History đã lưu
+
+Bằng chứng Attention: [ca Sebastian Croft](attention-case-sebastian-croft.json)
+trích từ kết quả lượt 30 ngày, giữ cấu hình metric, các đợt burst và 24
+điểm theo giờ UTC của ngày 01/10/2026 để tái kiểm con số ngay từ repo.
 
 Bật Docker Desktop và giữ lệnh port-forward trong một tab PowerShell. Chạy từ thư mục repo.
 
